@@ -27,6 +27,36 @@
     }
   </script>
 
+  <!-- Báo lỗi khi JS/CSS không tải được (thường do sai cấu trúc thư mục khi deploy). -->
+  <script>
+    (function () {
+      function showAssetError(message) {
+        function reveal() {
+          var box = document.getElementById('runtime-error-banner');
+          var text = document.getElementById('runtime-error-text');
+          if (box && text) {
+            text.textContent = message;
+            box.classList.remove('hidden');
+          }
+        }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', reveal, { once: true });
+        } else {
+          reveal();
+        }
+      }
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (target && target !== window && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+          var url = target.src || target.href || 'tài nguyên không xác định';
+          showAssetError('Không tải được tài nguyên: ' + url + '. Hãy kiểm tra thư mục assets và Publish Directory trên Render.');
+        } else if (event.message) {
+          showAssetError('Lỗi JavaScript: ' + event.message);
+        }
+      }, true);
+    })();
+  </script>
+
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased pb-24 md:pb-10 transition-colors duration-200">
