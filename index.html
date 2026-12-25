@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IELTS Path 3.0 — Lộ trình tự học IELTS từ nền tảng đến 6.5</title>
+
+  <!-- Font chữ Inter rõ nét (có fallback hệ thống khi mất mạng) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS qua CDN & cấu hình Dark Mode theo class -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased pb-24 md:pb-10 transition-colors duration-200">
+
+  <!-- Banner cảnh báo nếu có lỗi JavaScript ngoài ý muốn (tránh im lặng trắng trang) -->
+  <div id="runtime-error-banner" class="hidden fixed top-2 left-2 right-2 z-[90] max-w-2xl mx-auto bg-rose-600 text-white rounded-2xl px-4 py-3 shadow-xl text-xs sm:text-sm flex items-start justify-between gap-3">
+    <div id="runtime-error-text" class="overflow-anywhere"></div>
+    <button onclick="document.getElementById('runtime-error-banner').classList.add('hidden')" class="font-bold underline shrink-0">Đóng</button>
+  </div>
+
+  <!-- ==================== HEADER CỐ ĐỊNH TRÊN CÙNG ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Logo & Tên ứng dụng -->
+      <button onclick="switchTab('roadmap')" class="flex items-center gap-2.5 text-left shrink-0 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+          IP
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">IELTS Path</div>
+          <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">3.0 • Lộ trình theo band</div>
+        </div>
+      </button>
+
+      <!-- Điều hướng chính trên Tablet / Desktop -->
+      <nav aria-label="Điều hướng chính" class="hidden md:flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl shrink-0">
+        <button data-nav="roadmap" onclick="switchTab('roadmap')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          Lộ trình
+        </button>
+        <button data-nav="shadowing" onclick="switchTab('shadowing')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+          Nghe &amp; IPA
+        </button>
+        <button data-nav="flashcards" onclick="switchTab('flashcards')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Từ vựng
+          <span id="nav-due-badge" class="hidden ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white leading-none">0</span>
+        </button>
+        <button data-nav="speaking" onclick="switchTab('speaking')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Speaking
+        </button>
+        <button data-nav="rw" onclick="switchTab('rw')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          Đọc &amp; Viết
+        </button>
+        <button data-nav="data" onclick="switchTab('data')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Dữ liệu
+        </button>
+      </nav>
+
+      <!-- Điều khiển nhanh giọng Anh-Mỹ/Anh-Anh, tốc độ đọc & Dark Mode -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 border border-slate-200/70 dark:border-slate-700" title="Chọn giọng Anh-Mỹ (US) hoặc Anh-Anh (UK)">
+          <button id="accent-us-btn" onclick="setSpeechAccent('en-US')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">US</button>
+          <button id="accent-gb-btn" onclick="setSpeechAccent('en-GB')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all text-slate-500 dark:text-slate-400">UK</button>
+        </div>
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 border border-slate-200/70 dark:border-slate-700" title="Tốc độ giọng đọc mẫu">
+          <button id="speed-075-btn" onclick="setSpeechRate(0.75)" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-500 dark:text-slate-400">0.75x</button>
+          <button id="speed-100-btn" onclick="setSpeechRate(1.0)" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">1.0x</button>
+        </div>
+        <button id="theme-toggle-btn" onclick="toggleDarkMode()" aria-label="Chuyển chế độ sáng tối" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 space-y-5">
+
+    <!-- BẢNG THỐNG KÊ TIẾN ĐỘ Ở ĐẦU TRANG -->
+    <section aria-label="Thống kê tiến độ học tập" class="grid grid-cols-3 gap-2.5 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
+        <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs font-semibold">
+          <span class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+          <span class="truncate">Từ đã thuộc</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="stat-mastered" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
+          <span id="stat-total-cards" class="text-xs font-medium text-slate-400">/ —</span>
+        </div>
+        <div id="stat-due-note" class="text-[11px] sm:text-xs text-rose-600 dark:text-rose-400 font-medium mt-1 truncate">Đang tính số thẻ cần ôn…</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
+        <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs font-semibold">
+          <span class="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </span>
+          <span class="truncate">Bài hoàn thành</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="stat-lessons-done" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
+          <span id="stat-total-lessons" class="text-xs font-medium text-slate-400">/ —</span>
+        </div>
+        <div class="mt-1.5 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="stat-lessons-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
+        <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs font-semibold">
+          <span class="w-6 h-6 rounded-lg bg-orange-50 dark:bg-orange-950/60 text-orange-500 flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+          </span>
+          <span class="truncate">Chuỗi ngày</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1">
+          <span id="stat-streak" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
+          <span class="text-xs font-medium text-slate-400">ngày</span>
+        </div>
+        <div id="stat-streak-note" class="text-[11px] sm:text-xs text-orange-600 dark:text-orange-400 font-medium mt-1 truncate">Học 1 bài để giữ chuỗi</div>
+      </div>
+    </section>
+
+    <!-- DẢI MỤC TIÊU HỌC MỖI NGÀY (NHỎ GỌN, DỄ THEO DÕI) -->
+    <section aria-label="Mục tiêu hôm nay" id="daily-goal-strip" class="bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-indigo-500" id="dg-dot"></span>
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Mục tiêu hôm nay</span>
+        <span id="dg-complete-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Đạt đủ!</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 flex-1 sm:max-w-xl">
+        <div class="space-y-1 min-w-0">
+          <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span class="truncate">Ôn thẻ</span><span id="dg-cards-text" class="font-bold text-slate-700 dark:text-slate-200 shrink-0 ml-1">0/10</span>
+          </div>
+          <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="dg-cards-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="space-y-1 min-w-0">
+          <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span class="truncate">Luyện nói</span><span id="dg-shadow-text" class="font-bold text-slate-700 dark:text-slate-200 shrink-0 ml-1">0/3</span>
+          </div>
+          <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="dg-shadow-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="space-y-1 min-w-0">
+          <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span class="truncate">Đọc/Viết/SP</span><span id="dg-practice-text" class="font-bold text-slate-700 dark:text-slate-200 shrink-0 ml-1">0/1</span>
+          </div>
+          <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="dg-practice-bar" class="h-full bg-violet-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: LỘ TRÌNH 4 CHẶNG (HIỂN THỊ MẶC ĐỊNH) ==================== -->
+    <section id="tab-roadmap" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Lộ trình tiếng Anh &amp; IELTS (từ nền tảng đến 6.5)</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Chọn chặng phù hợp, học theo bài ngắn, làm quiz và ôn tập. Các mốc 0–6.5 là giai đoạn định hướng, không phải cam kết band điểm.</p>
+        </div>
+        <div id="roadmap-stage-pills" class="flex flex-wrap gap-1.5">
+          <!-- Render động -->
+        </div>
+      </div>
+
+      <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-sm sm:text-base">Cấu trúc IELTS Academic</h2><span class="text-[10px] font-bold px-2 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Thông tin tham khảo</span></div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><b>Listening</b><p class="text-slate-500 mt-1">4 phần · 40 câu · khoảng 30 phút</p></div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><b>Reading</b><p class="text-slate-500 mt-1">3 bài đọc · 40 câu · 60 phút</p></div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><b>Writing</b><p class="text-slate-500 mt-1">2 nhiệm vụ · 60 phút · Task 2 nặng gấp đôi</p></div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><b>Speaking</b><p class="text-slate-500 mt-1">3 phần · khoảng 11–14 phút</p></div>
+          </div>
+          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Listening và Speaking có định dạng chung cho Academic và General Training; Reading và Writing khác nhau. Lộ trình trong ứng dụng đang ưu tiên nền tảng tiếng Anh và IELTS Academic, không thay thế việc luyện riêng General Training.</p>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Cập nhật kiểm tra: 25/12/2026. Tổ chức thi và lựa chọn cách làm bài có thể khác theo thị trường.</div>
+          <div class="flex flex-wrap gap-3 text-xs font-semibold"><a class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener" noreferrer href="https://www.ielts.org/take-a-test/test-types/ielts-academic-test">Cấu trúc Academic chính thức</a><a class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener" noreferrer href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail">Cách tính điểm</a></div>
+          <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Chấm điểm: Writing được đánh giá theo Task Achievement/Response, Coherence &amp; Cohesion, Lexical Resource và Grammatical Range &amp; Accuracy. Speaking dùng Fluency &amp; Coherence, Lexical Resource, Grammatical Range &amp; Accuracy và Pronunciation. Overall là trung bình 4 kỹ năng, làm tròn đến nửa band gần nhất.</p>
+          <p class="text-[11px] text-amber-700 dark:text-amber-300">Lưu ý hình thức thi: thông báo IELTS năm 2026 nêu chuyển sang thi trên máy tính từ giữa năm 2026; tùy thị trường có thể có lựa chọn Writing on Paper. Hãy xác nhận với trung tâm thi nơi đăng ký.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <h2 class="font-bold text-sm sm:text-base">Một lịch tự học cân bằng trong tuần</h2>
+          <div class="space-y-2 text-xs">
+            <div class="flex gap-3"><b class="w-20 shrink-0">Thứ 2</b><span class="text-slate-600 dark:text-slate-300">Từ vựng SRS + ngữ pháp nền tảng + nghe ngắn.</span></div>
+            <div class="flex gap-3"><b class="w-20 shrink-0">Thứ 3</b><span class="text-slate-600 dark:text-slate-300">Reading: skimming, scanning và câu hỏi có bằng chứng.</span></div>
+            <div class="flex gap-3"><b class="w-20 shrink-0">Thứ 4</b><span class="text-slate-600 dark:text-slate-300">Speaking: trả lời tự nhiên, ghi âm và tự nghe lại.</span></div>
+            <div class="flex gap-3"><b class="w-20 shrink-0">Thứ 5</b><span class="text-slate-600 dark:text-slate-300">Writing: lập dàn ý, viết đoạn và tự sửa lỗi.</span></div>
+            <div class="flex gap-3"><b class="w-20 shrink-0">Thứ 6</b><span class="text-slate-600 dark:text-slate-300">Listening: nghe lấy ý chính, chi tiết và kiểm tra chính tả.</span></div>
+            <div class="flex gap-3"><b class="w-20 shrink-0">Thứ 7</b><span class="text-slate-600 dark:text-slate-300">Ôn tập hỗn hợp và làm bài kiểm tra ngắn.</span></div>
+            <div class="flex gap-3"><b class="w-20 shrink-0">Chủ nhật</b><span class="text-slate-600 dark:text-slate-300">Nghỉ chủ động hoặc xem lại lỗi thường gặp.</span></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Gợi ý: 30–60 phút mỗi ngày có thể dễ duy trì hơn học dồn. Hãy điều chỉnh thời lượng theo lịch cá nhân và mức độ mệt mỏi.</p>
+        </div>
+      </section>
+      <div id="roadmap-container" class="space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 text-sm text-slate-500">Đang nạp lộ trình bài học...</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: NGHE & LUYỆN NÓI (WEB SPEECH API + 44 ÂM IPA) ==================== -->
+    <section id="tab-shadowing" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Phòng Nghe, Shadowing &amp; 44 âm IPA</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Nghe mẫu US/UK, shadowing, đối chiếu văn bản nhận diện, ghi âm nghe lại và tra cứu IPA. Một số tính năng phụ thuộc trình duyệt.</p>
+        </div>
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto shrink-0">
+          <button id="sh-mode-practice" onclick="setShadowSubMode('practice')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">Shadowing</button>
+          <button id="sh-mode-ipa" onclick="setShadowSubMode('ipa')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900">Bảng 44 âm IPA</button>
+          <button id="sh-mode-listening" onclick="setShadowSubMode('listening')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900">IELTS Listening</button>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 1: SHADOWING -->
+      <div id="shadow-subpanel-practice" class="space-y-4">
+        <div id="speech-support-banner" class="hidden rounded-2xl p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-200 text-sm"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 space-y-4 min-w-0">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="shadow-stage-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Chặng 1</span>
+                  <span id="shadow-category" class="text-xs font-medium text-slate-500 dark:text-slate-400">Giao tiếp</span>
+                  <span id="shadow-best-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Cao nhất: 0%</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="shadow-dictation-btn" onclick="toggleShadowDictation()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors flex items-center gap-1" title="Ẩn chữ để luyện nghe trước khi nhìn đáp án">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                    <span id="shadow-dictation-label">Ẩn chữ luyện nghe</span>
+                  </button>
+                  <button onclick="pickRandomShadowing()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Ngẫu nhiên
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2">
+                <label for="voice-select" class="text-[11px] text-slate-500">Giọng đọc chi tiết:</label>
+                <select id="voice-select" onchange="onVoiceChange(this.value)" class="max-w-[230px] text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">Tự động theo US / UK</option>
+                </select>
+              </div>
+
+              <div id="shadow-sentence-wrap" onclick="revealShadowIfHidden()" class="space-y-2 py-2 overflow-anywhere">
+                <p id="shadow-target-text" class="text-xl sm:text-2xl font-bold leading-snug text-slate-900 dark:text-white tracking-tight"></p>
+                <p id="shadow-target-ipa" class="text-sm text-indigo-600 dark:text-indigo-400 font-medium"></p>
+                <p id="shadow-target-vi" class="text-sm text-slate-500 dark:text-slate-400"></p>
+              </div>
+              <p id="shadow-dictation-hint" class="hidden text-xs font-medium text-indigo-600 dark:text-indigo-400 -mt-3">Chạm vào câu bị mờ để hiện lại đáp án, hoặc gõ lại câu bạn nghe được ở ô bên dưới.</p>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button onclick="speakCurrentShadow(0.75)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-slate-700 dark:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                  Nghe 0.75x
+                </button>
+                <button onclick="speakCurrentShadow(1.0)" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                  Nghe 1.0x
+                </button>
+                <button id="shadow-mic-btn" onclick="toggleShadowMic()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 shadow-sm shadow-indigo-500/20">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                  <span id="shadow-mic-label">Đối chiếu câu nói</span>
+                </button>
+                <button id="shadow-rec-btn" onclick="toggleAudioRecorder('shadow')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5" title="Ghi âm giọng nói thật để tự nghe lại (không gửi đi đâu)">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <span id="shadow-rec-label">Ghi âm nghe lại</span>
+                </button>
+              </div>
+
+              <div id="shadow-audio-wrap" class="hidden rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/60 p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-rose-300">
+                  <span>Bản ghi giọng thật của bạn (lưu tạm trên thiết bị)</span>
+                  <button onclick="clearRecordedAudio('shadow')" class="text-[11px] hover:underline">Xóa bản ghi</button>
+                </div>
+                <audio id="shadow-audio-player" controls class="w-full h-10"></audio>
+              </div>
+
+              <div id="shadow-feedback-box" class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="shadow-status-text" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Chưa có kết quả. Bấm "Đối chiếu câu nói" để đọc theo câu mẫu hoặc dùng ô gõ bên dưới.</span>
+                  <span id="shadow-score-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold">0%</span>
+                </div>
+                <div id="shadow-diff-words" class="flex flex-wrap gap-1.5 text-sm leading-relaxed"></div>
+                <div id="shadow-raw-transcript" class="hidden text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-700 overflow-anywhere"></div>
+              </div>
+
+              <div class="pt-1 space-y-2">
+                <label for="shadow-manual-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Luyện nghe chép chính tả (hoặc chấm không cần micro):</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="shadow-manual-input" type="text" onkeydown="if(event.key==='Enter') checkManualShadowInput()" placeholder="Gõ lại câu tiếng Anh bạn vừa nghe..." class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <button onclick="checkManualShadowInput()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold hover:opacity-90 transition-opacity shrink-0">Chấm điểm</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h2 class="text-sm font-bold">Luyện nhanh câu bất kỳ (lưu vào thư viện nếu muốn)</h2>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="custom-shadow-input" type="text" placeholder="Dán câu tiếng Anh muốn luyện đọc mẫu &amp; shadowing..." class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <div class="flex gap-2 shrink-0">
+                  <button onclick="applyCustomShadowSentence(false)" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors">Dùng ngay</button>
+                  <button onclick="applyCustomShadowSentence(true)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition-colors">+ Lưu</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col max-h-[600px] min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-bold">Thư viện câu mẫu</h2>
+              <select id="shadow-stage-filter" onchange="renderShadowingList()" class="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 focus:outline-none">
+                <option value="all">Tất cả chặng</option>
+                <option value="1">Chặng 1 (0→3.0)</option>
+                <option value="2">Chặng 2 (3.0→4.5)</option>
+                <option value="3">Chặng 3 (4.5→5.5)</option>
+                <option value="4">Chặng 4 (5.5→6.5)</option>
+              </select>
+            </div>
+            <div id="shadow-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 2: BẢNG 44 ÂM IPA TƯƠNG TÁC -->
+      <div id="shadow-subpanel-ipa" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 space-y-4 min-w-0">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-sky-700 dark:text-sky-300">Nguyên âm đơn (12 Monophthongs)</h2>
+                <span class="text-[11px] text-slate-400">Chạm từng âm để nghe &amp; xem mẹo</span>
+              </div>
+              <div id="ipa-grid-mono" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h2 class="text-sm font-bold text-teal-700 dark:text-teal-300">Nguyên âm đôi (8 Diphthongs)</h2>
+              <div id="ipa-grid-diph" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Phụ âm (24 Consonants)</h2>
+                <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Vô thanh</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Hữu thanh (rung cổ)</span>
+                </div>
+              </div>
+              <div id="ipa-grid-cons" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
+            </div>
+          </div>
+
+          <aside class="lg:col-span-4 lg:sticky lg:top-20 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-indigo-200/80 dark:border-indigo-900/70 shadow-sm space-y-4 min-w-0">
+            <div id="ipa-detail-panel" class="space-y-4"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="shadow-subpanel-listening" class="hidden space-y-4">
+        <div class="rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-4 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+          <b>Quan trọng:</b> các bài trong mục này dùng giọng đọc tổng hợp (TTS) có sẵn trên thiết bị. Đây là bài luyện nghe hiểu có kiểm soát, <b>không phải audio IELTS chính thức</b> và không mô phỏng đầy đủ nhiều giọng vùng miền, tốc độ hay chất lượng thu âm trong phòng thi. Hãy dùng nguồn audio chính thức để luyện đề thi thật.
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <label for="listening-select" class="block text-xs font-bold">Chọn bài luyện nghe</label>
+            <select id="listening-select" onchange="selectListening(this.value)" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm"></select>
+            <div id="ls-context" class="text-xs text-slate-500 dark:text-slate-400"></div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3 text-xs space-y-1"><b id="ls-part-label">Part 1</b><p id="ls-note" class="text-slate-500 dark:text-slate-400"></p></div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="playListeningAudio()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">▶ Nghe bài</button>
+              <button onclick="stopListeningAudio()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Dừng</button>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300"><input id="ls-replay-toggle" type="checkbox" checked class="rounded"> Cho phép nghe lại khi luyện tập</label>
+            <div id="ls-play-status" class="text-[11px] text-slate-500" aria-live="polite">Chưa phát audio.</div>
+            <button onclick="toggleListeningTranscript()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Hiện / ẩn transcript sau khi làm</button>
+          </aside>
+          <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="ls-title" class="font-bold">Listening practice</h2><span id="ls-score" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Chưa làm</span></div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Nghe trước, chọn đáp án, sau đó bấm kiểm tra. Câu hỏi và đáp án được thiết kế cho bài luyện ngắn, không phải một đề 40 câu đầy đủ.</p>
+            <div id="ls-questions" class="space-y-3"></div>
+            <div class="flex flex-wrap gap-2"><button onclick="submitListeningAnswers()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Kiểm tra đáp án</button><button onclick="resetListeningTask()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Làm lại bài này</button></div>
+            <div id="ls-transcript" class="hidden rounded-xl bg-slate-50 dark:bg-slate-800 p-4 text-xs leading-relaxed whitespace-pre-line"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FLASHCARD SRS ==================== -->
+    <section id="tab-flashcards" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Flashcard lặp lại ngắt quãng (SRS)</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Khoảng ôn tự giãn dần khi bạn nhớ chắc (7 → 14 → 30 ngày). Vuốt trái/phải trên điện thoại hoặc tìm kiếm nhanh cả bộ từ.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button id="fc-view-study" onclick="setFlashcardView('study')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">Luyện thẻ</button>
+            <button id="fc-view-list" onclick="setFlashcardView('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900">Danh sách</button>
+          </div>
+          <button onclick="toggleAddCardForm()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors flex items-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Thêm từ
+          </button>
+        </div>
+      </div>
+
+      <!-- Form thêm thẻ thủ công -->
+      <div id="fc-add-form" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 border border-indigo-200 dark:border-indigo-900/70 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Thêm từ vựng mới vào Flashcard</h2>
+          <button onclick="toggleAddCardForm()" class="text-xs text-slate-400 hover:text-slate-600">Đóng</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="new-card-word" type="text" placeholder="Từ / cụm từ tiếng Anh *" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-card-ipa" type="text" placeholder="Phiên âm IPA (vd: /bɪɡ/)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-card-meaning" type="text" placeholder="Nghĩa tiếng Việt *" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-card-example" type="text" placeholder="Câu ví dụ tiếng Anh" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-card-example-vi" type="text" placeholder="Dịch nghĩa ví dụ (tùy chọn)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="new-card-stage" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="1">Chặng 1 (0→3.0)</option>
+            <option value="2">Chặng 2 (3.0→4.5)</option>
+            <option value="3">Chặng 3 (4.5→5.5)</option>
+            <option value="4" selected>Chặng 4 (5.5→6.5)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="toggleAddCardForm()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Hủy</button>
+          <button onclick="addCustomFlashcard()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Lưu thẻ</button>
+        </div>
+      </div>
+
+      <!-- Panel Luyện thẻ 3D -->
+      <div id="fc-study-panel" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div id="fc-mode-tabs" class="flex flex-wrap items-center gap-1.5">
+            <button data-fcmode="due" onclick="setFlashcardMode('due')" class="fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Cần ôn hôm nay</button>
+            <button data-fcmode="all" onclick="setFlashcardMode('all')" class="fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Tất cả thẻ</button>
+            <button data-fcmode="learning" onclick="setFlashcardMode('learning')" class="fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Chưa thuộc</button>
+            <button data-fcmode="mastered" onclick="setFlashcardMode('mastered')" class="fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Đã thuộc</button>
+          </div>
+          <select id="fc-stage-filter" onchange="applyFlashcardFilters()" class="text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 focus:outline-none">
+            <option value="all">Mọi chặng</option>
+            <option value="1">Chặng 1 (0→3.0)</option>
+            <option value="2">Chặng 2 (3.0→4.5)</option>
+            <option value="3">Chặng 3 (4.5→5.5)</option>
+            <option value="4">Chặng 4 (5.5→6.5)</option>
+          </select>
+        </div>
+
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 px-1">
+            <span id="fc-counter">Thẻ 1 / 1</span>
+            <span class="hidden sm:inline">Phím tắt: Space lật • 1/2/3 đánh giá • ←/→ đổi thẻ</span>
+            <div class="flex items-center gap-1">
+              <button onclick="prevFlashcard()" class="px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">← Trước</button>
+              <button onclick="nextFlashcard()" class="px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">Tiếp →</button>
+            </div>
+          </div>
+
+          <div id="fc-empty-state" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-10 text-center space-y-3 shadow-sm">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h3 class="text-lg font-bold">Tuyệt vời! Bạn không còn thẻ nào trong mục này</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">Các thẻ sẽ tự quay lại đúng lịch SRS giãn dần (1 → 3 → 7 → 14 → 30 ngày). Bạn vẫn có thể ôn tự do toàn bộ bộ từ ngay bây giờ.</p>
+            <button onclick="setFlashcardMode('all')" class="mt-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors">Xem &amp; ôn tự do tất cả thẻ</button>
+          </div>
+
+          <div id="fc-card-wrapper" class="perspective-1000 touch-pan-y">
+            <div id="fc-card-inner" onclick="flipFlashcard()" class="flip-card-inner cursor-pointer select-none">
+              <div class="flip-card-face flip-card-front bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-md p-6 sm:p-8 justify-between overflow-anywhere">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="fc-front-stage" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Chặng 1</span>
+                    <span id="fc-front-status" class="text-xs font-medium text-slate-400">Mới</span>
+                  </div>
+                  <button type="button" onclick="event.stopPropagation(); speakFlashcardWord()" aria-label="Nghe phát âm" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-colors shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                  </button>
+                </div>
+                <div class="text-center py-6 space-y-2">
+                  <div id="fc-front-word" class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">daily routine</div>
+                  <div id="fc-front-band" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Band 3.0 - 4.5</div>
+                </div>
+                <div class="flex items-center justify-center gap-1.5 text-xs font-medium text-slate-400 text-center">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  <span>Chạm để lật xem nghĩa • Vuốt trái/phải để đổi thẻ</span>
+                </div>
+              </div>
+
+              <div class="flip-card-face flip-card-back bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 rounded-3xl border border-indigo-200 dark:border-indigo-800/70 shadow-md p-6 sm:p-8 justify-between overflow-anywhere">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div id="fc-back-word" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">daily routine</div>
+                    <div id="fc-back-ipa" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 mt-0.5">/ˈdeɪ.li ruːˈtiːn/</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="event.stopPropagation(); speakFlashcardWord()" title="Nghe từ" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    </button>
+                    <button type="button" id="fc-edit-btn" onclick="event.stopPropagation(); openEditCurrentCard()" title="Sửa thẻ này" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-indigo-600 hover:border-indigo-300 transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    </button>
+                    <button type="button" id="fc-delete-btn" onclick="event.stopPropagation(); promptDeleteCurrentCard()" title="Xóa thẻ này" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600 hover:border-rose-300 transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="space-y-3 py-4">
+                  <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Nghĩa tiếng Việt</div>
+                    <div id="fc-back-meaning" class="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400">thói quen sinh hoạt hằng ngày</div>
+                  </div>
+                  <div class="rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3.5 space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <p id="fc-back-example" class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed min-w-0"></p>
+                      <button type="button" onclick="event.stopPropagation(); speakFlashcardExample()" class="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 shrink-0" title="Nghe câu ví dụ">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                      </button>
+                    </div>
+                    <p id="fc-back-example-vi" class="text-xs text-slate-500 dark:text-slate-400 italic"></p>
+                  </div>
+                </div>
+
+                <div class="text-center text-xs text-slate-400 pt-1">
+                  <span id="fc-back-next">Lịch ôn kế tiếp: Chưa xếp lịch</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="fc-rating-bar" class="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
+            <button onclick="rateFlashcard('hard')" class="py-3.5 px-2 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 transition-all active:scale-95 text-center">
+              <div id="fc-rate-label-hard" class="text-xs sm:text-base font-bold">Quên (1 ngày)</div>
+              <div class="text-[10px] sm:text-[11px] opacity-80 mt-0.5">Phím 1</div>
+            </button>
+            <button onclick="rateFlashcard('good')" class="py-3.5 px-2 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 transition-all active:scale-95 text-center">
+              <div id="fc-rate-label-good" class="text-xs sm:text-base font-bold">Tạm nhớ (3 ngày)</div>
+              <div class="text-[10px] sm:text-[11px] opacity-80 mt-0.5">Phím 2</div>
+            </button>
+            <button onclick="rateFlashcard('easy')" class="py-3.5 px-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 transition-all active:scale-95 text-center">
+              <div id="fc-rate-label-easy" class="text-xs sm:text-base font-bold">Thuộc (7 ngày)</div>
+              <div class="text-[10px] sm:text-[11px] opacity-80 mt-0.5">Phím 3</div>
+            </button>
+          </div>
+
+          <div id="fc-flip-btn-wrap" class="flex justify-center">
+            <button onclick="flipFlashcard()" class="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm">
+              Lật thẻ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng danh sách & tìm kiếm từ vựng -->
+      <div id="fc-list-panel" class="hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-2.5">
+          <input id="fc-search-input" type="search" oninput="renderFlashcardListTable()" placeholder="Tìm theo từ tiếng Anh, nghĩa tiếng Việt hoặc IPA..." class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex gap-2">
+            <select id="fc-list-stage" onchange="renderFlashcardListTable()" class="text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
+              <option value="all">Mọi chặng</option>
+              <option value="1">Chặng 1</option>
+              <option value="2">Chặng 2</option>
+              <option value="3">Chặng 3</option>
+              <option value="4">Chặng 4</option>
+            </select>
+            <select id="fc-list-status" onchange="renderFlashcardListTable()" class="text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none">
+              <option value="all">Mọi trạng thái</option>
+              <option value="due">Cần ôn hôm nay</option>
+              <option value="mastered">Đã thuộc</option>
+              <option value="custom">Chỉ từ tự thêm</option>
+            </select>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span id="fc-list-count">0 từ vựng</span>
+            <span>Bấm vào từ để mở luyện thẻ 3D</span>
+          </div>
+          <div id="fc-list-rows" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[520px] overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PHÒNG LUYỆN IELTS SPEAKING ==================== -->
+    <section id="tab-speaking" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Phòng luyện IELTS Speaking</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Đồng hồ chuẩn bị 1 phút / nói 2 phút cho Part 2, đo tốc độ nói (WPM), phát hiện từ đệm &amp; ghi âm nghe lại.</p>
+        </div>
+        <button id="sp-toggle-hints-btn" onclick="toggleSpeakingHints()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-semibold hover:bg-indigo-100 transition-colors">
+          Ẩn gợi ý Band 6.5
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start">
+          <button data-part="1" onclick="setSpeakingPart(1)" class="sp-part-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all">Part 1</button>
+          <button data-part="2" onclick="setSpeakingPart(2)" class="sp-part-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all">Part 2</button>
+          <button data-part="3" onclick="setSpeakingPart(3)" class="sp-part-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all">Part 3</button>
+        </div>
+        <div class="flex items-center gap-2 flex-1 sm:max-w-md w-full">
+          <select id="speaking-prompt-select" onchange="selectSpeakingPrompt(this.value)" class="flex-1 min-w-0 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          <button id="sp-delete-custom-btn" onclick="promptDeleteCurrentSpeaking()" title="Xóa đề tự thêm này" class="hidden p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300 hover:bg-rose-100 transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <section id="sp-band-coach-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-indigo-200/80 dark:border-indigo-900/60 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Phòng phân tầng Speaking</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Chọn band mục tiêu để xem tiêu chí học tập và câu trả lời minh họa cùng một chủ đề.</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span>Band mục tiêu</span>
+            <select id="sp-band-select" onchange="setSpeakingBand(this.value)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="4.0">Band 4.0</option><option value="5.0">Band 5.0</option><option value="6.0" selected>Band 6.0</option><option value="6.5">Band 6.5</option>
+            </select>
+          </label>
+        </div>
+        <div id="sp-band-panel" class="space-y-3" aria-live="polite"></div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div id="sp-main-col" class="lg:col-span-7 space-y-4 min-w-0">
+          <!-- Đề bài -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="sp-part-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">IELTS Speaking Part 1</span>
+              <button onclick="speakSpeakingQuestions()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                Đọc câu hỏi
+              </button>
+            </div>
+            <h2 id="sp-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug"></h2>
+            <p id="sp-cue-intro" class="hidden text-xs font-semibold uppercase tracking-wider text-slate-400">You should say:</p>
+            <ul id="sp-questions" class="space-y-2 text-sm sm:text-base text-slate-700 dark:text-slate-200"></ul>
+          </div>
+
+          <!-- Đồng hồ đếm ngược & công cụ ghi âm -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex items-center justify-center gap-2">
+              <button id="timer-mode-prep" onclick="setSpeakingTimerMode('prep')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border"></button>
+              <button id="timer-mode-speak" onclick="setSpeakingTimerMode('speak')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border"></button>
+            </div>
+
+            <!-- Vòng tròn đồng hồ SVG -->
+            <div class="flex justify-center">
+              <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-100 dark:text-slate-800" />
+                  <circle id="timer-ring-progress" cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="0" class="text-indigo-600 dark:text-indigo-400 transition-all duration-300" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="timer-phase-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Trả lời</span>
+                  <span id="timer-display" class="text-4xl font-extrabold tabular-nums text-slate-900 dark:text-white mt-0.5">00:30</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button id="timer-start-btn" onclick="toggleSpeakingTimer()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="timer-start-label">Bắt đầu đếm giờ</span>
+              </button>
+              <button onclick="resetSpeakingTimer()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+                Đặt lại
+              </button>
+              <button id="sp-mic-btn" onclick="toggleSpeakingTranscriptMic()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                <span id="sp-mic-label">Phân tích bài nói</span>
+              </button>
+              <button id="sp-rec-btn" onclick="toggleAudioRecorder('speaking')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span id="sp-rec-label">Ghi âm nghe lại</span>
+              </button>
+            </div>
+
+            <div id="sp-audio-wrap" class="hidden rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/60 p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-rose-300">
+                <span>Bản ghi bài nói của bạn (chỉ lưu tạm trên máy)</span>
+                <button onclick="clearRecordedAudio('speaking')" class="text-[11px] hover:underline">Xóa bản ghi</button>
+              </div>
+              <audio id="sp-audio-player" controls class="w-full h-10"></audio>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 pt-2">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="sp-prep-notes" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Ghi chú ý nhanh (tự lưu riêng từng đề)</label>
+                  <span id="sp-note-saved" class="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity">Đã lưu</span>
+                </div>
+                <textarea id="sp-prep-notes" oninput="onSpeakingNoteInput()" rows="3" placeholder="- Who / Where / When...&#10;- Key vocab: memorable, broaden my horizons..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+              </div>
+              <div id="sp-transcript-wrap" class="hidden rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                  <span class="text-slate-600 dark:text-slate-300">Phân tích bài nói (Speech-to-Text)</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span id="sp-word-count" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">0 từ</span>
+                    <span id="sp-wpm-badge" class="hidden px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">0 WPM</span>
+                    <span id="sp-filler-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">0 từ đệm</span>
+                  </div>
+                </div>
+                <p id="sp-transcript-text" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed min-h-[2rem] overflow-anywhere"></p>
+                <p id="sp-wpm-tip" class="hidden text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-slate-700 pt-1.5"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột gợi ý từ vựng Band 6.5 -->
+        <aside id="sp-hints-panel" class="lg:col-span-5 space-y-4 min-w-0">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-indigo-200/80 dark:border-indigo-900/60 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Từ vựng nâng band 6.5 (bấm + lưu Flashcard)</h3>
+            <div id="sp-vocab-list" class="space-y-2.5"></div>
+          </div>
+
+          <div id="sp-upgrade-card" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-amber-200/80 dark:border-amber-900/60 shadow-sm space-y-2.5">
+            <h3 class="text-sm font-bold text-amber-700 dark:text-amber-300">Nâng cấp câu nói (4.0 → 6.5)</h3>
+            <div class="text-xs sm:text-sm space-y-2">
+              <div class="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/60 dark:border-rose-900/50">
+                <span class="font-bold text-rose-700 dark:text-rose-300 text-[11px] uppercase block">Câu cơ bản:</span>
+                <span id="sp-upgrade-basic"></span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/50">
+                <span class="font-bold text-emerald-700 dark:text-emerald-300 text-[11px] uppercase block">Nâng band 6.5:</span>
+                <span id="sp-upgrade-better"></span>
+              </div>
+            </div>
+          </div>
+
+          <details class="group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-emerald-200/80 dark:border-emerald-900/60 shadow-sm">
+            <summary class="text-sm font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer flex items-center justify-between select-none">
+              <span>Bài mẫu tham khảo</span>
+              <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="mt-3 space-y-2.5">
+              <p id="sp-sample-answer" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line"></p>
+              <div class="flex gap-2">
+                <button onclick="speakSpeakingSample(0.75)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Nghe 0.75x</button>
+                <button onclick="speakSpeakingSample(1.0)" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Nghe 1.0x</button>
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ĐỌC & VIẾT (MINI-LAB) ==================== -->
+    <section id="tab-rw" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Phòng Đọc &amp; Viết (Mini-Lab)</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Luyện đoạn đọc hiểu kiểu IELTS (TFNG &amp; trắc nghiệm) và thực hành viết ngắn kèm đếm từ, bắt từ nối tự động.</p>
+        </div>
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto">
+          <button id="rw-mode-reading" onclick="setRwMode('reading')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">Reading ngắn</button>
+          <button id="rw-mode-writing" onclick="setRwMode('writing')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900">Writing &amp; Paraphrase</button>
+        </div>
+      </div>
+
+      <div id="rw-panel-reading" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col sm:flex-row items-stretch gap-2 flex-1 min-w-0">
+            <select id="rd-band-filter" onchange="setReadingBandFilter(this.value)" aria-label="Lọc Reading theo mức luyện tập" class="sm:max-w-[190px] rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Tất cả mức</option><option value="foundation">Nền tảng</option><option value="band-4">Band 4.0–4.5</option><option value="band-5">Band 5.0–5.5</option><option value="band-6">Band 6.0–6.5</option>
+            </select>
+            <select id="reading-select" onchange="selectReading(this.value)" class="flex-1 min-w-0 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            <button id="rd-delete-custom-btn" onclick="promptDeleteCurrentReading()" title="Xóa bài đọc tự thêm" class="hidden p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="speakCurrentReading(0.75)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Nghe 0.75x</button>
+            <button onclick="speakCurrentReading(1.0)" class="px-3 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-semibold">Nghe cả bài</button>
+          </div>
+        </div>
+
+        <div id="rd-band-guide" class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-900/60 p-4 sm:p-5 space-y-2" aria-live="polite"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <article class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="rd-stage-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300">Chặng 2</span>
+              <span id="rd-meta" class="text-xs text-slate-400">~120 từ</span>
+            </div>
+            <h2 id="rd-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug"></h2>
+            <div id="rd-passage" class="text-sm sm:text-base leading-7 text-slate-700 dark:text-slate-200 space-y-3 whitespace-pre-line overflow-anywhere"></div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Từ vựng quan trọng trong bài (bấm + lưu Flashcard)</h3>
+              <div id="rd-vocab-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+          </article>
+
+          <aside class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4 min-w-0">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <h3 class="text-sm font-bold">Câu hỏi đọc hiểu</h3>
+              <span id="rd-score-badge" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">0/0 đúng</span>
+            </div>
+            <div id="rd-questions-list" class="space-y-3"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="rw-panel-writing" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col sm:flex-row gap-2 flex-1 min-w-0">
+            <select id="wr-band-filter" onchange="setWritingBandFilter(this.value)" aria-label="Lọc Writing theo mức luyện tập" class="sm:max-w-[190px] rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Tất cả mức</option><option value="foundation">Nền tảng</option><option value="band-4">Band 4.0–4.5</option><option value="band-5">Band 5.0–5.5</option><option value="band-6">Band 6.0–6.5</option>
+            </select>
+            <select id="writing-select" onchange="selectWriting(this.value)" class="flex-1 sm:max-w-lg rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <span id="wr-saved-badge" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity">Đã tự lưu bài nháp</span>
+        </div>
+
+        <div id="wr-band-guide" class="rounded-2xl bg-violet-50/70 dark:bg-violet-950/20 border border-violet-200/70 dark:border-violet-900/60 p-4 sm:p-5 space-y-3" aria-live="polite"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4 min-w-0">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="wr-stage-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Chặng 3</span>
+                <span id="wr-type-badge" class="text-xs font-medium text-slate-400">Task 2 Mini</span>
+              </div>
+              <h2 id="wr-title" class="text-lg font-bold text-slate-900 dark:text-white leading-snug"></h2>
+              <p id="wr-prompt" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-200/70 dark:border-slate-700/70"></p>
+              <div id="wr-visual-data" class="hidden pt-1"></div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <label for="wr-textarea" class="font-semibold text-slate-500 dark:text-slate-400">Bài viết của bạn (tự lưu khi gõ)</label>
+                <div class="flex items-center gap-2">
+                  <span id="wr-word-count" class="px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">0 từ</span>
+                  <span id="wr-target-label" class="text-slate-400">Mục tiêu: 80–120 từ</span>
+                </div>
+              </div>
+              <textarea id="wr-textarea" oninput="onWritingInput()" rows="7" placeholder="Bắt đầu viết đoạn tiếng Anh của bạn tại đây..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="wr-linkers-found" class="text-xs text-slate-500 dark:text-slate-400">Từ nối phát hiện: chưa có</div>
+                <button onclick="markWritingDone()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors">Hoàn thành &amp; cộng mục tiêu</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="lg:col-span-5 space-y-4 min-w-0">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold text-indigo-700 dark:text-indigo-300">Gợi ý cấu trúc &amp; từ nối</h3>
+              <ul id="wr-checklist" class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300"></ul>
+            </div>
+            <details class="group bg-white dark:bg-slate-900 rounded-2xl p-5 border border-emerald-200/80 dark:border-emerald-900/60 shadow-sm">
+              <summary class="text-sm font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer flex items-center justify-between select-none">
+                <span>Xem bài mẫu tham khảo</span>
+                <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div class="mt-3 space-y-2.5">
+                <p id="wr-model-answer" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line"></p>
+                <div class="flex gap-2">
+                  <button onclick="speakWritingModel(0.75)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Nghe 0.75x</button>
+                  <button onclick="speakWritingModel(1.0)" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Nghe 1.0x</button>
+                </div>
+              </div>
+            </details>
+          </aside>
+        </div>
+      </div>
+
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold">Chuẩn bài thi và nguồn tham khảo chính thức</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3"><strong>Academic Reading</strong><p class="mt-1 text-slate-600 dark:text-slate-300">60 phút • 3 passages • 40 câu. Bài ngắn trong ứng dụng chỉ là bài luyện kỹ năng.</p></div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3"><strong>Academic Writing</strong><p class="mt-1 text-slate-600 dark:text-slate-300">60 phút • Task 1 tối thiểu 150 từ • Task 2 tối thiểu 250 từ. Task 2 có trọng số gấp đôi Task 1.</p></div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3"><strong>Speaking</strong><p class="mt-1 text-slate-600 dark:text-slate-300">Khoảng 11–14 phút • 3 phần • 4 tiêu chí chấm điểm có trọng số ngang nhau.</p></div>
+        </div>
+        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
+          <a class="text-indigo-600 dark:text-indigo-400 underline" href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking" target="_blank" rel="noopener noreferrer">IELTS Speaking – format & assessment</a>
+          <a class="text-indigo-600 dark:text-indigo-400 underline" href="https://ielts.org/cdn/ielts-guides/ielts-speaking-band-descriptors.pdf" target="_blank" rel="noopener noreferrer">Official Speaking Band Descriptors</a>
+          <a class="text-indigo-600 dark:text-indigo-400 underline" href="https://ielts.org/cdn/Guides/ielts-writing-band-descriptors.pdf" target="_blank" rel="noopener noreferrer">Official Writing Band Descriptors</a>
+          <a class="text-indigo-600 dark:text-indigo-400 underline" href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail" target="_blank" rel="noopener noreferrer">IELTS scoring in detail</a>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Các mô tả trong IELTS Path là bản diễn giải phục vụ học tập; band 6.5 được trình bày như mục tiêu nằm giữa mô tả band 6 và 7, không phải một bộ descriptor độc lập. Ví dụ bài nói/bài viết không phải bài đã được giám khảo IELTS chấm chứng nhận. Kiểm tra lại nguồn IELTS chính thức trước ngày thi vì quy định có thể thay đổi.</p>
+        <p class="text-[10px] text-slate-400">Nguồn được rà soát: 25/12/2026.</p>
+      </section>
+    </section>
+
+    <!-- ==================== TAB 6: CÀI ĐẶT / DỮ LIỆU JSON ==================== -->
+    <section id="tab-data" class="tab-panel hidden space-y-5">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Cài đặt &amp; Quản lý dữ liệu (JSON)</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Toàn bộ tiến độ lưu cục bộ trong trình duyệt. Bạn có thể sao lưu, thêm bài học mới hoặc nhờ AI tạo JSON theo đúng mẫu bên cạnh.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Cột trái: Xuất / Nhập JSON -->
+        <div class="lg:col-span-6 space-y-4 min-w-0">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h2 class="text-base font-bold">Tổng quan dữ liệu hiện có</h2>
+            <div id="data-summary-pills" class="flex flex-wrap gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"></div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="downloadBackupJson()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors">Tải file sao lưu (.json)</button>
+              <button onclick="copyBackupJson()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition-colors">Copy bản sao lưu</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h2 class="text-base font-bold">Nhập dữ liệu JSON</h2>
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <button id="imp-mode-merge" onclick="setImportMode('merge')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">Thêm dữ liệu mới (Merge)</button>
+              <button id="imp-mode-restore" onclick="setImportMode('restore')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">Khôi phục sao lưu</button>
+            </div>
+            <textarea id="import-json-textarea" rows="7" placeholder="Dán đoạn JSON bài học mới hoặc bản sao lưu vào đây..." class="w-full font-mono text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer transition-colors">
+                Chọn file .json từ máy
+                <input type="file" accept=".json,application/json" onchange="handleImportFile(event)" class="hidden" />
+              </label>
+              <button onclick="importJsonFromTextarea()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors">Thực hiện nhập JSON</button>
+            </div>
+            <div id="import-feedback" class="hidden text-xs font-medium p-3 rounded-xl"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-bold">Mẫu JSON &amp; Prompt AI</h2>
+              <div class="flex gap-1.5">
+                <button onclick="copySampleJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold">Copy JSON mẫu</button>
+                <button onclick="copyAiPrompt()" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-xs font-semibold">Copy Prompt AI</button>
+              </div>
+            </div>
+            <pre id="sample-json-pre" class="text-[11px] font-mono bg-slate-950 text-emerald-300 rounded-xl p-3.5 overflow-x-auto max-h-72 leading-relaxed"></pre>
+          </div>
+        </div>
+
+        <!-- Cột phải: Mục tiêu ngày, Quản lý nội dung tự thêm, Đặt lại -->
+        <div class="lg:col-span-6 space-y-4 min-w-0">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h2 class="text-base font-bold">Mục tiêu học mỗi ngày</h2>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="dg-input-cards" class="block text-[11px] font-semibold text-slate-500 mb-1">Số thẻ SRS</label>
+                <input id="dg-input-cards" type="number" min="1" max="100" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="dg-input-shadow" class="block text-[11px] font-semibold text-slate-500 mb-1">Câu Shadow</label>
+                <input id="dg-input-shadow" type="number" min="1" max="30" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="dg-input-practice" class="block text-[11px] font-semibold text-slate-500 mb-1">Bài Đọc/Viết/SP</label>
+                <input id="dg-input-practice" type="number" min="1" max="10" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <button onclick="saveDailyGoalSettings()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity">Lưu mục tiêu ngày</button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h2 class="text-base font-bold">Quản lý nội dung bạn đã tự thêm</h2>
+            <div id="custom-items-manager" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200/70 dark:border-rose-900/50 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-rose-700 dark:text-rose-400">Đặt lại toàn bộ dữ liệu</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Xóa tiến độ đã lưu và quay về dữ liệu mặc định ban đầu.</p>
+            </div>
+            <button onclick="promptResetAll()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-sm font-semibold transition-colors shrink-0">
+              Đặt lại
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== THANH ĐIỀU HƯỚNG DƯỚI CÙNG CHO MOBILE ==================== -->
+  <nav aria-label="Điều hướng di động" class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-6 px-0.5 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+    <button data-nav-m="roadmap" onclick="switchTab('roadmap')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+      <span>Lộ trình</span>
+    </button>
+    <button data-nav-m="shadowing" onclick="switchTab('shadowing')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+      <span>Nghe/IPA</span>
+    </button>
+    <button data-nav-m="flashcards" onclick="switchTab('flashcards')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400 transition-colors">
+      <span class="relative inline-flex">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span id="mnav-due-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] text-center text-[9px] font-bold px-1 rounded-full bg-rose-500 text-white leading-tight">0</span>
+      </span>
+      <span>Từ vựng</span>
+    </button>
+    <button data-nav-m="speaking" onclick="switchTab('speaking')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Speaking</span>
+    </button>
+    <button data-nav-m="rw" onclick="switchTab('rw')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span>Đọc/Viết</span>
+    </button>
+    <button data-nav-m="data" onclick="switchTab('data')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span>Dữ liệu</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL CHI TIẾT BÀI HỌC ==================== -->
+  <div id="lesson-modal" role="dialog" aria-modal="true" aria-labelledby="lm-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-5" onclick="if(event.target.id==='lesson-modal') closeLessonModal()">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="lm-stage-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">Chặng 1</span>
+            <span id="lm-tag" class="text-xs font-semibold text-slate-500">Phát âm</span>
+            <span id="lm-duration" class="text-xs text-slate-400">• 10 phút</span>
+          </div>
+          <h2 id="lm-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug"></h2>
+        </div>
+        <button onclick="closeLessonModal()" aria-label="Đóng bài học" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-5 overflow-y-auto space-y-5 flex-1">
+        <p id="lm-summary" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 p-4 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Kiến thức trọng tâm</h3>
+          <ul id="lm-keypoints" class="space-y-2 text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ví dụ nghe &amp; luyện Shadowing</h3>
+          <div id="lm-examples" class="space-y-2.5"></div>
+        </div>
+
+        <div id="lm-quiz-wrap" class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Kiểm tra nhanh</h3>
+          <div id="lm-quiz-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="lm-complete-btn" onclick="toggleCurrentLessonComplete()" class="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 shadow-sm"></button>
+          <button id="lm-delete-custom-btn" onclick="promptDeleteCurrentLesson()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-semibold hover:bg-rose-100 transition-colors">
+            Xóa bài
+          </button>
+        </div>
+        <button onclick="closeLessonModal()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SỬA THẺ FLASHCARD TỰ THÊM ==================== -->
+  <div id="edit-card-modal" role="dialog" aria-modal="true" aria-labelledby="edit-card-modal-title" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" onclick="if(event.target.id==='edit-card-modal') closeEditCardModal()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-card-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Sửa thẻ từ vựng</h3>
+        <button onclick="closeEditCardModal()" class="text-xs text-slate-400 hover:text-slate-600">Đóng</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="edit-card-word" type="text" placeholder="Từ / cụm từ tiếng Anh *" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="edit-card-ipa" type="text" placeholder="Phiên âm IPA" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="edit-card-meaning" type="text" placeholder="Nghĩa tiếng Việt *" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="edit-card-example" type="text" placeholder="Câu ví dụ tiếng Anh" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="edit-card-example-vi" type="text" placeholder="Dịch nghĩa ví dụ (tùy chọn)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="edit-card-stage" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="1">Chặng 1 (0→3.0)</option>
+          <option value="2">Chặng 2 (3.0→4.5)</option>
+          <option value="3">Chặng 3 (4.5→5.5)</option>
+          <option value="4">Chặng 4 (5.5→6.5)</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeEditCardModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200">Hủy</button>
+        <button onclick="saveEditedCard()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XÁC NHẬN TÙY CHỈNH (THAY CONFIRM/ALERT) ==================== -->
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title" aria-describedby="cm-message" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" onclick="if(event.target.id==='confirm-modal') closeConfirmModal()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="cm-title" class="text-base font-bold text-slate-900 dark:text-white">Xác nhận</h3>
+        <p id="cm-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Hủy</button>
+        <button id="cm-ok-btn" onclick="executeConfirmModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST THÔNG BÁO ==================== -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-3 sm:right-5 z-[70] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none"></div>
+
+  <script defer src="assets/js/data.js"></script>
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/roadmap.js"></script>
+  <script defer src="assets/js/audio.js"></script>
+  <script defer src="assets/js/listening.js"></script>
+  <script defer src="assets/js/flashcards.js"></script>
+  <script defer src="assets/js/speaking.js"></script>
+  <script defer src="assets/js/reading-writing.js"></script>
+  <script defer src="assets/js/data-manager.js"></script>
+  <script defer src="assets/js/band-guides.js"></script>
+  <script defer src="assets/js/bootstrap.js"></script>
+</body>
+</html>
