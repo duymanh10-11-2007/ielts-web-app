@@ -951,86 +951,156 @@
 
     <!-- ==================== TAB 6: CÀI ĐẶT / DỮ LIỆU JSON ==================== -->
     <section id="tab-data" class="tab-panel hidden space-y-5">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Cài đặt &amp; Quản lý dữ liệu (JSON)</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Toàn bộ tiến độ lưu cục bộ trong trình duyệt. Bạn có thể sao lưu, thêm bài học mới hoặc nhờ AI tạo JSON theo đúng mẫu bên cạnh.</p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Cột trái: Xuất / Nhập JSON -->
-        <div class="lg:col-span-6 space-y-4 min-w-0">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h2 class="text-base font-bold">Tổng quan dữ liệu hiện có</h2>
-            <div id="data-summary-pills" class="flex flex-wrap gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"></div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button onclick="downloadBackupJson()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors">Tải file sao lưu (.json)</button>
-              <button onclick="copyBackupJson()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition-colors">Copy bản sao lưu</button>
-            </div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h2 class="text-base font-bold">Nhập dữ liệu JSON</h2>
-            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-              <button id="imp-mode-merge" onclick="setImportMode('merge')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">Thêm dữ liệu mới (Merge)</button>
-              <button id="imp-mode-restore" onclick="setImportMode('restore')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">Khôi phục sao lưu</button>
-            </div>
-            <textarea id="import-json-textarea" rows="7" placeholder="Dán đoạn JSON bài học mới hoặc bản sao lưu vào đây..." class="w-full font-mono text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer transition-colors">
-                Chọn file .json từ máy
-                <input type="file" accept=".json,application/json" onchange="handleImportFile(event)" class="hidden" />
-              </label>
-              <button onclick="importJsonFromTextarea()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors">Thực hiện nhập JSON</button>
-            </div>
-            <div id="import-feedback" class="hidden text-xs font-medium p-3 rounded-xl"></div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-base font-bold">Mẫu JSON &amp; Prompt AI</h2>
-              <div class="flex gap-1.5">
-                <button onclick="copySampleJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold">Copy JSON mẫu</button>
-                <button onclick="copyAiPrompt()" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-xs font-semibold">Copy Prompt AI</button>
-              </div>
-            </div>
-            <pre id="sample-json-pre" class="text-[11px] font-mono bg-slate-950 text-emerald-300 rounded-xl p-3.5 overflow-x-auto max-h-72 leading-relaxed"></pre>
-          </div>
+      <!-- Màn hình khóa ADMIN (chỉ hiện khi chưa đăng nhập) -->
+      <div id="admin-lock-screen" class="max-w-lg mx-auto my-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm text-center">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
         </div>
 
-        <!-- Cột phải: Mục tiêu ngày, Quản lý nội dung tự thêm, Đặt lại -->
-        <div class="lg:col-span-6 space-y-4 min-w-0">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h2 class="text-base font-bold">Mục tiêu học mỗi ngày</h2>
-            <div class="grid grid-cols-3 gap-2.5">
-              <div>
-                <label for="dg-input-cards" class="block text-[11px] font-semibold text-slate-500 mb-1">Số thẻ SRS</label>
-                <input id="dg-input-cards" type="number" min="1" max="100" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <div>
-                <label for="dg-input-shadow" class="block text-[11px] font-semibold text-slate-500 mb-1">Câu Shadow</label>
-                <input id="dg-input-shadow" type="number" min="1" max="30" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <div>
-                <label for="dg-input-practice" class="block text-[11px] font-semibold text-slate-500 mb-1">Bài Đọc/Viết/SP</label>
-                <input id="dg-input-practice" type="number" min="1" max="10" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
+        <span class="inline-block rounded-full border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 mb-3">
+          Khu vực bị giới hạn
+        </span>
+
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+          Chỉ có ADMIN mới có quyền đăng nhập
+        </h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
+          Khu vực <strong class="text-slate-700 dark:text-slate-200">Cài đặt &amp; Quản lý dữ liệu (JSON)</strong> đã được bảo vệ bằng mật khẩu để tránh chỉnh sửa, nhập nhầm hoặc đặt lại dữ liệu.
+        </p>
+
+        <form id="admin-login-form" class="space-y-4 text-left">
+          <div>
+            <label for="admin-password-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+              Mật khẩu quản trị viên (ADMIN)
+            </label>
+            <div class="relative">
+              <input
+                id="admin-password-input"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Nhập mật khẩu ADMIN..."
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 pr-16 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                id="admin-toggle-pw"
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              >
+                Hiện
+              </button>
             </div>
-            <button onclick="saveDailyGoalSettings()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity">Lưu mục tiêu ngày</button>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h2 class="text-base font-bold">Quản lý nội dung bạn đã tự thêm</h2>
-            <div id="custom-items-manager" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+          <p id="admin-error-msg" class="hidden rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300"></p>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors cursor-pointer"
+          >
+            Đăng nhập ADMIN
+          </button>
+        </form>
+      </div>
+
+      <!-- Thanh trạng thái & nút khóa lại (chỉ hiện sau khi mở khóa) -->
+      <div id="admin-session-toolbar" class="hidden flex items-center justify-between gap-3 rounded-xl border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-2.5">
+        <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+          Đã đăng nhập với quyền ADMIN
+        </span>
+        <button
+          id="admin-lock-btn"
+          type="button"
+          class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+        >
+          Khóa lại / Đăng xuất
+        </button>
+      </div>
+
+      <!-- Nội dung gốc của Tab 6 (ẩn cho tới khi đăng nhập ADMIN) -->
+      <div id="admin-protected-content" class="hidden space-y-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Cài đặt &amp; Quản lý dữ liệu (JSON)</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Toàn bộ tiến độ lưu cục bộ trong trình duyệt. Bạn có thể sao lưu, thêm bài học mới hoặc nhờ AI tạo JSON theo đúng mẫu bên cạnh.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Cột trái: Xuất / Nhập JSON -->
+          <div class="lg:col-span-6 space-y-4 min-w-0">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h2 class="text-base font-bold">Tổng quan dữ liệu hiện có</h2>
+              <div id="data-summary-pills" class="flex flex-wrap gap-2 text-xs font-medium text-slate-600 dark:text-slate-300"></div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="downloadBackupJson()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors">Tải file sao lưu (.json)</button>
+                <button onclick="copyBackupJson()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition-colors">Copy bản sao lưu</button>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h2 class="text-base font-bold">Nhập dữ liệu JSON</h2>
+              <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                <button id="imp-mode-merge" onclick="setImportMode('merge')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">Thêm dữ liệu mới (Merge)</button>
+                <button id="imp-mode-restore" onclick="setImportMode('restore')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">Khôi phục sao lưu</button>
+              </div>
+              <textarea id="import-json-textarea" rows="7" placeholder="Dán đoạn JSON bài học mới hoặc bản sao lưu vào đây..." class="w-full font-mono text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer transition-colors">
+                  Chọn file .json từ máy
+                  <input type="file" accept=".json,application/json" onchange="handleImportFile(event)" class="hidden" />
+                </label>
+                <button onclick="importJsonFromTextarea()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors">Thực hiện nhập JSON</button>
+              </div>
+              <div id="import-feedback" class="hidden text-xs font-medium p-3 rounded-xl"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold">Mẫu JSON &amp; Prompt AI</h2>
+                <div class="flex gap-1.5">
+                  <button onclick="copySampleJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold">Copy JSON mẫu</button>
+                  <button onclick="copyAiPrompt()" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 text-xs font-semibold">Copy Prompt AI</button>
+                </div>
+              </div>
+              <pre id="sample-json-pre" class="text-[11px] font-mono bg-slate-950 text-emerald-300 rounded-xl p-3.5 overflow-x-auto max-h-72 leading-relaxed"></pre>
+            </div>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200/70 dark:border-rose-900/50 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold text-rose-700 dark:text-rose-400">Đặt lại toàn bộ dữ liệu</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Xóa tiến độ đã lưu và quay về dữ liệu mặc định ban đầu.</p>
+          <!-- Cột phải: Mục tiêu ngày, Quản lý nội dung tự thêm, Đặt lại -->
+          <div class="lg:col-span-6 space-y-4 min-w-0">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h2 class="text-base font-bold">Mục tiêu học mỗi ngày</h2>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label for="dg-input-cards" class="block text-[11px] font-semibold text-slate-500 mb-1">Số thẻ SRS</label>
+                  <input id="dg-input-cards" type="number" min="1" max="100" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="dg-input-shadow" class="block text-[11px] font-semibold text-slate-500 mb-1">Câu Shadow</label>
+                  <input id="dg-input-shadow" type="number" min="1" max="30" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="dg-input-practice" class="block text-[11px] font-semibold text-slate-500 mb-1">Bài Đọc/Viết/SP</label>
+                  <input id="dg-input-practice" type="number" min="1" max="10" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <button onclick="saveDailyGoalSettings()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity">Lưu mục tiêu ngày</button>
             </div>
-            <button onclick="promptResetAll()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-sm font-semibold transition-colors shrink-0">
-              Đặt lại
-            </button>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h2 class="text-base font-bold">Quản lý nội dung bạn đã tự thêm</h2>
+              <div id="custom-items-manager" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200/70 dark:border-rose-900/50 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-rose-700 dark:text-rose-400">Đặt lại toàn bộ dữ liệu</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Xóa tiến độ đã lưu và quay về dữ liệu mặc định ban đầu.</p>
+              </div>
+              <button onclick="promptResetAll()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-sm font-semibold transition-colors shrink-0">
+                Đặt lại
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1173,5 +1243,6 @@
   <script defer src="assets/js/data-manager.js"></script>
   <script defer src="assets/js/band-guides.js"></script>
   <script defer src="assets/js/bootstrap.js"></script>
+  <script src="assets/js/admin-lock.js"></script>
 </body>
 </html>
