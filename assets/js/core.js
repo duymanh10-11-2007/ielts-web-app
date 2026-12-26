@@ -99,7 +99,8 @@
     let modalPreviousBodyOverflow = '';
 
     function syncModalScrollLock() {
-      const modalIds = ['lesson-modal', 'edit-card-modal', 'confirm-modal'];
+      
+      const modalIds = ['auth-modal','lesson-modal', 'edit-card-modal', 'confirm-modal'];
       const anyOpen = modalIds.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -243,6 +244,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         storageWarnShown = false;
+        if (typeof scheduleCloudSync === 'function') scheduleCloudSync();
         return true;
       } catch (e) {
         console.warn('Không ghi được localStorage:', e);
