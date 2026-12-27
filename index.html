@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi" class="scroll-smooth auth-guest">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -583,7 +584,7 @@
             </li>
           </ol>
         </div>
-        
+
       </div>
     </section>
 
@@ -644,8 +645,8 @@
       </div>
     </section>
 
-    
-    
+
+
 
     <!-- FOOTER -->
     <footer class="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950">
@@ -2580,17 +2581,27 @@
   <script>window.ACTIVE_COURSE = 'en';</script>
   <script src="assets/js/course-switcher.js"></script>
   <script>
-  (function () {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('app') === '1') {
-      document.documentElement.classList.remove('auth-guest');
-      const lp = document.getElementById('landing-page');
-      if (lp) lp.classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
-      window.history.replaceState({}, '', window.location.pathname);
-    }
-  })();
-</script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('app') === '1') {
+        const lp = document.getElementById('landing-page');
+        if (lp) lp.classList.add('hidden');
+
+        const app = document.getElementById('app-root')
+          || document.getElementById('app-container')
+          || document.getElementById('main-app')
+          || document.querySelector('header.sticky')?.parentElement;
+        if (app && app !== document.body) app.classList.remove('hidden');
+
+        document.querySelectorAll('header.sticky, main').forEach((el) => {
+          el.classList.remove('hidden');
+        });
+
+        document.body.classList.remove('overflow-hidden');
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    })();
+  </script>
 </body>
 
 </html>
