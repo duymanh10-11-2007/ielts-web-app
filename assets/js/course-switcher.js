@@ -5,7 +5,7 @@
       label: 'Tiếng Anh',
       sub: 'IELTS 0 → 6.5',
       badge: 'EN',
-      href: 'index_2.html', // Đổi thành 'index.html' nếu bạn đổi tên file trang chủ trên Render
+      href: 'index.html', // Đổi thành 'index.html' nếu bạn đổi tên file trang chủ trên Render
       badgeClass: 'bg-indigo-600 text-white'
     },
     {
