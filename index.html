@@ -2583,19 +2583,9 @@
   (function () {
     const params = new URLSearchParams(window.location.search);
     if (params.get('app') === '1') {
+      document.documentElement.classList.remove('auth-guest');
       const lp = document.getElementById('landing-page');
       if (lp) lp.classList.add('hidden');
-
-      const app = document.getElementById('app-root')
-        || document.getElementById('app-container')
-        || document.getElementById('main-app')
-        || document.querySelector('header.sticky')?.parentElement;
-      if (app && app !== document.body) app.classList.remove('hidden');
-
-      document.querySelectorAll('header.sticky, main').forEach((el) => {
-        el.classList.remove('hidden');
-      });
-
       document.body.classList.remove('overflow-hidden');
       window.history.replaceState({}, '', window.location.pathname);
     }
