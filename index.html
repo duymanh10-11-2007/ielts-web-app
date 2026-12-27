@@ -2579,6 +2579,18 @@
   <script defer src="assets/js/auth-gate.js"></script>
   <script>window.ACTIVE_COURSE = 'en';</script>
   <script src="assets/js/course-switcher.js"></script>
+  <script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('app') === '1') {
+      const lp = document.getElementById('landing-page');
+      if (lp) lp.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      // Xóa ?app=1 trên thanh địa chỉ cho gọn sau khi đã vào thẳng app
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  })();
+</script>
 </body>
 
 </html>
