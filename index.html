@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="vi" class="scroll-smooth auth-guest">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -177,7 +176,7 @@
             Một không gian học tập gọn gàng tích hợp lộ trình 4 chặng, thẻ từ vựng lặp lại ngắt quãng (SRS), bảng 44 âm
             IPA, phòng luyện Speaking và Mini-Lab Đọc &amp; Viết — lưu tiến độ riêng theo tài khoản của bạn.
           </p>
-          
+
           <div
             class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs text-slate-500 dark:text-slate-400">
             <span class="inline-flex items-center gap-1.5">
@@ -669,18 +668,24 @@
   <header
     class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
-      <!-- Logo & Tên ứng dụng -->
-      <button onclick="switchTab('roadmap')"
-        class="flex items-center gap-2.5 text-left shrink-0 group focus:outline-none">
-        <div
-          class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shadow-indigo-500/25 group-hover:scale-105 transition-transform">
-          IP
-        </div>
-        <div class="leading-tight hidden sm:block">
-          <div class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">IELTS Path V3</div>
-          <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Lộ trình theo band</div>
-        </div>
-      </button>
+      <!-- Logo & Nút chuyển khóa học -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Logo & Tên ứng dụng -->
+        <button onclick="switchTab('roadmap')"
+          class="flex items-center gap-2.5 text-left shrink-0 group focus:outline-none">
+          <div
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+            IP
+          </div>
+          <div class="leading-tight hidden sm:block">
+            <div class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">IELTS Path V3</div>
+            <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Lộ trình theo band</div>
+          </div>
+        </button>
+
+        <!-- Nút chuyển khóa học kiểu Duolingo -->
+        <div id="course-switcher-slot"></div>
+      </div>
 
       <!-- Điều hướng chính trên Tablet / Desktop -->
       <nav aria-label="Điều hướng chính"
@@ -2572,6 +2577,8 @@
     })();
   </script>
   <script defer src="assets/js/auth-gate.js"></script>
+  <script>window.ACTIVE_COURSE = 'en';</script>
+  <script src="assets/js/course-switcher.js"></script>
 </body>
 
 </html>

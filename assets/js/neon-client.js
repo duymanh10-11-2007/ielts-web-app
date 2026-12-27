@@ -16,6 +16,22 @@
   let currentUser = null;    // { id, email, name, emailVerified }
   let currentProfile = null; // { email, display_name, role }
 
+  function normalizeLanguage(lang) {
+    const raw = (lang !== undefined && lang !== null && String(lang).trim() !== '')
+      ? lang
+      : (global.ACTIVE_COURSE || 'en');
+    return String(raw).toLowerCase().trim() || 'en';
+  }
+
+  function getCacheKeys(language) {
+    const lang = normalizeLanguage(language);
+    return {
+      lang,
+      versionKey: lang === 'en' ? CACHE_VERSION_KEY : `${CACHE_VERSION_KEY}_${lang}`,
+      dataKey: lang === 'en' ? CACHE_DATA_KEY : `${CACHE_DATA_KEY}_${lang}`
+    };
+  }
+
   function decodeJwtExp(token) {
     try {
       const part = token.split('.')[1];
@@ -214,6 +230,7 @@
   function fromLessonRow(r) {
     return {
       id: r.id,
+      language: r.language || 'en',
       stage: r.stage,
       duration: r.duration || '',
       tag: r.tag || '',
@@ -225,9 +242,10 @@
     };
   }
 
-  function toLessonRow(l) {
+  function toLessonRow(l, language) {
     return {
       id: l.id,
+      language: normalizeLanguage(l.language || language),
       stage: Number(l.stage) || 1,
       duration: l.duration ?? null,
       tag: l.tag ?? null,
@@ -243,6 +261,7 @@
   function fromFlashcardRow(r) {
     return {
       id: r.id,
+      language: r.language || 'en',
       stage: r.stage,
       band: r.band || '',
       word: r.word,
@@ -254,9 +273,10 @@
     };
   }
 
-  function toFlashcardRow(fc) {
+  function toFlashcardRow(fc, language) {
     return {
       id: fc.id,
+      language: normalizeLanguage(fc.language || language),
       stage: Number(fc.stage) || 4,
       band: fc.band ?? null,
       word: String(fc.word || '').trim(),
@@ -283,24 +303,27 @@
   }
 
   // ---------------------- SHARED CONTENT (SMART CACHE) ----------------------
-  async function fetchSharedContent({ force = false } = {}) {
+  async function fetchSharedContent({ force = false, language } = {}) {
+    const { lang, versionKey, dataKey } = getCacheKeys(language);
+    const langFilter = encodeURIComponent(lang);
+
     const metaRows = await apiFetch('/app_meta?id=eq.1&select=content_version,updated_at');
     const serverVersion = Number(metaRows?.[0]?.content_version ?? 1);
-    const localVersion = Number(localStorage.getItem(CACHE_VERSION_KEY) || 0);
+    const localVersion = Number(localStorage.getItem(versionKey) || 0);
 
     if (!force && localVersion === serverVersion) {
       try {
-        const cached = JSON.parse(localStorage.getItem(CACHE_DATA_KEY) || 'null');
-        if (cached) return { version: serverVersion, fromCache: true, ...cached };
+        const cached = JSON.parse(localStorage.getItem(dataKey) || 'null');
+        if (cached) return { version: serverVersion, language: lang, fromCache: true, ...cached };
       } catch {
         // Nếu cache hỏng thì tải lại từ server
       }
     }
 
     const [lessonRows, cardRows, practiceRows] = await Promise.all([
-      apiFetch('/lessons?select=*&order=stage.asc,id.asc'),
-      apiFetch('/flashcards?select=*&order=stage.asc,id.asc'),
-      apiFetch('/practice_items?select=*&order=kind.asc,stage.asc.nullslast,id.asc')
+      apiFetch(`/lessons?select=*&language=eq.${langFilter}&order=stage.asc,id.asc`),
+      apiFetch(`/flashcards?select=*&language=eq.${langFilter}&order=stage.asc,id.asc`),
+      apiFetch(`/practice_items?select=*&language=eq.${langFilter}&order=kind.asc,stage.asc.nullslast,id.asc`)
     ]);
 
     const grouped = groupPracticeRows(practiceRows);
@@ -315,12 +338,12 @@
     };
 
     try {
-      localStorage.setItem(CACHE_VERSION_KEY, String(serverVersion));
-      localStorage.setItem(CACHE_DATA_KEY, JSON.stringify(payload));
+      localStorage.setItem(versionKey, String(serverVersion));
+      localStorage.setItem(dataKey, JSON.stringify(payload));
     } catch {
       // Bỏ qua nếu localStorage đầy
     }
-    return { version: serverVersion, fromCache: false, ...payload };
+    return { version: serverVersion, language: lang, fromCache: false, ...payload };
   }
 
   // ---------------------- USER PROGRESS ----------------------
@@ -397,34 +420,41 @@
       body: JSON.stringify({ content_version: next, updated_at: new Date().toISOString() })
     });
     localStorage.removeItem(CACHE_VERSION_KEY);
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith(`${CACHE_VERSION_KEY}_`)) localStorage.removeItem(k);
+    });
     return next;
   }
 
-  async function upsertLessons(lessons) {
+  async function upsertLessons(lessons, language) {
     if (!lessons?.length) return;
+    const lang = normalizeLanguage(language);
     await apiFetch('/lessons?on_conflict=id', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify(lessons.map(toLessonRow))
+      body: JSON.stringify(lessons.map(l => toLessonRow(l, lang)))
     });
     return bumpContentVersion();
   }
 
-  async function upsertFlashcards(cards) {
+  async function upsertFlashcards(cards, language) {
     if (!cards?.length) return;
+    const lang = normalizeLanguage(language);
     await apiFetch('/flashcards?on_conflict=id', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify(cards.map(toFlashcardRow))
+      body: JSON.stringify(cards.map(fc => toFlashcardRow(fc, lang)))
     });
     return bumpContentVersion();
   }
 
-  async function upsertPracticeItems(kind, items) {
+  async function upsertPracticeItems(kind, items, language) {
     if (!items?.length) return;
+    const lang = normalizeLanguage(language);
     const rows = items.map(item => ({
       id: item.id,
       kind,
+      language: normalizeLanguage(item.language || lang),
       stage: Number.isInteger(Number(item.stage)) ? Number(item.stage) : null,
       title: kind === 'shadowing' ? (item.category ?? null) : (item.title ?? null),
       payload: item,
