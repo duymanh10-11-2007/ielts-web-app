@@ -2585,11 +2585,22 @@
     if (params.get('app') === '1') {
       const lp = document.getElementById('landing-page');
       if (lp) lp.classList.add('hidden');
+
+      const app = document.getElementById('app-root')
+        || document.getElementById('app-container')
+        || document.getElementById('main-app')
+        || document.querySelector('header.sticky')?.parentElement;
+      if (app && app !== document.body) app.classList.remove('hidden');
+
+      document.querySelectorAll('header.sticky, main').forEach((el) => {
+        el.classList.remove('hidden');
+      });
+
       document.body.classList.remove('overflow-hidden');
-      // Xóa ?app=1 trên thanh địa chỉ cho gọn sau khi đã vào thẳng app
       window.history.replaceState({}, '', window.location.pathname);
     }
   })();
+</script>
 </script>
 </body>
 
