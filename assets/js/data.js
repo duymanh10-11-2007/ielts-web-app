@@ -19,7 +19,7 @@
         dotClass: 'bg-teal-500'
       },
       {
-        id: 3, range: '4.5 → 5.5', title: 'Làm quen IELTS Speaking Part 1–2–3',
+        id: 3, range: '4.5 → 5.5', title: 'Làm quen IELTS Speaking Part 1,2,3',
         desc: 'Áp dụng công thức mở rộng câu trả lời A-E-E, kể chuyện Part 2 có khung thời gian rõ ràng.',
         badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
         borderClass: 'border-indigo-200/80 dark:border-indigo-900/60',
