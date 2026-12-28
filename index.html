@@ -35,51 +35,66 @@
           window.history.replaceState({}, '', window.location.pathname);
         }
 
-        // 2. Bật dark mode đồng bộ ngay trong <head> để chống lóe sáng
+        // 2. Đồng bộ Dark Mode dùng chung với zh.html (ưu tiên app_dark_mode)
         var isDark = null;
+        var shared = localStorage.getItem('app_dark_mode');
+        if (shared === '1') isDark = true;
+        else if (shared === '0') isDark = false;
 
-        // Đọc state JSON của app (ưu tiên các key ielts_* mới hơn bản cũ ielts_path_0_65_v1)
-        var keys = [];
+        var ieltsKeys = [];
         for (var i = 0; i < localStorage.length; i++) {
           var k = localStorage.key(i);
           if (k && k.indexOf('ielts_') === 0) {
-            if (k === 'ielts_path_0_65_v1') keys.push(k);
-            else keys.unshift(k);
+            if (k === 'ielts_path_0_65_v1') ieltsKeys.push(k);
+            else ieltsKeys.unshift(k);
           }
         }
-        for (var j = 0; j < keys.length; j++) {
-          var raw = localStorage.getItem(keys[j]);
-          if (!raw || raw.charAt(0) !== '{') continue;
-          try {
-            var parsed = JSON.parse(raw);
-            if (parsed && parsed.settings && typeof parsed.settings.darkMode === 'boolean') {
-              isDark = parsed.settings.darkMode;
-              break;
-            }
-          } catch (err) { }
-        }
-
-        // Dự phòng nếu trang tiếng Trung lưu theme ở key rời
         if (isDark === null) {
-          var themeKeys = ['ielts_dark_mode', 'ielts_theme', 'theme', 'darkMode'];
-          for (var m = 0; m < themeKeys.length; m++) {
-            var val = (localStorage.getItem(themeKeys[m]) || '').toLowerCase();
+          for (var j = 0; j < ieltsKeys.length; j++) {
+            var raw = localStorage.getItem(ieltsKeys[j]);
+            if (!raw || raw.charAt(0) !== '{') continue;
+            try {
+              var parsed = JSON.parse(raw);
+              if (parsed && parsed.settings && typeof parsed.settings.darkMode === 'boolean') {
+                isDark = parsed.settings.darkMode;
+                break;
+              }
+            } catch (err) { }
+          }
+        }
+        if (isDark === null) {
+          var fallbackKeys = ['zh_dark_mode', 'ielts_dark_mode', 'ielts_theme', 'theme', 'darkMode'];
+          for (var m = 0; m < fallbackKeys.length; m++) {
+            var val = (localStorage.getItem(fallbackKeys[m]) || '').toLowerCase();
             if (val === '1' || val === 'true' || val === 'dark') { isDark = true; break; }
             if (val === '0' || val === 'false' || val === 'light') { isDark = false; break; }
           }
         }
-
         if (isDark === null && window.matchMedia) {
           isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        // Cập nhật đồng nhất vào cả zh_dark_mode và settings.darkMode trước khi core.js chạy
+        var flag = isDark ? '1' : '0';
+        localStorage.setItem('app_dark_mode', flag);
+        localStorage.setItem('zh_dark_mode', flag);
+        for (var n = 0; n < ieltsKeys.length; n++) {
+          var r = localStorage.getItem(ieltsKeys[n]);
+          if (!r || r.charAt(0) !== '{') continue;
+          try {
+            var obj = JSON.parse(r);
+            if (obj && obj.settings && typeof obj.settings.darkMode === 'boolean' && obj.settings.darkMode !== isDark) {
+              obj.settings.darkMode = isDark;
+              localStorage.setItem(ieltsKeys[n], JSON.stringify(obj));
+            }
+          } catch (err) { }
         }
 
         if (isDark) {
           html.classList.add('dark', 'theme-booting');
           var clearBoot = function () {
             requestAnimationFrame(function () {
-              requestAnimationFrame(function () {
-                html.classList.remove('theme-booting');
-              });
+              requestAnimationFrame(function () { html.classList.remove('theme-booting'); });
             });
           };
           if (document.readyState === 'loading') {
@@ -2669,6 +2684,8 @@
   <script>window.ACTIVE_COURSE = 'en';</script>
   <script src="assets/js/course-switcher.js"></script>
   <script defer src="assets/js/auth-gate.js"></script>
+  <script defer src="assets/js/theme-sync.js"></script>
+  <script defer src="assets/js/cd-ielts-mode.js"></script>
 
 </body>
 
