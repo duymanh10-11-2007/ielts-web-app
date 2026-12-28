@@ -3,18 +3,91 @@
 
 <head>
   <meta charset="UTF-8" />
+  <style>
+    html.dark,
+    html.dark body,
+    html.dark #landing-page {
+      background-color: #020617;
+      color: #f1f5f9;
+      color-scheme: dark;
+    }
+
+    html.theme-booting,
+    html.theme-booting *,
+    html.theme-booting *::before,
+    html.theme-booting *::after {
+      transition: none !important;
+    }
+  </style>
   <script>
     (function () {
+      var html = document.documentElement;
       try {
+        // 1. Giữ trạng thái đã đăng nhập ngay trước khi Neon phản hồi
         var params = new URLSearchParams(window.location.search);
         var fromApp = params.get('app') === '1';
         var hasSavedAuth = localStorage.getItem('ielts_auth_active') === '1';
         if (fromApp || hasSavedAuth) {
-          document.documentElement.classList.remove('auth-guest');
+          html.classList.remove('auth-guest');
           window.__AUTH_PENDING__ = true;
         }
         if (fromApp) {
           window.history.replaceState({}, '', window.location.pathname);
+        }
+
+        // 2. Bật dark mode đồng bộ ngay trong <head> để chống lóe sáng
+        var isDark = null;
+
+        // Đọc state JSON của app (ưu tiên các key ielts_* mới hơn bản cũ ielts_path_0_65_v1)
+        var keys = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf('ielts_') === 0) {
+            if (k === 'ielts_path_0_65_v1') keys.push(k);
+            else keys.unshift(k);
+          }
+        }
+        for (var j = 0; j < keys.length; j++) {
+          var raw = localStorage.getItem(keys[j]);
+          if (!raw || raw.charAt(0) !== '{') continue;
+          try {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.settings && typeof parsed.settings.darkMode === 'boolean') {
+              isDark = parsed.settings.darkMode;
+              break;
+            }
+          } catch (err) { }
+        }
+
+        // Dự phòng nếu trang tiếng Trung lưu theme ở key rời
+        if (isDark === null) {
+          var themeKeys = ['ielts_dark_mode', 'ielts_theme', 'theme', 'darkMode'];
+          for (var m = 0; m < themeKeys.length; m++) {
+            var val = (localStorage.getItem(themeKeys[m]) || '').toLowerCase();
+            if (val === '1' || val === 'true' || val === 'dark') { isDark = true; break; }
+            if (val === '0' || val === 'false' || val === 'light') { isDark = false; break; }
+          }
+        }
+
+        if (isDark === null && window.matchMedia) {
+          isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        if (isDark) {
+          html.classList.add('dark', 'theme-booting');
+          var clearBoot = function () {
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                html.classList.remove('theme-booting');
+              });
+            });
+          };
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', clearBoot, { once: true });
+          } else {
+            clearBoot();
+          }
+          setTimeout(function () { html.classList.remove('theme-booting'); }, 500);
         }
       } catch (e) { }
     })();
