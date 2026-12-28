@@ -1,17 +1,24 @@
 <!DOCTYPE html>
 <html lang="vi" class="scroll-smooth auth-guest">
-</script>
+
 <head>
   <meta charset="UTF-8" />
   <script>
-  (function () {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('app') === '1') {
-      document.documentElement.classList.remove('auth-guest');
-      window.history.replaceState({}, '', window.location.pathname);
-    }
-  })();
-</script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var fromApp = params.get('app') === '1';
+        var hasSavedAuth = localStorage.getItem('ielts_auth_active') === '1';
+        if (fromApp || hasSavedAuth) {
+          document.documentElement.classList.remove('auth-guest');
+          window.__AUTH_PENDING__ = true;
+        }
+        if (fromApp) {
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      } catch (e) { }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>IELTS Path V3 — Lộ trình tự học IELTS từ nền tảng đến 6.5</title>
   <link rel="icon" type="image/svg+xml"
@@ -947,9 +954,9 @@
           <div class="text-[11px] text-slate-500 dark:text-slate-400">Cập nhật kiểm tra: 25/12/2026. Tổ chức thi và lựa
             chọn cách làm bài có thể khác theo thị trường.</div>
           <div class="flex flex-wrap gap-3 text-xs font-semibold"><a
-              class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener" noreferrer
+              class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener noreferrer"
               href="https://www.ielts.org/take-a-test/test-types/ielts-academic-test">Cấu trúc Academic chính thức</a><a
-              class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener" noreferrer
+              class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener noreferrer"
               href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail">Cách tính điểm</a></div>
           <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Chấm điểm: Writing được đánh giá
             theo Task Achievement/Response, Coherence &amp; Cohesion, Lexical Resource và Grammatical Range &amp;
@@ -2589,6 +2596,7 @@
   <script>window.ACTIVE_COURSE = 'en';</script>
   <script src="assets/js/course-switcher.js"></script>
   <script defer src="assets/js/auth-gate.js"></script>
-  
+
 </body>
+
 </html>
