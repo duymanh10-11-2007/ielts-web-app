@@ -8,18 +8,20 @@
     var profile = document.getElementById('auth-panel-profile');
     var profileEmail = document.getElementById('auth-profile-email');
 
-    var hasGreenDot =
+    var hasActiveDot =
       dot &&
       !dot.classList.contains('bg-slate-400') &&
       (dot.classList.contains('bg-emerald-500') ||
         dot.classList.contains('bg-emerald-400') ||
-        dot.classList.contains('bg-green-500'));
+        dot.classList.contains('bg-green-500') ||
+        dot.classList.contains('bg-amber-400') ||
+        dot.classList.contains('bg-amber-500'));
 
     var hasVisibleProfile = profile && !profile.classList.contains('hidden');
     var hasProfileEmail =
       profileEmail && profileEmail.textContent.trim().indexOf('@') !== -1;
 
-    return Boolean(hasGreenDot || hasVisibleProfile || hasProfileEmail);
+    return Boolean(hasActiveDot || hasVisibleProfile || hasProfileEmail);
   }
 
   function applyAuthGate(isLoggedIn) {
@@ -40,11 +42,15 @@
       applyAuthGate(manualState);
       return;
     }
+    if (window.__AUTH_PENDING__ === true) {
+      return;
+    }
     applyAuthGate(detectLoggedInFromDom());
   }
 
-  // Hook để neon-client.js có thể gọi trực tiếp nếu muốn đồng bộ tức thì
+  // Hook để admin-lock.js / neon-client.js đồng bộ trạng thái tức thì
   window.setAppAuthGate = function (isLoggedIn) {
+    window.__AUTH_PENDING__ = false;
     manualState = Boolean(isLoggedIn);
     applyAuthGate(manualState);
   };
@@ -77,7 +83,6 @@
   function bootGate() {
     syncGate();
 
-    // Theo dõi tự động các phần tử trạng thái đăng nhập do neon-client.js cập nhật
     var targets = [
       document.getElementById('auth-header-dot'),
       document.getElementById('auth-panel-profile'),
@@ -109,12 +114,17 @@
       };
     }
 
-    // Kiểm tra lại vài lần lúc mới tải trang khi session Neon đang phản hồi
+    // Kiểm tra dự phòng & tự thoát trạng thái chờ sau 6 giây nếu mạng treo
     var checks = 0;
     var timer = setInterval(function () {
-      syncGate();
       checks += 1;
-      if (checks >= 20) clearInterval(timer);
+      if (checks >= 20) {
+        if (window.__AUTH_PENDING__ === true && manualState === null) {
+          window.__AUTH_PENDING__ = false;
+        }
+        clearInterval(timer);
+      }
+      syncGate();
     }, 300);
   }
 

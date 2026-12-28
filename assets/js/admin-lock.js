@@ -5,6 +5,7 @@
   'use strict';
 
   const LAST_USER_KEY = 'ielts_neon_last_user';
+  const AUTH_ACTIVE_KEY = 'ielts_auth_active';
   const SYNC_DEBOUNCE_MS = 1500;
 
   let currentAuthTab = 'login';
@@ -228,6 +229,8 @@
 
   // -------------------- AUTH HANDLERS --------------------
   async function handleAuthLoginSubmit(event) {
+
+
     event.preventDefault();
     const client = getClient();
     if (!client) {
@@ -241,6 +244,7 @@
 
     try {
       const { user } = await client.signIn({ email, password });
+      syncAuthGateState(true);
       document.getElementById('auth-login-password').value = '';
       setAuthFeedback('Đăng nhập thành công! Đang đồng bộ dữ liệu...', 'info');
       await hydrateFromNeon(user);
@@ -248,6 +252,7 @@
       renderProfilePanel();
       updateView();
       if (typeof showToast === 'function') showToast(`Xin chào ${user.email}!`, 'success');
+
     } catch (err) {
       const msg = (err && err.message) || 'Đăng nhập thất bại.';
       if (/verify|not verified|email_not_verified/i.test(msg)) {
@@ -312,6 +317,7 @@
       document.getElementById('auth-otp-code').value = '';
       const user = client.getUser();
       if (user) {
+        syncAuthGateState(true);
         await hydrateFromNeon(user);
         setAuthFeedback('Xác thực email thành công!', 'success');
         renderProfilePanel();
@@ -397,6 +403,8 @@
   }
 
   async function handleSignOut() {
+    cloudSyncSuspended = false;
+
     const client = getClient();
     if (!client) return;
     if (cloudSyncTimer) {
@@ -415,8 +423,14 @@
       localStorage.removeItem('ielts_path_0_65_v1');
       localStorage.removeItem(LAST_USER_KEY);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
+    } catch { }
     cloudSyncSuspended = false;
+
+    const profileEmailEl = document.getElementById('auth-profile-email');
+    if (profileEmailEl) profileEmailEl.textContent = '';
+    const profilePanelEl = document.getElementById('auth-panel-profile');
+    if (profilePanelEl) profilePanelEl.classList.add('hidden');
+    syncAuthGateState(false);
 
     setSyncLabel('');
     if (typeof renderStats === 'function') renderStats();
@@ -691,14 +705,22 @@
   // -------------------- INIT --------------------
   async function initNeonIntegration() {
     const client = getClient();
-    if (!client) return;
+    if (!client) {
+      syncAuthGateState(false);
+      return;
+    }
     try {
       const sess = await client.refreshSession();
       if (sess && sess.user) {
+        updateHeaderAuthUI();
+        syncAuthGateState(true);
         await hydrateFromNeon(sess.user);
+      } else {
+        syncAuthGateState(false);
       }
     } catch (e) {
       console.warn('Chưa có phiên Neon:', e);
+      syncAuthGateState(Boolean(client.getUser()));
     } finally {
       updateView();
     }
