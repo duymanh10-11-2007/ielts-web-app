@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="vi" class="scroll-smooth auth-guest">
-
+<script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('app') === '1') {
+      document.documentElement.classList.remove('auth-guest');
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  })();
+</script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -2577,31 +2585,9 @@
       }, true);
     })();
   </script>
-  <script defer src="assets/js/auth-gate.js"></script>
   <script>window.ACTIVE_COURSE = 'en';</script>
   <script src="assets/js/course-switcher.js"></script>
-  <script>
-    (function () {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('app') === '1') {
-        const lp = document.getElementById('landing-page');
-        if (lp) lp.classList.add('hidden');
-
-        const app = document.getElementById('app-root')
-          || document.getElementById('app-container')
-          || document.getElementById('main-app')
-          || document.querySelector('header.sticky')?.parentElement;
-        if (app && app !== document.body) app.classList.remove('hidden');
-
-        document.querySelectorAll('header.sticky, main').forEach((el) => {
-          el.classList.remove('hidden');
-        });
-
-        document.body.classList.remove('overflow-hidden');
-        window.history.replaceState({}, '', window.location.pathname);
-      }
-    })();
-  </script>
+  <script defer src="assets/js/auth-gate.js"></script>
+  
 </body>
-
 </html>
