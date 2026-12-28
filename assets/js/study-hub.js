@@ -1,4 +1,4 @@
-/* assets/js/study-hub.js — Error Notebook + SRS Mini-game/Cloze + 90-Day Heatmap + PWA */
+/* assets/js/study-hub.js — Error Notebook + SRS Mini-game/Cloze + 90-Day Heatmap + PWA (Fixed v2) */
 (() => {
   'use strict';
   if (window.__studyHubLoaded) return;
@@ -78,28 +78,49 @@
     },
     add: (entry) => {
       const list = Notebook.list();
-      const prompt = String(entry.prompt || '').trim();
-      const correctAnswer = String(entry.correctAnswer || '').trim();
+      const lang = entry.lang === 'zh' ? 'zh' : (entry.lang === 'en' ? 'en' : PAGE_LANG);
+      const prompt = String(entry.prompt || entry.meaning || '').trim();
+      const correctAnswer = String(entry.correctAnswer || entry.term || '').trim();
+      const term = String(entry.term || '').trim();
+      const meaning = String(entry.meaning || '').trim();
+      const pinyin = String(entry.pinyin || '').trim();
       const userAnswer = String(entry.userAnswer || '').trim();
       if (!prompt && !correctAnswer) return null;
-      const exist = list.find((x) =>
-        !x.resolved
-        && x.lang === (entry.lang || PAGE_LANG)
-        && x.correctAnswer.toLowerCase() === correctAnswer.toLowerCase()
-        && x.prompt.toLowerCase() === prompt.toLowerCase()
-      );
+
+      const nC = correctAnswer.toLowerCase();
+      const nP = prompt.toLowerCase();
+      const exist = list.find((x) => {
+        if (x.resolved || x.lang !== lang) return false;
+        const xC = String(x.correctAnswer || '').toLowerCase();
+        const xP = String(x.prompt || '').toLowerCase();
+        const exact = xC === nC && xP === nP;
+        const legacyFlipped = !x.term && !x.meaning && x.source === 'Mini-game Quiz' && xC === nP && xP === nC;
+        return exact || legacyFlipped;
+      });
+
       if (exist) {
         exist.count = (exist.count || 1) + 1;
         if (userAnswer) exist.userAnswer = userAnswer;
-        if (entry.note) exist.note = entry.note;
+        if (entry.note) exist.note = String(entry.note).trim();
+        if (term && meaning) {
+          exist.term = term;
+          exist.meaning = meaning;
+          exist.prompt = prompt;
+          exist.correctAnswer = correctAnswer;
+        }
+        if (pinyin) exist.pinyin = pinyin;
         writeJSON(ERROR_KEY, list);
         window.dispatchEvent(new CustomEvent('app:mistake-updated'));
         return exist;
       }
+
       const item = {
         id: 'err_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        lang: entry.lang || PAGE_LANG,
+        lang,
         prompt,
+        term,
+        meaning,
+        pinyin,
         userAnswer,
         correctAnswer,
         source: entry.source || (PAGE_LANG === 'zh' ? 'ZH Practice' : 'EN Practice'),
@@ -142,7 +163,7 @@
     if (e.detail) Activity.log(e.detail.lang || PAGE_LANG, e.detail.amount || 1);
   });
 
-  /* ---------- Safe Card Collector for Mini-game ---------- */
+  /* ---------- Safe Card Collector ---------- */
   const extractCardsFromObj = (val, fallbackLang, out, seen) => {
     if (!val) return;
     const arr = Array.isArray(val)
@@ -152,7 +173,7 @@
     for (const raw of arr) {
       if (!raw || typeof raw !== 'object') continue;
       const term = String(raw.term ?? raw.word ?? raw.front ?? raw.en ?? raw.hanzi ?? raw.zh ?? raw.char ?? '').trim();
-      const meaning = String(raw.meaning ?? raw.back ?? raw.vi ?? raw.vn ?? raw.def ?? raw.definition ?? raw.translation ?? '').trim();
+      const meaning = String(raw.meaning ?? raw.back ?? raw.vi ?? raw.vn ?? raw.def ?? raw.definition ?? raw.translation ?? raw.nghia ?? '').trim();
       if (!term || !meaning || term.length > 60 || meaning.length > 140) continue;
       const lang = /[\u4e00-\u9fff]/.test(term) ? 'zh' : fallbackLang;
       const k = `${lang}|${term.toLowerCase()}`;
@@ -175,13 +196,29 @@
     const seen = new Set();
 
     if (source === 'errors') {
-      Notebook.list().filter((x) => !x.resolved && x.correctAnswer).forEach((e) => {
-        const term = e.correctAnswer;
-        const meaning = e.prompt && e.prompt !== term ? e.prompt : (e.note || 'Từ trong sổ tay lỗi sai');
-        const k = `${e.lang}|${term.toLowerCase()}`;
+      Notebook.list().filter((x) => !x.resolved && (x.correctAnswer || x.term)).forEach((e) => {
+        let term = String(e.term || e.correctAnswer || '').trim();
+        let meaning = String(e.meaning || e.prompt || '').trim();
+        // Tự động đảo lại đúng chiều với các bản ghi cũ do bản Quiz v1 lưu ngược
+        if (!e.term && !e.meaning && e.source === 'Mini-game Quiz' && meaning && term) {
+          const tmp = term;
+          term = meaning;
+          meaning = tmp;
+        }
+        if (!term) return;
+        const lang = e.lang === 'zh' || /[\u4e00-\u9fff]/.test(term) ? 'zh' : 'en';
+        const k = `${lang}|${term.toLowerCase()}`;
         if (!seen.has(k)) {
           seen.add(k);
-          out.push({ id: e.id, lang: e.lang, term, meaning, example: '', fromError: true });
+          out.push({
+            id: e.id,
+            lang,
+            term,
+            pinyin: String(e.pinyin || '').trim(),
+            meaning: meaning && meaning !== term ? meaning : (e.note || 'Từ trong sổ tay lỗi sai'),
+            example: '',
+            fromError: true
+          });
         }
       });
       return out;
@@ -293,7 +330,7 @@
     `;
   };
 
-  /* ---------- CSS ---------- */
+  /* ---------- CSS (đã sửa lưới 2×2 & khoảng cách tab) ---------- */
   const injectStyles = () => {
     if (document.getElementById('sh-styles')) return;
     const s = document.createElement('style');
@@ -303,40 +340,55 @@
       .sh-root.sh-dark{--sh-bg:#0f172a;--sh-bg2:#1e293b;--sh-fg:#f1f5f9;--sh-muted:#94a3b8;--sh-bd:#334155;--sh-acc:#818cf8}
       .sh-fab{position:fixed;left:16px;bottom:16px;z-index:9980;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;font-size:13px;font-weight:700}
       .sh-fab .sh-badge{padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;display:none}
-      .sh-modal-bg{position:fixed;inset:0;z-index:9991;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:12px}
+      .sh-modal-bg{position:fixed;inset:0;z-index:9991;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:12px}
       .sh-modal-bg.open{display:flex}
-      .sh-modal{width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+      .sh-modal{width:min(740px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
       .sh-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--sh-bd);flex-wrap:wrap}
       .sh-tabs{display:flex;gap:6px;flex:1;flex-wrap:wrap}
       .sh-tab{padding:6px 12px;border-radius:8px;border:1px solid var(--sh-bd);background:var(--sh-bg2);color:var(--sh-fg);font-size:12px;font-weight:700;cursor:pointer}
       .sh-tab.active{background:var(--sh-acc);border-color:var(--sh-acc);color:#fff}
-      .sh-body{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;font-size:13px}
+      .sh-body{padding:16px;overflow-y:auto;font-size:13px}
+      .sh-tab-panel{display:none;flex-direction:column;gap:12px}
+      .sh-tab-panel.active{display:flex}
       .sh-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-      .sh-btn{padding:6px 11px;border-radius:8px;border:1px solid var(--sh-bd);background:var(--sh-bg2);color:var(--sh-fg);font-size:12px;font-weight:600;cursor:pointer}
+      .sh-btn{padding:7px 12px;border-radius:8px;border:1px solid var(--sh-bd);background:var(--sh-bg2);color:var(--sh-fg);font-size:12px;font-weight:600;cursor:pointer;transition:border-color .15s,opacity .15s}
+      .sh-btn:hover{border-color:var(--sh-acc)}
       .sh-btn.primary{background:var(--sh-acc);border-color:var(--sh-acc);color:#fff}
       .sh-btn.ok{background:#10b981;border-color:#10b981;color:#fff}
-      .sh-btn.danger{color:#ef4444;border-color:#ef444455}
+      .sh-btn.danger{color:#ef4444;border-color:rgba(239,68,68,.35)}
       .sh-input,.sh-select{padding:7px 9px;border-radius:8px;border:1px solid var(--sh-bd);background:var(--sh-bg2);color:var(--sh-fg);font-size:12px;outline:none}
+      .sh-input:focus,.sh-select:focus{border-color:var(--sh-acc)}
       .sh-card{padding:12px;border-radius:12px;border:1px solid var(--sh-bd);background:var(--sh-bg2);display:flex;flex-direction:column;gap:8px}
+      .sh-card summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+      .sh-card summary::-webkit-details-marker{display:none}
+      .sh-card summary::before{content:'▸';color:var(--sh-muted);transition:transform .15s}
+      .sh-card[open] summary::before{transform:rotate(90deg)}
+      .sh-card code{padding:1px 5px;border-radius:4px;background:var(--sh-bg);font-size:11px}
       .sh-err-list{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
       .sh-err-item{padding:10px;border-radius:10px;border:1px solid var(--sh-bd);background:var(--sh-bg2);display:flex;flex-direction:column;gap:4px}
       .sh-err-item.resolved{opacity:.65}
-      .sh-pill{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;text-transform:uppercase;background:#6366f122;color:#6366f1}
-      .sh-pill.zh{background:#f59e0b22;color:#f59e0b}
-      .sh-qbox{padding:18px;border-radius:14px;border:1px solid var(--sh-bd);background:var(--sh-bg2);display:flex;flex-direction:column;gap:12px;text-align:center}
-      .sh-qprompt{font-size:20px;font-weight:800;line-height:1.4}
-      .sh-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-      .sh-opt{padding:10px 12px;border-radius:10px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);font-size:13px;font-weight:600;cursor:pointer;text-align:center}
-      .sh-opt.right{background:#10b98122;border-color:#10b981;color:#10b981}
-      .sh-opt.wrong{background:#ef444422;border-color:#ef4444;color:#ef4444}
-      .sh-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
-      .sh-kpi{padding:10px;border-radius:10px;border:1px solid var(--sh-bd);background:var(--sh-bg2);text-align:center}
+      .sh-pill{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;text-transform:uppercase;background:rgba(99,102,241,.16);color:#818cf8}
+      .sh-pill.zh{background:rgba(245,158,11,.18);color:#f59e0b}
+      .sh-qbox{padding:20px 18px;border-radius:14px;border:1px solid var(--sh-bd);background:var(--sh-bg2);display:flex;flex-direction:column;gap:14px;text-align:center}
+      .sh-qmeta{font-size:11px;color:var(--sh-muted);letter-spacing:.02em}
+      .sh-qprompt{font-size:22px;font-weight:800;line-height:1.4;word-break:break-word}
+      .sh-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+      @media(max-width:520px){.sh-opts{grid-template-columns:1fr}}
+      .sh-opt{min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35;word-break:break-word;transition:border-color .15s,background .15s}
+      .sh-opt:hover:not(:disabled){border-color:var(--sh-acc);background:rgba(99,102,241,.1)}
+      .sh-opt:disabled{cursor:default}
+      .sh-opt.right{background:rgba(16,185,129,.16);border-color:#10b981;color:#059669}
+      .sh-dark .sh-opt.right{color:#34d399}
+      .sh-opt.wrong{background:rgba(239,68,68,.16);border-color:#ef4444;color:#dc2626}
+      .sh-dark .sh-opt.wrong{color:#f87171}
+      .sh-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:4px}
+      .sh-kpi{padding:10px;border-radius:10px;border:1px solid var(--sh-bd);background:var(--sh-bg);text-align:center}
       .sh-kpi-v{font-size:20px;font-weight:800}
       .sh-kpi-l{font-size:11px;color:var(--sh-muted)}
-      .sh-hm-grid{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:8px 0}
+      .sh-hm-grid{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:4px 0}
       @media(max-width:520px){.sh-hm-grid{grid-template-columns:repeat(10,1fr)}}
       .sh-hm-cell{display:inline-block;width:100%;aspect-ratio:1/1;min-width:11px;min-height:11px;border-radius:3px;background:#e5e7eb}
-      .sh-dark .sh-hm-cell{background:#1e293b}
+      .sh-dark .sh-hm-cell{background:#0f172a}
       .sh-hm-cell.lvl-1{background:#a5b4fc}.sh-dark .sh-hm-cell.lvl-1{background:#312e81}
       .sh-hm-cell.lvl-2{background:#818cf8}.sh-dark .sh-hm-cell.lvl-2{background:#4338ca}
       .sh-hm-cell.lvl-3{background:#6366f1}.sh-dark .sh-hm-cell.lvl-3{background:#6366f1}
@@ -372,7 +424,7 @@
 
           <div class="sh-body">
             <!-- TAB: ERROR NOTEBOOK -->
-            <section id="sh-tab-errors">
+            <section id="sh-tab-errors" class="sh-tab-panel active">
               <div id="sh-tone-hint" style="display:none" class="sh-card"></div>
               <div class="sh-card">
                 <div class="sh-row">
@@ -380,7 +432,7 @@
                     <option value="en">EN</option>
                     <option value="zh">ZH</option>
                   </select>
-                  <input id="sh-err-prompt" class="sh-input" placeholder="Câu hỏi / Ngữ cảnh / Nghĩa..." style="flex:1;min-width:140px">
+                  <input id="sh-err-prompt" class="sh-input" placeholder="Nghĩa / Ngữ cảnh / Câu hỏi..." style="flex:1;min-width:140px">
                   <input id="sh-err-wrong" class="sh-input" placeholder="Hay nhầm thành..." style="flex:1;min-width:120px">
                   <input id="sh-err-right" class="sh-input" placeholder="Đáp án đúng *" style="flex:1;min-width:120px">
                 </div>
@@ -410,15 +462,15 @@
             </section>
 
             <!-- TAB: MINI-GAME / CLOZE -->
-            <section id="sh-tab-game" style="display:none">
+            <section id="sh-tab-game" class="sh-tab-panel">
               <div class="sh-row" style="justify-content:space-between">
                 <div class="sh-row">
                   <select id="sh-game-src" class="sh-select">
                     <option value="saved">Thẻ đã lưu trên máy</option>
                     <option value="errors">Từ Sổ tay lỗi sai</option>
-                    <option value="starter">Bộ mẫu EN + ZH</option>
                     <option value="en">Bộ mẫu EN</option>
                     <option value="zh">Bộ mẫu ZH</option>
+                    <option value="starter">Bộ mẫu EN + ZH</option>
                   </select>
                   <select id="sh-game-mode" class="sh-select">
                     <option value="quiz">Quiz 4 đáp án</option>
@@ -434,7 +486,7 @@
               </div>
 
               <details class="sh-card">
-                <summary style="cursor:pointer;font-weight:700">+ Nạp nhanh danh sách từ riêng (mỗi dòng: <code>từ | nghĩa | câu ví dụ</code>)</summary>
+                <summary>+ Nạp nhanh danh sách từ riêng (mỗi dòng: <code>từ | nghĩa | câu ví dụ</code>)</summary>
                 <textarea id="sh-deck-paste" rows="3" class="sh-input" placeholder="resilient | kiên cường | She stayed resilient."></textarea>
                 <div class="sh-row">
                   <button type="button" class="sh-btn primary" id="sh-deck-save">Thêm vào kho</button>
@@ -444,7 +496,7 @@
             </section>
 
             <!-- TAB: HEATMAP -->
-            <section id="sh-tab-heatmap" style="display:none">
+            <section id="sh-tab-heatmap" class="sh-tab-panel">
               <div class="sh-card" id="sh-hm-mount"></div>
               <div class="sh-row" style="justify-content:space-between">
                 <button type="button" class="sh-btn primary" id="sh-hm-checkin">+1 buổi tự học (${PAGE_LANG.toUpperCase()})</button>
@@ -469,6 +521,22 @@
     const errLangSel = document.getElementById('sh-err-lang');
     errLangSel.value = PAGE_LANG;
 
+    const srcSel = document.getElementById('sh-game-src');
+    const modeSel = document.getElementById('sh-game-mode');
+    const stage = document.getElementById('sh-game-stage');
+
+    let gPool = [];
+    let gCur = null;
+    let gLastId = null;
+    let gTimer = null;
+    let gActive = false;
+    let gStreak = 0;
+    let gBest = parseInt(localStorage.getItem(BEST_STREAK_KEY) || '0', 10) || 0;
+
+    const clearGameTimer = () => {
+      if (gTimer) { clearTimeout(gTimer); gTimer = null; }
+    };
+
     const updateBadge = () => {
       const openCount = Notebook.list().filter((x) => !x.resolved).length;
       const b = document.getElementById('sh-fab-badge');
@@ -477,9 +545,10 @@
     };
 
     const switchTab = (name) => {
+      clearGameTimer();
       root.querySelectorAll('[data-sh-tab]').forEach((t) => t.classList.toggle('active', t.dataset.shTab === name));
       ['errors', 'game', 'heatmap'].forEach((n) => {
-        document.getElementById(`sh-tab-${n}`).style.display = n === name ? 'block' : 'none';
+        document.getElementById(`sh-tab-${n}`).classList.toggle('active', n === name);
       });
       if (name === 'errors') renderErrors();
       if (name === 'heatmap') refreshHeatmaps();
@@ -490,11 +559,11 @@
     };
 
     document.getElementById('sh-fab').addEventListener('click', () => { bg.classList.add('open'); renderErrors(); refreshHeatmaps(); });
-    document.getElementById('sh-close').addEventListener('click', () => bg.classList.remove('open'));
-    bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+    document.getElementById('sh-close').addEventListener('click', () => { clearGameTimer(); bg.classList.remove('open'); });
+    bg.addEventListener('click', (e) => { if (e.target === bg) { clearGameTimer(); bg.classList.remove('open'); } });
     root.querySelectorAll('[data-sh-tab]').forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.shTab)));
 
-    /* ----- Render Tone Quiz weak hint (if present) ----- */
+    /* ----- Tone Quiz Hint ----- */
     const renderToneHint = () => {
       const box = document.getElementById('sh-tone-hint');
       const raw = readJSON('zh_tone_quiz_stats_v1', null);
@@ -506,7 +575,7 @@
       box.innerHTML = `<div style="font-size:12px">🔔 <b>Thống kê Tone Quiz ZH:</b> đúng ${correct}/${total} lượt (${Math.round((correct / total) * 100)}%).</div>`;
     };
 
-    /* ----- Render Error Notebook ----- */
+    /* ----- Error Notebook ----- */
     const renderErrors = () => {
       renderToneHint();
       const filter = document.getElementById('sh-err-filter').value;
@@ -530,12 +599,12 @@
           <div class="sh-row" style="justify-content:space-between">
             <div class="sh-row">
               <span class="sh-pill ${x.lang === 'zh' ? 'zh' : ''}">${esc(x.lang)}</span>
-              <b>${esc(x.correctAnswer || x.prompt)}</b>
+              <b>${esc(x.term || x.correctAnswer || x.prompt)}</b>
               ${x.count > 1 ? `<span style="font-size:11px;color:#ef4444">×${x.count} lần</span>` : ''}
             </div>
             <span style="font-size:11px;color:var(--sh-muted)">${esc(x.source || '')}</span>
           </div>
-          ${x.prompt && x.prompt !== x.correctAnswer ? `<div>Ngữ cảnh: ${esc(x.prompt)}</div>` : ''}
+          ${(x.meaning || (x.prompt && x.prompt !== (x.term || x.correctAnswer))) ? `<div>Nghĩa / Ngữ cảnh: ${esc(x.meaning || x.prompt)}</div>` : ''}
           ${x.userAnswer ? `<div style="font-size:12px;color:#ef4444">Hay nhầm: ${esc(x.userAnswer)}</div>` : ''}
           ${x.note ? `<div style="font-size:12px;color:var(--sh-muted)">Ghi chú: ${esc(x.note)}</div>` : ''}
           <div class="sh-row" style="justify-content:flex-end;margin-top:4px">
@@ -585,17 +654,12 @@
       e.target.value = '';
     });
     document.getElementById('sh-err-practice').addEventListener('click', () => {
-      document.getElementById('sh-game-src').value = 'errors';
+      srcSel.value = 'errors';
       switchTab('game');
       startGame();
     });
 
     /* ----- Mini-game / Cloze Logic ----- */
-    let gPool = [];
-    let gCur = null;
-    let gStreak = 0;
-    let gBest = parseInt(localStorage.getItem(BEST_STREAK_KEY) || '0', 10) || 0;
-    const stage = document.getElementById('sh-game-stage');
     const updateStreakUI = () => {
       document.getElementById('sh-g-streak').textContent = String(gStreak);
       document.getElementById('sh-g-best').textContent = String(gBest);
@@ -611,13 +675,52 @@
       return `${card.term[0]}${' _'.repeat(Math.max(2, card.term.length - 1))}  —  ${card.meaning}`;
     };
 
+    const renderActionRow = (actionsEl, canResolve) => {
+      actionsEl.innerHTML = `
+        ${canResolve ? '<button type="button" class="sh-btn ok" id="sh-g-resolve">✓ Đánh dấu đã thuộc</button>' : ''}
+        <button type="button" class="sh-btn primary" id="sh-g-next">Câu tiếp →</button>
+      `;
+      document.getElementById('sh-g-next').addEventListener('click', () => {
+        clearGameTimer();
+        nextQuestion();
+      });
+      const resBtn = document.getElementById('sh-g-resolve');
+      if (resBtn) {
+        resBtn.addEventListener('click', () => {
+          clearGameTimer();
+          Notebook.resolve(gCur.id, true);
+          gPool = gPool.filter((c) => c.id !== gCur.id);
+          updateBadge();
+          if (!gPool.length) {
+            stage.innerHTML = `
+              <div style="color:#10b981;font-weight:700">🎉 Bạn đã ôn xong toàn bộ mục trong Sổ tay lỗi sai!</div>
+              <div class="sh-row" style="justify-content:center">
+                <button type="button" class="sh-btn primary" data-sh-pick="${PAGE_LANG}">Chơi bộ mẫu ${PAGE_LANG.toUpperCase()}</button>
+              </div>
+            `;
+            stage.querySelector('[data-sh-pick]')?.addEventListener('click', (e) => {
+              srcSel.value = e.currentTarget.dataset.shPick;
+              startGame();
+            });
+            return;
+          }
+          nextQuestion();
+        });
+      }
+    };
+
     const nextQuestion = () => {
+      clearGameTimer();
       if (!gPool.length) return;
-      const mode = document.getElementById('sh-game-mode').value;
-      gCur = gPool[Math.floor(Math.random() * gPool.length)];
+      const mode = modeSel.value;
+      const candidates = gPool.length > 1 ? gPool.filter((c) => c.id !== gLastId) : gPool;
+      gCur = candidates[Math.floor(Math.random() * candidates.length)];
+      gLastId = gCur.id;
+      const sourceTag = gCur.fromError ? ' · Từ Sổ tay lỗi sai' : '';
+
       if (mode === 'cloze') {
         stage.innerHTML = `
-          <div style="font-size:11px;color:var(--sh-muted)">${esc(gCur.lang.toUpperCase())} · Cloze${gCur.fromError ? ' · Từ Sổ tay lỗi sai' : ''}</div>
+          <div class="sh-qmeta">${esc(gCur.lang.toUpperCase())} · Cloze${sourceTag}</div>
           <div class="sh-qprompt">${esc(maskCloze(gCur))}</div>
           ${gCur.example ? `<div style="font-size:12px;color:var(--sh-muted)">Gợi ý nghĩa: ${esc(gCur.meaning)}</div>` : ''}
           <div class="sh-row" style="justify-content:center">
@@ -626,12 +729,14 @@
             <button type="button" class="sh-btn" id="sh-cl-spk">🔊</button>
           </div>
           <div id="sh-g-fb" style="font-size:13px;font-weight:700"></div>
+          <div class="sh-row" id="sh-g-actions" style="justify-content:center;display:none"></div>
         `;
         const inp = document.getElementById('sh-cl-in');
         const fb = document.getElementById('sh-g-fb');
+        const actions = document.getElementById('sh-g-actions');
         let done = false;
         const check = () => {
-          if (done) { nextQuestion(); return; }
+          if (done) { clearGameTimer(); nextQuestion(); return; }
           const ans = inp.value.trim().toLowerCase();
           const target = gCur.term.trim().toLowerCase();
           if (!ans) return;
@@ -647,49 +752,77 @@
             fb.style.color = '#ef4444';
             fb.textContent = `❌ Chưa đúng. Đáp án: ${gCur.term} (đã lưu vào Sổ tay lỗi sai)`;
             Notebook.add({
-              lang: gCur.lang, prompt: gCur.meaning, userAnswer: inp.value.trim(),
-              correctAnswer: gCur.term, source: 'Mini-game Cloze'
+              lang: gCur.lang,
+              term: gCur.term,
+              meaning: gCur.meaning,
+              pinyin: gCur.pinyin || '',
+              prompt: gCur.meaning,
+              userAnswer: inp.value.trim(),
+              correctAnswer: gCur.term,
+              source: 'Mini-game Cloze'
             });
             updateBadge();
           }
           updateSRS(gCur.id, ok);
           Activity.log(gCur.lang, 1);
           updateStreakUI();
-          document.getElementById('sh-cl-chk').textContent = 'Câu tiếp →';
+          document.getElementById('sh-cl-chk').style.display = 'none';
+          actions.style.display = 'flex';
+          renderActionRow(actions, ok && gCur.fromError);
+          if (ok && !gCur.fromError) gTimer = setTimeout(nextQuestion, 900);
         };
         document.getElementById('sh-cl-chk').addEventListener('click', check);
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
         document.getElementById('sh-cl-spk').addEventListener('click', () => speak(gCur.term, gCur.lang));
         inp.focus();
       } else {
-        const distractPool = (gPool.length >= 4 ? gPool : [...gPool, ...STARTER_CARDS])
-          .filter((c) => c.meaning.toLowerCase() !== gCur.meaning.toLowerCase());
+        // Ưu tiên chọn 3 đáp án nhiễu CÙNG ngôn ngữ với câu hỏi
+        const curMeaning = gCur.meaning.toLowerCase();
+        const sameLangPool = gPool.filter((c) => c.lang === gCur.lang && c.meaning.toLowerCase() !== curMeaning);
+        const sameLangStarter = STARTER_CARDS.filter((c) => c.lang === gCur.lang && c.meaning.toLowerCase() !== curMeaning);
+        const anyPool = gPool.filter((c) => c.meaning.toLowerCase() !== curMeaning);
+        const candidateLists = [sameLangPool, sameLangStarter, anyPool, STARTER_CARDS];
+
         const opts = [gCur];
-        while (opts.length < 4 && distractPool.length) {
-          const pick = distractPool.splice(Math.floor(Math.random() * distractPool.length), 1)[0];
-          if (!opts.some((o) => o.meaning === pick.meaning)) opts.push(pick);
+        for (const list of candidateLists) {
+          const shuffled = list.slice().sort(() => Math.random() - 0.5);
+          for (const pick of shuffled) {
+            if (opts.length >= 4) break;
+            if (!opts.some((o) => o.meaning.toLowerCase() === pick.meaning.toLowerCase())) {
+              opts.push(pick);
+            }
+          }
+          if (opts.length >= 4) break;
         }
         opts.sort(() => Math.random() - 0.5);
+
         stage.innerHTML = `
-          <div style="font-size:11px;color:var(--sh-muted)">${esc(gCur.lang.toUpperCase())} · Quiz nhanh${gCur.fromError ? ' · Từ Sổ tay lỗi sai' : ''}</div>
-          <div class="sh-qprompt">${esc(gCur.term)} ${gCur.pinyin ? `<span style="font-size:14px;color:var(--sh-muted)">(${esc(gCur.pinyin)})</span>` : ''}</div>
+          <div class="sh-qmeta">${esc(gCur.lang.toUpperCase())} · Quiz nhanh${sourceTag}</div>
+          <div class="sh-qprompt">${esc(gCur.term)} ${gCur.pinyin ? `<span style="font-size:15px;font-weight:600;color:var(--sh-muted)">(${esc(gCur.pinyin)})</span>` : ''}</div>
           <div class="sh-row" style="justify-content:center"><button type="button" class="sh-btn" id="sh-qz-spk">🔊 Nghe phát âm</button></div>
           <div class="sh-opts">
-            ${opts.map((o) => `<button type="button" class="sh-opt" data-sh-ans="${esc(o.meaning)}">${esc(o.meaning)}</button>`).join('')}
+            ${opts.map((o, idx) => `<button type="button" class="sh-opt" data-sh-idx="${idx}">${esc(o.meaning)}</button>`).join('')}
           </div>
           <div id="sh-g-fb" style="font-size:13px;font-weight:700"></div>
+          <div class="sh-row" id="sh-g-actions" style="justify-content:center;display:none"></div>
         `;
         document.getElementById('sh-qz-spk').addEventListener('click', () => speak(gCur.term, gCur.lang));
         let answered = false;
-        stage.querySelectorAll('.sh-opt').forEach((btn) => {
+        const optBtns = Array.from(stage.querySelectorAll('.sh-opt'));
+        const fb = document.getElementById('sh-g-fb');
+        const actions = document.getElementById('sh-g-actions');
+
+        optBtns.forEach((btn) => {
           btn.addEventListener('click', () => {
             if (answered) return;
             answered = true;
-            const ok = btn.dataset.shAns === gCur.meaning;
-            stage.querySelectorAll('.sh-opt').forEach((b) => {
-              if (b.dataset.shAns === gCur.meaning) b.classList.add('right');
+            const chosen = opts[Number(btn.dataset.shIdx)];
+            const ok = chosen && chosen.meaning.toLowerCase() === curMeaning;
+            optBtns.forEach((b) => {
+              b.disabled = true;
+              const o = opts[Number(b.dataset.shIdx)];
+              if (o && o.meaning.toLowerCase() === curMeaning) b.classList.add('right');
             });
-            const fb = document.getElementById('sh-g-fb');
             if (ok) {
               gStreak += 1;
               if (gStreak > gBest) { gBest = gStreak; localStorage.setItem(BEST_STREAK_KEY, String(gBest)); }
@@ -701,48 +834,96 @@
               fb.style.color = '#ef4444';
               fb.textContent = `❌ Sai rồi — đáp án: ${gCur.meaning} (đã ghi sổ lỗi sai)`;
               Notebook.add({
-                lang: gCur.lang, prompt: gCur.term, userAnswer: btn.dataset.shAns,
-                correctAnswer: gCur.meaning, source: 'Mini-game Quiz'
+                lang: gCur.lang,
+                term: gCur.term,
+                meaning: gCur.meaning,
+                pinyin: gCur.pinyin || '',
+                prompt: gCur.meaning,
+                userAnswer: chosen ? chosen.meaning : '',
+                correctAnswer: gCur.term,
+                source: 'Mini-game Quiz'
               });
               updateBadge();
             }
             updateSRS(gCur.id, ok);
             Activity.log(gCur.lang, 1);
             updateStreakUI();
-            setTimeout(nextQuestion, ok ? 650 : 1200);
+            actions.style.display = 'flex';
+            renderActionRow(actions, ok && gCur.fromError);
+            if (ok && !gCur.fromError) gTimer = setTimeout(nextQuestion, 800);
           });
         });
       }
     };
 
     const startGame = () => {
-      const src = document.getElementById('sh-game-src').value;
+      clearGameTimer();
+      gActive = true;
+      gLastId = null;
+      const src = srcSel.value;
       gPool = collectDeck(src);
+
       if (!gPool.length) {
-        if (src === 'saved' || src === 'errors') {
-          gPool = STARTER_CARDS.slice();
-          stage.innerHTML = `<div style="color:#f59e0b;font-size:12px">Nguồn "${esc(src)}" đang trống — tạm nạp bộ mẫu khởi động để bạn chơi ngay.</div>`;
-          setTimeout(nextQuestion, 600);
-          return;
+        if (src === 'errors') {
+          stage.innerHTML = `
+            <div style="color:#f59e0b;font-size:13px;font-weight:600">Sổ tay lỗi sai hiện chưa có mục nào cần ôn.</div>
+            <div class="sh-row" style="justify-content:center">
+              <button type="button" class="sh-btn primary" data-sh-pick="en">Chơi bộ mẫu EN</button>
+              <button type="button" class="sh-btn" data-sh-pick="zh">Chơi bộ mẫu ZH</button>
+            </div>
+          `;
+        } else if (src === 'saved') {
+          stage.innerHTML = `
+            <div style="color:#f59e0b;font-size:13px;font-weight:600">Chưa tìm thấy thẻ đã lưu trong bộ nhớ trình duyệt. Bạn có thể dán danh sách từ riêng bên dưới hoặc chọn bộ mẫu:</div>
+            <div class="sh-row" style="justify-content:center">
+              <button type="button" class="sh-btn primary" data-sh-pick="${PAGE_LANG}">Chơi bộ mẫu ${PAGE_LANG.toUpperCase()}</button>
+              <button type="button" class="sh-btn" data-sh-pick="${PAGE_LANG === 'en' ? 'zh' : 'en'}">Chơi bộ mẫu ${PAGE_LANG === 'en' ? 'ZH' : 'EN'}</button>
+            </div>
+          `;
+        } else {
+          stage.innerHTML = `<div style="color:var(--sh-muted)">Không có thẻ nào trong nguồn này.</div>`;
         }
-        stage.innerHTML = `<div style="color:var(--sh-muted)">Không có thẻ nào trong nguồn này.</div>`;
+        stage.querySelectorAll('[data-sh-pick]').forEach((b) => {
+          b.addEventListener('click', () => {
+            srcSel.value = b.dataset.shPick;
+            startGame();
+          });
+        });
         return;
       }
       nextQuestion();
     };
+
     document.getElementById('sh-game-start').addEventListener('click', startGame);
+    srcSel.addEventListener('change', () => {
+      clearGameTimer();
+      if (gActive) startGame();
+    });
+    modeSel.addEventListener('change', () => {
+      clearGameTimer();
+      if (gActive && gPool.length) nextQuestion();
+    });
 
     document.getElementById('sh-deck-save').addEventListener('click', () => {
       const lines = document.getElementById('sh-deck-paste').value.split('\n').map((l) => l.trim()).filter(Boolean);
       const cur = readJSON(CUSTOM_DECK_KEY, []);
+      let added = 0;
       lines.forEach((line) => {
         const parts = line.split('|').map((x) => x.trim());
-        if (parts.length >= 2) cur.push({ term: parts[0], meaning: parts[1], example: parts[2] || '' });
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          cur.push({ term: parts[0], meaning: parts[1], example: parts[2] || '' });
+          added += 1;
+        }
       });
+      if (!added) {
+        alert('Chưa có dòng hợp lệ. Định dạng đúng: từ | nghĩa | câu ví dụ');
+        return;
+      }
       writeJSON(CUSTOM_DECK_KEY, cur.slice(0, 400));
       document.getElementById('sh-deck-paste').value = '';
-      document.getElementById('sh-game-src').value = 'saved';
-      alert(`Đã lưu thêm ${lines.length} dòng vào kho ôn tập nhanh.`);
+      srcSel.value = 'saved';
+      alert(`Đã lưu thêm ${added} thẻ vào kho ôn tập nhanh.`);
+      if (gActive) startGame();
     });
     document.getElementById('sh-deck-clear').addEventListener('click', () => {
       if (confirm('Xóa toàn bộ thẻ trong kho nhập nhanh?')) localStorage.removeItem(CUSTOM_DECK_KEY);
