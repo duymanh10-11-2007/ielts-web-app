@@ -12,6 +12,16 @@
   let cloudSyncTimer = null;
   let cloudSyncSuspended = false;
   let lastSyncText = '';
+  function syncAuthGateState(isLoggedIn) {
+    try {
+      if (isLoggedIn) localStorage.setItem(AUTH_ACTIVE_KEY, '1');
+      else localStorage.removeItem(AUTH_ACTIVE_KEY);
+    } catch { }
+    window.__AUTH_PENDING__ = false;
+    if (typeof window.setAppAuthGate === 'function') {
+      window.setAppAuthGate(Boolean(isLoggedIn));
+    }
+  }
 
   function getClient() {
     return window.NeonClient || null;
@@ -403,8 +413,6 @@
   }
 
   async function handleSignOut() {
-    cloudSyncSuspended = false;
-
     const client = getClient();
     if (!client) return;
     if (cloudSyncTimer) {
