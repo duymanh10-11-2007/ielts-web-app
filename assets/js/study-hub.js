@@ -1,4 +1,4 @@
-/* assets/js/study-hub.js — Error Notebook + SRS Mini-game/Cloze + 90-Day Heatmap + PWA (Fixed v2 + Mobile Nav Safe) */
+/* assets/js/study-hub.js — Error Notebook + SRS Mini-game/Cloze + 90-Day Heatmap + PWA (Draggable FAB) */
 (() => {
   'use strict';
   if (window.__studyHubLoaded) return;
@@ -10,6 +10,7 @@
   const ACT_KEY = 'app_study_activity_v1';
   const CUSTOM_DECK_KEY = 'app_custom_deck_v1';
   const BEST_STREAK_KEY = 'app_mini_best_streak_v1';
+  const FAB_POS_KEY = 'app_sh_fab_pos_v1';
 
   const STARTER_CARDS = [
     { id: 'st_en_1', lang: 'en', term: 'sustainable', meaning: 'bền vững', example: 'Cities need sustainable transport systems.' },
@@ -51,6 +52,146 @@
   };
   const writeJSON = (k, v) => {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  };
+
+  /* ---------- Draggable Helper (Pointer Events, Mobile Safe) ---------- */
+  const bindDraggable = (btn, posKey, { onResetToggle, onMove, onDragEnd } = {}) => {
+    let activeId = null;
+    let startX = 0;
+    let startY = 0;
+    let originLeft = 0;
+    let originTop = 0;
+    let moved = false;
+    let lastDragAt = 0;
+
+    const getNavH = () => {
+      const nav = document.querySelector('nav[aria-label="Điều hướng di động"]');
+      if (!nav) return 0;
+      const cs = window.getComputedStyle(nav);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+      return Math.ceil(nav.getBoundingClientRect().height);
+    };
+
+    const getBounds = () => {
+      const margin = 8;
+      const r = btn.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+      const navH = getNavH();
+      return {
+        margin,
+        maxLeft: Math.max(margin, vw - r.width - margin),
+        maxTop: Math.max(margin, vh - navH - r.height - margin)
+      };
+    };
+
+    const setPx = (left, top) => {
+      const b = getBounds();
+      const x = Math.max(b.margin, Math.min(b.maxLeft, left));
+      const y = Math.max(b.margin, Math.min(b.maxTop, top));
+      btn.style.left = `${Math.round(x)}px`;
+      btn.style.top = `${Math.round(y)}px`;
+      btn.style.right = 'auto';
+      btn.style.bottom = 'auto';
+      btn.classList.add('is-pos-custom');
+      return { x, y, b };
+    };
+
+    const saveFromPx = (x, y, b) => {
+      const availX = Math.max(1, b.maxLeft - b.margin);
+      const availY = Math.max(1, b.maxTop - b.margin);
+      const rx = Math.max(0, Math.min(1, (x - b.margin) / availX));
+      const ry = Math.max(0, Math.min(1, (y - b.margin) / availY));
+      writeJSON(posKey, { rx, ry });
+      if (onResetToggle) onResetToggle(true);
+    };
+
+    const hasSaved = () => {
+      const raw = readJSON(posKey, null);
+      return !!(raw && Number.isFinite(raw.rx) && Number.isFinite(raw.ry));
+    };
+
+    const applySaved = () => {
+      const raw = readJSON(posKey, null);
+      if (!raw || !Number.isFinite(raw.rx) || !Number.isFinite(raw.ry)) {
+        btn.classList.remove('is-pos-custom');
+        if (onResetToggle) onResetToggle(false);
+        return false;
+      }
+      const b = getBounds();
+      const x = b.margin + raw.rx * Math.max(0, b.maxLeft - b.margin);
+      const y = b.margin + raw.ry * Math.max(0, b.maxTop - b.margin);
+      setPx(x, y);
+      if (onResetToggle) onResetToggle(true);
+      return true;
+    };
+
+    const reset = () => {
+      try { localStorage.removeItem(posKey); } catch {}
+      btn.style.left = '';
+      btn.style.top = '';
+      btn.style.right = '';
+      btn.style.bottom = '';
+      btn.classList.remove('is-pos-custom');
+      if (onResetToggle) onResetToggle(false);
+      if (onMove) onMove();
+    };
+
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const r = btn.getBoundingClientRect();
+      activeId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      originLeft = r.left;
+      originTop = r.top;
+      moved = false;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (activeId === null || e.pointerId !== activeId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) >= 8) {
+        moved = true;
+        btn.classList.add('is-dragging');
+        window.getSelection()?.removeAllRanges();
+        try { btn.setPointerCapture(activeId); } catch {}
+      }
+      if (moved) {
+        e.preventDefault();
+        setPx(originLeft + dx, originTop + dy);
+        if (onMove) onMove();
+      }
+    }, { passive: false });
+
+    const finishPointer = (e) => {
+      if (activeId === null || e.pointerId !== activeId) return;
+      const pid = activeId;
+      activeId = null;
+      if (moved) {
+        btn.classList.remove('is-dragging');
+        try { btn.releasePointerCapture(pid); } catch {}
+        const r = btn.getBoundingClientRect();
+        const { x, y, b } = setPx(r.left, r.top);
+        saveFromPx(x, y, b);
+        lastDragAt = Date.now();
+        if (onDragEnd) onDragEnd();
+      }
+    };
+    window.addEventListener('pointerup', finishPointer);
+    window.addEventListener('pointercancel', finishPointer);
+
+    btn.addEventListener('click', (e) => {
+      if (lastDragAt && Date.now() - lastDragAt < 350) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        lastDragAt = 0;
+      }
+    }, true);
+
+    applySaved();
+    return { applySaved, reset, hasSaved };
   };
 
   /* ---------- Activity Heatmap Store ---------- */
@@ -199,7 +340,6 @@
       Notebook.list().filter((x) => !x.resolved && (x.correctAnswer || x.term)).forEach((e) => {
         let term = String(e.term || e.correctAnswer || '').trim();
         let meaning = String(e.meaning || e.prompt || '').trim();
-        // Tự động đảo lại đúng chiều với các bản ghi cũ do bản Quiz v1 lưu ngược
         if (!e.term && !e.meaning && e.source === 'Mini-game Quiz' && meaning && term) {
           const tmp = term;
           term = meaning;
@@ -330,7 +470,7 @@
     `;
   };
 
-  /* ---------- CSS (đã nâng nút nổi lên trên thanh điều hướng di động) ---------- */
+  /* ---------- CSS ---------- */
   const injectStyles = () => {
     if (document.getElementById('sh-styles')) return;
     const s = document.createElement('style');
@@ -338,7 +478,9 @@
     s.textContent = `
       .sh-root{--sh-bg:#fff;--sh-bg2:#f3f4f6;--sh-fg:#111827;--sh-muted:#6b7280;--sh-bd:#e5e7eb;--sh-acc:#6366f1;font-family:system-ui,-apple-system,sans-serif;color:var(--sh-fg)}
       .sh-root.sh-dark{--sh-bg:#0f172a;--sh-bg2:#1e293b;--sh-fg:#f1f5f9;--sh-muted:#94a3b8;--sh-bd:#334155;--sh-acc:#818cf8}
-      .sh-fab{position:fixed;left:16px;bottom:16px;z-index:9980;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;font-size:13px;font-weight:700}
+      .sh-fab{position:fixed;left:16px;bottom:16px;z-index:9980;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:grab;font-size:13px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+      .sh-fab.is-dragging{cursor:grabbing;z-index:9985;transform:scale(1.04);opacity:.92;box-shadow:0 12px 28px rgba(0,0,0,.32)}
+      .sh-fab-grip{opacity:.5;font-size:12px;line-height:1;letter-spacing:-1px;flex-shrink:0}
       .sh-fab .sh-badge{padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;display:none;flex-shrink:0}
       .sh-modal-bg{position:fixed;inset:0;z-index:9991;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:12px}
       .sh-modal-bg.open{display:flex}
@@ -395,8 +537,9 @@
       .sh-hm-cell.lvl-4{background:#4338ca}.sh-dark .sh-hm-cell.lvl-4{background:#a5b4fc}
       i.sh-hm-cell{width:11px;height:11px;aspect-ratio:auto}
       @media(max-width:767.98px){
-        .sh-fab{left:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 12px);padding:7px 11px;font-size:12px;gap:5px;max-width:calc(50vw - 18px);white-space:nowrap;overflow:hidden}
-        .sh-fab > span:first-child{overflow:hidden;text-overflow:ellipsis}
+        .sh-fab{left:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 12px);padding:7px 10px;font-size:12px;gap:5px;max-width:calc(50vw - 16px);white-space:nowrap;overflow:hidden}
+        .sh-fab.is-pos-custom{max-width:calc(100vw - 16px)}
+        .sh-fab > span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
         .sh-modal-bg{padding:12px 12px max(12px,env(safe-area-inset-bottom,0px))}
       }
     `;
@@ -410,7 +553,8 @@
     root.className = 'sh-root' + (isDark() ? ' sh-dark' : '');
     root.id = 'sh-root';
     root.innerHTML = `
-      <button type="button" class="sh-fab" id="sh-fab" title="Sổ tay lỗi sai, Mini-game & Heatmap">
+      <button type="button" class="sh-fab" id="sh-fab" title="Chạm để mở Study Hub · Kéo để di chuyển vị trí">
+        <span class="sh-fab-grip" aria-hidden="true">⠿</span>
         <span>📊 Study Hub</span>
         <span class="sh-badge" id="sh-fab-badge">0</span>
       </button>
@@ -423,6 +567,7 @@
               <button type="button" class="sh-tab" data-sh-tab="game">Mini-game / Cloze</button>
               <button type="button" class="sh-tab" data-sh-tab="heatmap">Heatmap 90 ngày</button>
             </div>
+            <button type="button" class="sh-btn" id="sh-fab-reset" title="Đưa nút Study Hub về góc mặc định" style="display:none">↺ Vị trí nút</button>
             <button type="button" class="sh-btn" id="sh-pwa-install" style="display:none">📲 Cài App</button>
             <button type="button" class="sh-btn" id="sh-close">Đóng</button>
           </div>
@@ -514,6 +659,13 @@
     `;
     document.body.appendChild(root);
 
+    const fab = document.getElementById('sh-fab');
+    const resetBtn = document.getElementById('sh-fab-reset');
+    const fabDrag = bindDraggable(fab, FAB_POS_KEY, {
+      onResetToggle: (show) => { resetBtn.style.display = show ? 'inline-block' : 'none'; }
+    });
+    resetBtn.addEventListener('click', () => fabDrag.reset());
+
     const syncMobileNavOffset = () => {
       const nav = document.querySelector('nav[aria-label="Điều hướng di động"]');
       let h = 0;
@@ -525,6 +677,7 @@
       }
       if (h > 0) document.documentElement.style.setProperty('--ip-mobile-nav-h', `${h}px`);
       else document.documentElement.style.removeProperty('--ip-mobile-nav-h');
+      if (fabDrag.hasSaved()) fabDrag.applySaved();
     };
     syncMobileNavOffset();
     window.addEventListener('resize', syncMobileNavOffset, { passive: true });
@@ -534,6 +687,17 @@
     if (mobileNavEl && 'ResizeObserver' in window) {
       new ResizeObserver(syncMobileNavOffset).observe(mobileNavEl);
     }
+    if ('ResizeObserver' in window) {
+      let lastFabW = 0;
+      let lastFabH = 0;
+      new ResizeObserver(() => {
+        const r = fab.getBoundingClientRect();
+        if (Math.abs(r.width - lastFabW) < 1 && Math.abs(r.height - lastFabH) < 1) return;
+        lastFabW = r.width;
+        lastFabH = r.height;
+        if (fabDrag.hasSaved()) fabDrag.applySaved();
+      }).observe(fab);
+    }
 
     const syncTheme = () => root.classList.toggle('sh-dark', isDark());
     new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -541,6 +705,7 @@
       if (e.key === 'app_dark_mode' || e.key === 'zh_dark_mode') syncTheme();
       if (e.key === ERROR_KEY) { renderErrors(); updateBadge(); }
       if (e.key === ACT_KEY) refreshHeatmaps();
+      if (e.key === FAB_POS_KEY) fabDrag.applySaved();
     });
 
     const bg = document.getElementById('sh-bg');
@@ -584,7 +749,7 @@
       open: (tab = 'errors') => { bg.classList.add('open'); switchTab(tab); }
     };
 
-    document.getElementById('sh-fab').addEventListener('click', () => { bg.classList.add('open'); renderErrors(); refreshHeatmaps(); });
+    fab.addEventListener('click', () => { bg.classList.add('open'); renderErrors(); refreshHeatmaps(); });
     document.getElementById('sh-close').addEventListener('click', () => { clearGameTimer(); bg.classList.remove('open'); });
     bg.addEventListener('click', (e) => { if (e.target === bg) { clearGameTimer(); bg.classList.remove('open'); } });
     root.querySelectorAll('[data-sh-tab]').forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.shTab)));
@@ -802,7 +967,6 @@
         document.getElementById('sh-cl-spk').addEventListener('click', () => speak(gCur.term, gCur.lang));
         inp.focus();
       } else {
-        // Ưu tiên chọn 3 đáp án nhiễu CÙNG ngôn ngữ với câu hỏi
         const curMeaning = gCur.meaning.toLowerCase();
         const sameLangPool = gPool.filter((c) => c.lang === gCur.lang && c.meaning.toLowerCase() !== curMeaning);
         const sameLangStarter = STARTER_CARDS.filter((c) => c.lang === gCur.lang && c.meaning.toLowerCase() !== curMeaning);

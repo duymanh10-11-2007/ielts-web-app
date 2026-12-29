@@ -1,4 +1,4 @@
-/* assets/js/cd-ielts-mode.js — CD-IELTS Mode (Highlight, Notes, Timer, Font, Listening Typing + Mobile Nav Safe) */
+/* assets/js/cd-ielts-mode.js — CD-IELTS Mode (Highlight, Notes, Timer, Font, Listening Typing + Draggable FAB) */
 (() => {
   'use strict';
   if (window.__cdIeltsModeLoaded) return;
@@ -8,6 +8,7 @@
   const SCALE_KEY = 'cd_ielts_font_scale_v1';
   const ERROR_KEY = 'app_error_notebook_v1';
   const ACT_KEY = 'app_study_activity_v1';
+  const FAB_POS_KEY = 'cd_ielts_fab_pos_v1';
 
   const state = {
     open: false,
@@ -47,6 +48,151 @@
   };
   const saveAnnotations = (list) => {
     try { localStorage.setItem(ANNOT_KEY, JSON.stringify(list)); } catch {}
+  };
+
+  /* ---------- Draggable Helper (Pointer Events, Mobile Safe) ---------- */
+  const bindDraggable = (btn, posKey, { onResetToggle, onMove, onDragEnd } = {}) => {
+    let activeId = null;
+    let startX = 0;
+    let startY = 0;
+    let originLeft = 0;
+    let originTop = 0;
+    let moved = false;
+    let lastDragAt = 0;
+
+    const readPos = () => {
+      try { return JSON.parse(localStorage.getItem(posKey) || 'null'); }
+      catch { return null; }
+    };
+
+    const getNavH = () => {
+      const nav = document.querySelector('nav[aria-label="Điều hướng di động"]');
+      if (!nav) return 0;
+      const cs = window.getComputedStyle(nav);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+      return Math.ceil(nav.getBoundingClientRect().height);
+    };
+
+    const getBounds = () => {
+      const margin = 8;
+      const r = btn.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+      const navH = getNavH();
+      return {
+        margin,
+        maxLeft: Math.max(margin, vw - r.width - margin),
+        maxTop: Math.max(margin, vh - navH - r.height - margin)
+      };
+    };
+
+    const setPx = (left, top) => {
+      const b = getBounds();
+      const x = Math.max(b.margin, Math.min(b.maxLeft, left));
+      const y = Math.max(b.margin, Math.min(b.maxTop, top));
+      btn.style.left = `${Math.round(x)}px`;
+      btn.style.top = `${Math.round(y)}px`;
+      btn.style.right = 'auto';
+      btn.style.bottom = 'auto';
+      btn.classList.add('is-pos-custom');
+      return { x, y, b };
+    };
+
+    const saveFromPx = (x, y, b) => {
+      const availX = Math.max(1, b.maxLeft - b.margin);
+      const availY = Math.max(1, b.maxTop - b.margin);
+      const rx = Math.max(0, Math.min(1, (x - b.margin) / availX));
+      const ry = Math.max(0, Math.min(1, (y - b.margin) / availY));
+      try { localStorage.setItem(posKey, JSON.stringify({ rx, ry })); } catch {}
+      if (onResetToggle) onResetToggle(true);
+    };
+
+    const hasSaved = () => {
+      const raw = readPos();
+      return !!(raw && Number.isFinite(raw.rx) && Number.isFinite(raw.ry));
+    };
+
+    const applySaved = () => {
+      const raw = readPos();
+      if (!raw || !Number.isFinite(raw.rx) || !Number.isFinite(raw.ry)) {
+        btn.classList.remove('is-pos-custom');
+        if (onResetToggle) onResetToggle(false);
+        return false;
+      }
+      const b = getBounds();
+      const x = b.margin + raw.rx * Math.max(0, b.maxLeft - b.margin);
+      const y = b.margin + raw.ry * Math.max(0, b.maxTop - b.margin);
+      setPx(x, y);
+      if (onResetToggle) onResetToggle(true);
+      return true;
+    };
+
+    const reset = () => {
+      try { localStorage.removeItem(posKey); } catch {}
+      btn.style.left = '';
+      btn.style.top = '';
+      btn.style.right = '';
+      btn.style.bottom = '';
+      btn.classList.remove('is-pos-custom');
+      if (onResetToggle) onResetToggle(false);
+      if (onMove) onMove();
+    };
+
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const r = btn.getBoundingClientRect();
+      activeId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      originLeft = r.left;
+      originTop = r.top;
+      moved = false;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (activeId === null || e.pointerId !== activeId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) >= 8) {
+        moved = true;
+        btn.classList.add('is-dragging');
+        window.getSelection()?.removeAllRanges();
+        try { btn.setPointerCapture(activeId); } catch {}
+      }
+      if (moved) {
+        e.preventDefault();
+        setPx(originLeft + dx, originTop + dy);
+        if (onMove) onMove();
+      }
+    }, { passive: false });
+
+    const finishPointer = (e) => {
+      if (activeId === null || e.pointerId !== activeId) return;
+      const pid = activeId;
+      activeId = null;
+      if (moved) {
+        btn.classList.remove('is-dragging');
+        try { btn.releasePointerCapture(pid); } catch {}
+        const r = btn.getBoundingClientRect();
+        const { x, y, b } = setPx(r.left, r.top);
+        saveFromPx(x, y, b);
+        lastDragAt = Date.now();
+        if (onDragEnd) onDragEnd();
+      }
+    };
+    window.addEventListener('pointerup', finishPointer);
+    window.addEventListener('pointercancel', finishPointer);
+
+    btn.addEventListener('click', (e) => {
+      if (lastDragAt && Date.now() - lastDragAt < 350) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        lastDragAt = 0;
+      }
+    }, true);
+
+    applySaved();
+    return { applySaved, reset, hasSaved };
   };
 
   const recordActivity = (amount = 1) => {
@@ -127,8 +273,9 @@
     style.textContent = `
       .cdm-root{--cdm-bg:#ffffff;--cdm-bg2:#f3f4f6;--cdm-fg:#111827;--cdm-muted:#6b7280;--cdm-bd:#e5e7eb;--cdm-acc:#4f46e5;--cdm-acc2:#6366f1;font-family:system-ui,-apple-system,sans-serif;color:var(--cdm-fg)}
       .cdm-root.cdm-dark{--cdm-bg:#111827;--cdm-bg2:#1f2937;--cdm-fg:#f3f4f6;--cdm-muted:#9ca3af;--cdm-bd:#374151;--cdm-acc:#6366f1;--cdm-acc2:#818cf8}
-      .cdm-fab{position:fixed;right:16px;bottom:16px;z-index:9980;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--cdm-bd);background:var(--cdm-bg);color:var(--cdm-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;font-size:13px;font-weight:600;transition:transform .15s}
-      .cdm-fab:hover{transform:translateY(-1px)}
+      .cdm-fab{position:fixed;right:16px;bottom:16px;z-index:9980;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--cdm-bd);background:var(--cdm-bg);color:var(--cdm-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:grab;font-size:13px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+      .cdm-fab.is-dragging{cursor:grabbing;z-index:9985;transform:scale(1.04);opacity:.92;box-shadow:0 12px 28px rgba(0,0,0,.32)}
+      .cdm-fab-grip{opacity:.5;font-size:12px;line-height:1;letter-spacing:-1px;flex-shrink:0}
       .cdm-fab .cdm-dot{width:8px;height:8px;border-radius:50%;background:var(--cdm-acc);flex-shrink:0}
       .cdm-fab.hl-on .cdm-dot{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}
       .cdm-fab .cdm-tbadge{font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:6px;background:var(--cdm-bg2);font-size:12px;flex-shrink:0}
@@ -136,7 +283,7 @@
       .cdm-fab .cdm-tbadge.crit{background:#ef444422;color:#ef4444}
       .cdm-panel{position:fixed;right:16px;bottom:66px;z-index:9990;width:min(350px,calc(100vw - 32px));max-height:min(76vh,560px);display:none;flex-direction:column;border-radius:16px;border:1px solid var(--cdm-bd);background:var(--cdm-bg);color:var(--cdm-fg);box-shadow:0 16px 40px rgba(0,0,0,.35);overflow:hidden}
       .cdm-panel.open{display:flex}
-      .cdm-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--cdm-bd);font-weight:700;font-size:14px}
+      .cdm-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 14px;border-bottom:1px solid var(--cdm-bd);font-weight:700;font-size:14px}
       .cdm-body{padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;font-size:13px}
       .cdm-sec{padding:10px;border:1px solid var(--cdm-bd);border-radius:12px;background:var(--cdm-bg2);display:flex;flex-direction:column;gap:8px}
       .cdm-sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--cdm-muted)}
@@ -168,8 +315,9 @@
       .cdm-masked-opt:hover{filter:blur(2px)}
       body.cdm-scaled main p,body.cdm-scaled main li,body.cdm-scaled [data-cdm-scalable],body.cdm-scaled #shadow-subpanel-listening{font-size:calc(1em * var(--cdm-scale,1)) !important;line-height:1.65}
       @media(max-width:767.98px){
-        .cdm-fab{right:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 12px);padding:7px 11px;font-size:12px;gap:6px;max-width:calc(50vw - 18px);white-space:nowrap;overflow:hidden}
-        .cdm-panel{right:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 56px);width:calc(100vw - 24px);max-height:60vh;max-height:calc(100dvh - var(--ip-mobile-nav-h,72px) - 132px)}
+        .cdm-fab{right:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 12px);padding:7px 10px;font-size:12px;gap:5px;max-width:calc(50vw - 16px);white-space:nowrap;overflow:hidden}
+        .cdm-fab.is-pos-custom{max-width:calc(100vw - 16px)}
+        .cdm-panel{left:12px;right:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 12px);width:auto;max-height:calc(100dvh - var(--ip-mobile-nav-h,72px) - 36px)}
       }
     `;
     document.head.appendChild(style);
@@ -188,7 +336,8 @@
     root.className = 'cdm-root' + (isDark() ? ' cdm-dark' : '');
     root.id = 'cdm-root';
     root.innerHTML = `
-      <button type="button" class="cdm-fab" id="cdm-fab" title="Chế độ CD-IELTS">
+      <button type="button" class="cdm-fab" id="cdm-fab" title="Chạm để mở CD-IELTS · Kéo để di chuyển vị trí">
+        <span class="cdm-fab-grip" aria-hidden="true">⠿</span>
         <span class="cdm-dot"></span>
         <span>CD-IELTS</span>
         <span class="cdm-tbadge" id="cdm-fab-timer" style="display:none">20:00</span>
@@ -197,7 +346,10 @@
       <div class="cdm-panel" id="cdm-panel" role="dialog" aria-label="Bảng điều khiển CD-IELTS">
         <div class="cdm-head">
           <span>🎧 CD-IELTS Mode</span>
-          <button type="button" class="cdm-btn" id="cdm-close">Đóng</button>
+          <div class="cdm-row">
+            <button type="button" class="cdm-btn" id="cdm-fab-reset" title="Đưa nút CD-IELTS về góc mặc định" style="display:none">↺ Vị trí</button>
+            <button type="button" class="cdm-btn" id="cdm-close">Đóng</button>
+          </div>
         </div>
         <div class="cdm-body">
           <div class="cdm-sec">
@@ -256,6 +408,51 @@
     `;
     document.body.appendChild(root);
 
+    const fab = document.getElementById('cdm-fab');
+    const panel = document.getElementById('cdm-panel');
+    const resetBtn = document.getElementById('cdm-fab-reset');
+    const fabTimer = document.getElementById('cdm-fab-timer');
+    const timerDisp = document.getElementById('cdm-timer-disp');
+    const hlBtn = document.getElementById('cdm-hl-toggle');
+    const selPop = document.getElementById('cdm-sel-pop');
+    const notePop = document.getElementById('cdm-note-pop');
+    const noteInput = document.getElementById('cdm-note-input');
+
+    let fabDrag = null;
+    const positionPanel = () => {
+      if (window.innerWidth < 768 || !fabDrag || !fabDrag.hasSaved()) {
+        panel.style.left = '';
+        panel.style.top = '';
+        panel.style.right = '';
+        panel.style.bottom = '';
+        return;
+      }
+      if (!state.open) return;
+      const fr = fab.getBoundingClientRect();
+      const pr = panel.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 8;
+      let left = (fr.left + fr.width / 2 > vw / 2) ? (fr.right - pr.width) : fr.left;
+      left = Math.max(margin, Math.min(vw - pr.width - margin, left));
+      let top = (fr.top + fr.height / 2 > vh / 2) ? (fr.top - pr.height - 8) : (fr.bottom + 8);
+      top = Math.max(margin, Math.min(vh - pr.height - margin, top));
+      panel.style.left = `${Math.round(left)}px`;
+      panel.style.top = `${Math.round(top)}px`;
+      panel.style.right = 'auto';
+      panel.style.bottom = 'auto';
+    };
+
+    fabDrag = bindDraggable(fab, FAB_POS_KEY, {
+      onResetToggle: (show) => { resetBtn.style.display = show ? 'inline-block' : 'none'; },
+      onMove: positionPanel,
+      onDragEnd: positionPanel
+    });
+    resetBtn.addEventListener('click', () => {
+      fabDrag.reset();
+      positionPanel();
+    });
+
     const syncMobileNavOffset = () => {
       const nav = document.querySelector('nav[aria-label="Điều hướng di động"]');
       let h = 0;
@@ -267,6 +464,8 @@
       }
       if (h > 0) document.documentElement.style.setProperty('--ip-mobile-nav-h', `${h}px`);
       else document.documentElement.style.removeProperty('--ip-mobile-nav-h');
+      if (fabDrag.hasSaved()) fabDrag.applySaved();
+      positionPanel();
     };
     syncMobileNavOffset();
     window.addEventListener('resize', syncMobileNavOffset, { passive: true });
@@ -276,22 +475,26 @@
     if (mobileNavEl && 'ResizeObserver' in window) {
       new ResizeObserver(syncMobileNavOffset).observe(mobileNavEl);
     }
+    if ('ResizeObserver' in window) {
+      let lastFabW = 0;
+      let lastFabH = 0;
+      new ResizeObserver(() => {
+        const r = fab.getBoundingClientRect();
+        if (Math.abs(r.width - lastFabW) < 1 && Math.abs(r.height - lastFabH) < 1) return;
+        lastFabW = r.width;
+        lastFabH = r.height;
+        if (fabDrag.hasSaved()) fabDrag.applySaved();
+        positionPanel();
+      }).observe(fab);
+    }
 
     const syncTheme = () => root.classList.toggle('cdm-dark', isDark());
     new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('storage', (e) => {
       if (e.key === 'app_dark_mode' || e.key === 'zh_dark_mode') syncTheme();
       if (e.key === ANNOT_KEY) renderNotes();
+      if (e.key === FAB_POS_KEY) { fabDrag.applySaved(); positionPanel(); }
     });
-
-    const fab = document.getElementById('cdm-fab');
-    const panel = document.getElementById('cdm-panel');
-    const fabTimer = document.getElementById('cdm-fab-timer');
-    const timerDisp = document.getElementById('cdm-timer-disp');
-    const hlBtn = document.getElementById('cdm-hl-toggle');
-    const selPop = document.getElementById('cdm-sel-pop');
-    const notePop = document.getElementById('cdm-note-pop');
-    const noteInput = document.getElementById('cdm-note-input');
 
     const updateTimerUI = () => {
       const txt = fmtTime(state.timerLeft);
@@ -331,6 +534,7 @@
     fab.addEventListener('click', () => {
       state.open = !state.open;
       panel.classList.toggle('open', state.open);
+      if (state.open) positionPanel();
     });
     document.getElementById('cdm-close').addEventListener('click', () => {
       state.open = false;

@@ -1,6 +1,5 @@
 /* sw.js — Network-first for HTML/JS/CSS/manifest, stale-while-revalidate for static assets */
-const CACHE_NAME = 'ieltspath-v3-pwa-4';
-
+const CACHE_NAME = 'ieltspath-v3-pwa-5';
 const PRECACHE = [
   './',
   './index.html',
