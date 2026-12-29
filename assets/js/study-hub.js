@@ -1,4 +1,4 @@
-/* assets/js/study-hub.js — Error Notebook + SRS Mini-game/Cloze + 90-Day Heatmap + PWA (Fixed v2) */
+/* assets/js/study-hub.js — Error Notebook + SRS Mini-game/Cloze + 90-Day Heatmap + PWA (Fixed v2 + Mobile Nav Safe) */
 (() => {
   'use strict';
   if (window.__studyHubLoaded) return;
@@ -330,7 +330,7 @@
     `;
   };
 
-  /* ---------- CSS (đã sửa lưới 2×2 & khoảng cách tab) ---------- */
+  /* ---------- CSS (đã nâng nút nổi lên trên thanh điều hướng di động) ---------- */
   const injectStyles = () => {
     if (document.getElementById('sh-styles')) return;
     const s = document.createElement('style');
@@ -339,7 +339,7 @@
       .sh-root{--sh-bg:#fff;--sh-bg2:#f3f4f6;--sh-fg:#111827;--sh-muted:#6b7280;--sh-bd:#e5e7eb;--sh-acc:#6366f1;font-family:system-ui,-apple-system,sans-serif;color:var(--sh-fg)}
       .sh-root.sh-dark{--sh-bg:#0f172a;--sh-bg2:#1e293b;--sh-fg:#f1f5f9;--sh-muted:#94a3b8;--sh-bd:#334155;--sh-acc:#818cf8}
       .sh-fab{position:fixed;left:16px;bottom:16px;z-index:9980;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;font-size:13px;font-weight:700}
-      .sh-fab .sh-badge{padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;display:none}
+      .sh-fab .sh-badge{padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;display:none;flex-shrink:0}
       .sh-modal-bg{position:fixed;inset:0;z-index:9991;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:12px}
       .sh-modal-bg.open{display:flex}
       .sh-modal{width:min(740px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
@@ -394,6 +394,11 @@
       .sh-hm-cell.lvl-3{background:#6366f1}.sh-dark .sh-hm-cell.lvl-3{background:#6366f1}
       .sh-hm-cell.lvl-4{background:#4338ca}.sh-dark .sh-hm-cell.lvl-4{background:#a5b4fc}
       i.sh-hm-cell{width:11px;height:11px;aspect-ratio:auto}
+      @media(max-width:767.98px){
+        .sh-fab{left:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 12px);padding:7px 11px;font-size:12px;gap:5px;max-width:calc(50vw - 18px);white-space:nowrap;overflow:hidden}
+        .sh-fab > span:first-child{overflow:hidden;text-overflow:ellipsis}
+        .sh-modal-bg{padding:12px 12px max(12px,env(safe-area-inset-bottom,0px))}
+      }
     `;
     document.head.appendChild(s);
   };
@@ -508,6 +513,27 @@
       </div>
     `;
     document.body.appendChild(root);
+
+    const syncMobileNavOffset = () => {
+      const nav = document.querySelector('nav[aria-label="Điều hướng di động"]');
+      let h = 0;
+      if (nav) {
+        const cs = window.getComputedStyle(nav);
+        if (cs.display !== 'none' && cs.visibility !== 'hidden') {
+          h = Math.ceil(nav.getBoundingClientRect().height);
+        }
+      }
+      if (h > 0) document.documentElement.style.setProperty('--ip-mobile-nav-h', `${h}px`);
+      else document.documentElement.style.removeProperty('--ip-mobile-nav-h');
+    };
+    syncMobileNavOffset();
+    window.addEventListener('resize', syncMobileNavOffset, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(syncMobileNavOffset, 150), { passive: true });
+    window.addEventListener('load', syncMobileNavOffset, { once: true });
+    const mobileNavEl = document.querySelector('nav[aria-label="Điều hướng di động"]');
+    if (mobileNavEl && 'ResizeObserver' in window) {
+      new ResizeObserver(syncMobileNavOffset).observe(mobileNavEl);
+    }
 
     const syncTheme = () => root.classList.toggle('sh-dark', isDark());
     new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

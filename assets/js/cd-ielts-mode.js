@@ -1,4 +1,4 @@
-/* assets/js/cd-ielts-mode.js — CD-IELTS Mode (Highlight, Notes, Timer, Font, Listening Typing) */
+/* assets/js/cd-ielts-mode.js — CD-IELTS Mode (Highlight, Notes, Timer, Font, Listening Typing + Mobile Nav Safe) */
 (() => {
   'use strict';
   if (window.__cdIeltsModeLoaded) return;
@@ -129,9 +129,9 @@
       .cdm-root.cdm-dark{--cdm-bg:#111827;--cdm-bg2:#1f2937;--cdm-fg:#f3f4f6;--cdm-muted:#9ca3af;--cdm-bd:#374151;--cdm-acc:#6366f1;--cdm-acc2:#818cf8}
       .cdm-fab{position:fixed;right:16px;bottom:16px;z-index:9980;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--cdm-bd);background:var(--cdm-bg);color:var(--cdm-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;font-size:13px;font-weight:600;transition:transform .15s}
       .cdm-fab:hover{transform:translateY(-1px)}
-      .cdm-fab .cdm-dot{width:8px;height:8px;border-radius:50%;background:var(--cdm-acc)}
+      .cdm-fab .cdm-dot{width:8px;height:8px;border-radius:50%;background:var(--cdm-acc);flex-shrink:0}
       .cdm-fab.hl-on .cdm-dot{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}
-      .cdm-fab .cdm-tbadge{font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:6px;background:var(--cdm-bg2);font-size:12px}
+      .cdm-fab .cdm-tbadge{font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:6px;background:var(--cdm-bg2);font-size:12px;flex-shrink:0}
       .cdm-fab .cdm-tbadge.warn{background:#f59e0b22;color:#f59e0b}
       .cdm-fab .cdm-tbadge.crit{background:#ef444422;color:#ef4444}
       .cdm-panel{position:fixed;right:16px;bottom:66px;z-index:9990;width:min(350px,calc(100vw - 32px));max-height:min(76vh,560px);display:none;flex-direction:column;border-radius:16px;border:1px solid var(--cdm-bd);background:var(--cdm-bg);color:var(--cdm-fg);box-shadow:0 16px 40px rgba(0,0,0,.35);overflow:hidden}
@@ -167,6 +167,10 @@
       .cdm-masked-opt{position:relative;color:transparent !important;user-select:none !important;filter:blur(4px);transition:filter .15s}
       .cdm-masked-opt:hover{filter:blur(2px)}
       body.cdm-scaled main p,body.cdm-scaled main li,body.cdm-scaled [data-cdm-scalable],body.cdm-scaled #shadow-subpanel-listening{font-size:calc(1em * var(--cdm-scale,1)) !important;line-height:1.65}
+      @media(max-width:767.98px){
+        .cdm-fab{right:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 12px);padding:7px 11px;font-size:12px;gap:6px;max-width:calc(50vw - 18px);white-space:nowrap;overflow:hidden}
+        .cdm-panel{right:12px;bottom:calc(var(--ip-mobile-nav-h,calc(72px + env(safe-area-inset-bottom,0px))) + 56px);width:calc(100vw - 24px);max-height:60vh;max-height:calc(100dvh - var(--ip-mobile-nav-h,72px) - 132px)}
+      }
     `;
     document.head.appendChild(style);
   };
@@ -251,6 +255,27 @@
       </div>
     `;
     document.body.appendChild(root);
+
+    const syncMobileNavOffset = () => {
+      const nav = document.querySelector('nav[aria-label="Điều hướng di động"]');
+      let h = 0;
+      if (nav) {
+        const cs = window.getComputedStyle(nav);
+        if (cs.display !== 'none' && cs.visibility !== 'hidden') {
+          h = Math.ceil(nav.getBoundingClientRect().height);
+        }
+      }
+      if (h > 0) document.documentElement.style.setProperty('--ip-mobile-nav-h', `${h}px`);
+      else document.documentElement.style.removeProperty('--ip-mobile-nav-h');
+    };
+    syncMobileNavOffset();
+    window.addEventListener('resize', syncMobileNavOffset, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(syncMobileNavOffset, 150), { passive: true });
+    window.addEventListener('load', syncMobileNavOffset, { once: true });
+    const mobileNavEl = document.querySelector('nav[aria-label="Điều hướng di động"]');
+    if (mobileNavEl && 'ResizeObserver' in window) {
+      new ResizeObserver(syncMobileNavOffset).observe(mobileNavEl);
+    }
 
     const syncTheme = () => root.classList.toggle('cdm-dark', isDark());
     new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
