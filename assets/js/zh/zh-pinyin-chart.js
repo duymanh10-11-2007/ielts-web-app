@@ -51,6 +51,86 @@
   };
   const TONE_NAMES = ['Thanh 1', 'Thanh 2', 'Thanh 3', 'Thanh 4'];
 
+  /*
+   * Web Speech thường không đọc dấu thanh Pinyin (ā/á/ǎ/à) một cách ổn định.
+   * Vì vậy, âm thanh được phát bằng chữ Hán mẫu có cách đọc đúng thanh tương ứng.
+   * null nghĩa là chưa có mẫu phổ thông đáng tin cậy cho thanh đó; nút sẽ bị khóa
+   * thay vì phát một âm không đúng rồi khiến người học hiểu nhầm.
+   */
+  const TONE_AUDIO_EXAMPLES = {
+    ma: ['妈', '麻', '马', '骂'],
+    ba: ['八', '拔', '把', '爸'],
+    shi: ['师', '十', '史', '是'],
+    tang: ['汤', '糖', '躺', '烫'],
+    fang: ['方', '房', '访', '放'],
+    wen: ['温', '文', '吻', '问'],
+    qi: ['七', '骑', '起', '气'],
+    zhu: ['猪', '竹', '煮', '住'],
+    wu: ['屋', '无', '五', '雾'],
+    yi: ['衣', '姨', '椅', '意'],
+    yan: ['烟', '盐', '眼', '验'],
+    wan: ['弯', '完', '碗', '万'],
+    hao: ['蒿', '豪', '好', '号'],
+    guo: ['锅', '国', '果', '过'],
+    xue: ['靴', '学', '雪', '血'],
+    qing: ['青', '情', '请', '庆'],
+    zhao: ['招', '睡着', '找', '照'],
+    zhe: ['遮', '折', '者', '这'],
+    xian: ['先', '闲', '显', '现'],
+    xing: ['星', '行', '醒', '姓'],
+    wei: ['微', '围', '伟', '位'],
+    jiao: ['焦', '嚼', '脚', '叫'],
+    jia: ['家', '夹', '假', '价'],
+    jie: ['接', '节', '姐', '借'],
+    ji: ['鸡', '及', '几', '记'],
+    ju: ['居', '局', '举', '句'],
+    qu: ['区', '渠', '取', '去'],
+    xi: ['西', '习', '洗', '细'],
+    xiao: ['消', null, '小', '笑'],
+    yin: ['音', '银', '引', '印'],
+    ying: ['英', '迎', '影', '硬'],
+    yuan: ['冤', '元', '远', '院'],
+    yu: ['迂', '鱼', '雨', '玉'],
+    yue: ['约', null, null, '月'],
+    dao: ['刀', null, '岛', '到'],
+    dian: ['颠', null, '点', '电'],
+    dong: ['东', null, '懂', '洞'],
+    du: ['都', '读', '堵', '度'],
+    di: ['低', '敌', '底', '地'],
+    tian: ['天', '田', '舔', null],
+    sheng: ['生', '绳', '省', '盛'],
+    shang: ['商', null, '赏', '上'],
+    shou: ['收', null, '手', '受'],
+    can: ['餐', '残', '惨', '灿'],
+    san: ['三', null, '伞', '散'],
+    chun: ['春', '纯', '蠢', null],
+    hua: ['花', '华', null, '画'],
+    he: ['喝', '河', null, '贺'],
+    hu: ['呼', '湖', '虎', '户'],
+    huo: ['豁', '活', '火', '或'],
+    lao: ['捞', '劳', '老', '涝'],
+    feng: ['风', '逢', '讽', '奉'],
+    qiang: ['枪', '墙', '抢', '呛'],
+    cheng: ['撑', '成', '逞', '秤'],
+    xuan: ['轩', '玄', '选', '炫'],
+    qiu: ['秋', '求', '糗', null],
+    bei: ['杯', null, '北', '被'],
+    kai: ['开', null, '凯', null],
+    shui: [null, '谁', '水', '睡'],
+    ren: [null, '人', '忍', '任'],
+    zhong: ['中', null, '种', '众'],
+    ming: [null, '明', null, '命'],
+    li: [null, '梨', '里', '力'],
+    ge: ['哥', '格', null, '个'],
+    zui: [null, null, '嘴', '醉'],
+    zuo: [null, '昨', '左', '做'],
+    zhou: ['周', '轴', '肘', '咒'],
+    zhan: ['沾', null, '展', '站'],
+    zheng: ['争', null, '整', '正'],
+    chuan: ['穿', '船', '喘', '串'],
+    shan: ['山', null, '闪', '善']
+  };
+
   const root = document.getElementById('zh-pinyin-chart');
   if (!root) return;
 
@@ -174,12 +254,16 @@
       panel.innerHTML = '<p class="text-sm text-slate-500">Chọn một âm tiết trong bảng để xem chi tiết.</p>';
       return;
     }
+    const audioExamples = TONE_AUDIO_EXAMPLES[info.syllable] || [null, null, null, null];
     const tones = [1, 2, 3, 4].map((tone) => {
       const marked = tonePinyin(info.syllable, tone);
-      return `<button type="button" data-py-tone="${tone}" class="zh-py-tone-button" title="Nghe ${escapeHtml(marked)}">
+      const sampleChar = audioExamples[tone - 1];
+      const playable = Boolean(sampleChar);
+      return `<button type="button" ${playable ? `data-py-tone="${tone}"` : 'disabled'} class="zh-py-tone-button${playable ? '' : ' is-unavailable'}" title="${playable ? `Nghe âm mẫu ${escapeHtml(sampleChar)} (${escapeHtml(marked)})` : 'Chưa có mẫu âm thanh đáng tin cậy cho thanh này'}">
         <span class="block text-lg font-extrabold">${escapeHtml(marked)}</span>
         <span class="block text-[10px] text-slate-500">${TONE_NAMES[tone - 1]}</span>
-        <span class="block text-[10px] text-slate-400">▶ Nghe</span>
+        <span class="block text-sm font-bold mt-1">${playable ? escapeHtml(sampleChar) : '—'}</span>
+        <span class="block text-[10px] ${playable ? 'text-rose-600 dark:text-rose-300' : 'text-slate-400'}">${playable ? '▶ Nghe mẫu' : 'Chưa có mẫu'}</span>
       </button>`;
     }).join('');
 
@@ -196,14 +280,14 @@
           <p class="text-[11px] font-bold uppercase tracking-wider text-rose-500">Âm tiết đang chọn</p>
           <div class="flex items-baseline gap-2 mt-1"><span class="text-3xl sm:text-4xl font-black tracking-tight">${escapeHtml(info.syllable)}</span><span class="text-xs text-slate-500">${escapeHtml(info.initial === '∅' ? 'Không thanh mẫu' : `Thanh mẫu ${info.initial}`)}</span></div>
         </div>
-        <button type="button" data-py-speak-base="${escapeHtml(info.syllable)}" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">▶ Nghe âm mẫu</button>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Chọn một thanh bên dưới để nghe ví dụ có chữ Hán tương ứng.</span>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">${tones}</div>
       <div class="mt-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 space-y-1">
         <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(initialDescription)}</p>
         ${spellingNote ? `<p class="text-xs text-amber-700 dark:text-amber-300">${escapeHtml(spellingNote)}</p>` : ''}
       </div>
-      <p class="mt-2 text-[10px] leading-relaxed text-slate-400">Các dạng có dấu thanh là mẫu luyện đọc. Không phải mọi âm tiết đều có đủ cả bốn thanh hoặc đều tạo thành một từ độc lập.</p>`;
+      <p class="mt-2 text-[10px] leading-relaxed text-slate-400">Âm thanh được đọc từ chữ Hán mẫu có cách phát âm tương ứng, không đọc trực tiếp ký tự Pinyin có dấu vì giọng TTS trên trình duyệt thường xử lý dấu thanh không chính xác. Một số âm tiết không có từ thông dụng ở đủ cả bốn thanh nên nút thiếu mẫu sẽ bị khóa.</p>`;
   }
 
   function applyFilters() {
@@ -290,11 +374,11 @@
       }
       const toneButton = event.target.closest('[data-py-tone]');
       if (toneButton) {
-        playText(tonePinyin(selectedSyllable, Number(toneButton.dataset.pyTone)));
+        const tone = Number(toneButton.dataset.pyTone);
+        const sampleChar = TONE_AUDIO_EXAMPLES[selectedSyllable]?.[tone - 1];
+        if (sampleChar) playText(sampleChar);
         return;
       }
-      const baseButton = event.target.closest('[data-py-speak-base]');
-      if (baseButton) playText(baseButton.dataset.pySpeakBase);
     });
 
     renderMatrix();

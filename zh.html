@@ -162,8 +162,9 @@
     .zh-py-filtered { background: repeating-linear-gradient(135deg, rgba(148,163,184,.08) 0 4px, transparent 4px 8px); min-width: 48px; }
     .zh-py-tone-button { border: 1px solid rgba(225,29,72,.2); border-radius: 12px; background: white; padding: 9px 6px; text-align: center; transition: border-color .15s, background .15s; }
     .dark .zh-py-tone-button { background: #0f172a; border-color: rgba(251,113,133,.25); }
-    .zh-py-tone-button:hover { border-color: #e11d48; background: #fff1f2; }
-    .dark .zh-py-tone-button:hover { background: #4c1d35; }
+    .zh-py-tone-button:hover:not(:disabled) { border-color: #e11d48; background: #fff1f2; }
+    .dark .zh-py-tone-button:hover:not(:disabled) { background: #4c1d35; }
+    .zh-py-tone-button.is-unavailable, .zh-py-tone-button:disabled { opacity: .48; cursor: not-allowed; filter: grayscale(.35); }
     @media (max-width: 640px) {
       .zh-py-matrix { font-size: 11px; min-width: 1050px; }
       .zh-py-initial-head, .zh-py-corner { min-width: 76px; }
