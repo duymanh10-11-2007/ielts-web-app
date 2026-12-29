@@ -154,3 +154,88 @@ body {
   flex: 0 0 auto;
   white-space: nowrap;
 }
+/* ================================================================
+   HSK Path — Ô Điền tự cách (Tianzige)
+   Cố định lớp lưới, chữ mẫu và canvas chồng khít trong cùng một ô.
+   ================================================================ */
+.zh-tianzige {
+  position: relative !important;
+  display: block;
+  flex: 0 0 auto;
+  width: min(260px, calc(100vw - 48px)) !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 16px;
+  background: #fff;
+}
+
+html.dark .zh-tianzige {
+  border-color: #334155;
+  background: #0f172a;
+}
+
+.zh-tianzige > .zh-tianzige-grid {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+  stroke: #fda4af;
+}
+
+html.dark .zh-tianzige > .zh-tianzige-grid {
+  stroke: rgba(244, 63, 94, 0.28);
+}
+
+.zh-tianzige > .zh-pad-guide {
+  position: absolute !important;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: clamp(150px, 48vw, 190px);
+  font-weight: 700;
+  line-height: 1;
+  color: #94a3b8;
+  opacity: 0.18;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+html.dark .zh-tianzige > .zh-pad-guide {
+  color: #94a3b8;
+  opacity: 0.22;
+}
+
+.zh-tianzige > .zh-drawing-canvas {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0;
+  padding: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+@media (max-width: 480px) {
+  .zh-tianzige {
+    width: min(260px, calc(100vw - 56px)) !important;
+  }
+}
