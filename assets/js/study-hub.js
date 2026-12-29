@@ -1,4 +1,4 @@
-/* assets/js/study-hub.js — Error Notebook + SRS Mini-game/Cloze + 90-Day Heatmap + PWA (Draggable FAB) */
+/* assets/js/study-hub.js — Error Notebook + SRS Mini-game/Cloze + 90-Day Heatmap + PWA (Auth-gated & Draggable FAB) */
 (() => {
   'use strict';
   if (window.__studyHubLoaded) return;
@@ -10,7 +10,7 @@
   const ACT_KEY = 'app_study_activity_v1';
   const CUSTOM_DECK_KEY = 'app_custom_deck_v1';
   const BEST_STREAK_KEY = 'app_mini_best_streak_v1';
-  const FAB_POS_KEY = 'app_sh_fab_pos_v1';
+  const FAB_POS_KEY = 'app_sh_fab_pos_v2';
 
   const STARTER_CARDS = [
     { id: 'st_en_1', lang: 'en', term: 'sustainable', meaning: 'bền vững', example: 'Cities need sustainable transport systems.' },
@@ -54,7 +54,115 @@
     try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
   };
 
-  /* ---------- Draggable Helper (Pointer Events, Mobile Safe) ---------- */
+  /* ---------- Auth / Workspace Visibility Gate (Fail-Closed) ---------- */
+  const isElVisible = (el) => {
+    if (!el || !el.isConnected) return false;
+    if (el.closest('#sh-root, #cdm-root')) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return false;
+    let cur = el;
+    while (cur && cur !== document.documentElement) {
+      if (cur.hasAttribute('hidden') || cur.getAttribute('aria-hidden') === 'true') return false;
+      const cs = window.getComputedStyle(cur);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      if (parseFloat(cs.opacity) === 0 && cs.pointerEvents === 'none') return false;
+      cur = cur.parentElement;
+    }
+    return true;
+  };
+
+  const isInModalOverlay = (el) => {
+    let cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (cur.getAttribute('role') === 'dialog' || cur.getAttribute('aria-modal') === 'true') return true;
+      if (window.getComputedStyle(cur).position === 'fixed') return true;
+      cur = cur.parentElement;
+    }
+    return false;
+  };
+
+  const NAV_KEYS = [
+    'lộ trình', 'nghe & ipa', 'từ vựng', 'speaking', 'đọc & viết', 'dữ liệu',
+    'pinyin', 'thanh điệu', 'hsk', 'hán tự', 'chữ hán', 'flashcard', 'ôn tập',
+    'ngữ pháp', 'giao tiếp'
+  ];
+  const KPI_KEYS = ['từ đã thuộc', 'bài hoàn thành', 'chuỗi ngày', 'mục tiêu hôm nay'];
+
+  const isWorkspaceActive = () => {
+    if (typeof window.__IP_TOOLS_AUTH__ === 'boolean') return window.__IP_TOOLS_AUTH__;
+
+    // 1. Hide if any password modal (Login / Register / Account) is visible
+    const pwInputs = document.querySelectorAll('input[type="password"]');
+    for (const pw of pwInputs) {
+      if (isElVisible(pw) && isInModalOverlay(pw)) return false;
+    }
+
+    // 2. Hide if common landing/guest containers are visible
+    const guestGates = document.querySelectorAll(
+      '#landing-view, #guest-view, #auth-gate, #guest-gate, [data-auth-gate], [data-view="landing"]'
+    );
+    for (const g of guestGates) {
+      if (isElVisible(g)) return false;
+    }
+
+    let hasLoginBtn = false;
+    let hasRegisterBtn = false;
+    let hasLogoutBtn = false;
+    const navHits = new Set();
+    let kpiHits = 0;
+
+    const nodes = document.querySelectorAll('h1, h2, h3, h4, p, button, a, label, [role="tab"], div, span');
+    for (const el of nodes) {
+      if (el.closest('#sh-root, #cdm-root')) continue;
+      const tag = el.tagName;
+      const isCandidateLeaf = (tag === 'DIV' || tag === 'SPAN') ? el.children.length === 0 : el.children.length <= 2;
+      if (!isCandidateLeaf && tag !== 'BUTTON' && tag !== 'A') continue;
+
+      const raw = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!raw || raw.length > 90) continue;
+      const low = raw.toLowerCase();
+
+      if (
+        low.includes('tài khoản & đồng bộ') ||
+        low.includes('nội dung dành cho thành viên') ||
+        low.includes('đăng nhập để mở khóa')
+      ) {
+        if (isElVisible(el)) return false;
+      }
+
+      if (tag === 'BUTTON' || tag === 'A') {
+        if (low === 'đăng nhập') {
+          if (isElVisible(el)) hasLoginBtn = true;
+        } else if (low === 'đăng ký') {
+          if (isElVisible(el)) hasRegisterBtn = true;
+        } else if (/^(đăng xuất|log\s*out|sign\s*out)$/i.test(low)) {
+          if (isElVisible(el)) hasLogoutBtn = true;
+        }
+        if (el.closest('header, nav, [role="tablist"]')) {
+          for (const kw of NAV_KEYS) {
+            if (low.includes(kw) && isElVisible(el)) navHits.add(kw);
+          }
+        }
+      } else if (KPI_KEYS.includes(low)) {
+        if (isElVisible(el)) kpiHits += 1;
+      }
+    }
+
+    if (hasLoginBtn && hasRegisterBtn) return false;
+    if (hasLogoutBtn) return true;
+
+    // 3. Only show once logged-in app workspace is positively detected
+    const mobileNav = document.querySelector('nav[aria-label="Điều hướng di động"]');
+    if (mobileNav && isElVisible(mobileNav)) return true;
+    if (navHits.size >= 2) return true;
+    if (kpiHits >= 2) return true;
+    if (isElVisible(document.getElementById('study-heatmap-slot'))) return true;
+    if (isElVisible(document.getElementById('shadow-subpanel-listening'))) return true;
+
+    return false;
+  };
+
+  /* ---------- Draggable Helper (Pointer Events, Header & Mobile Nav Safe) ---------- */
   const bindDraggable = (btn, posKey, { onResetToggle, onMove, onDragEnd } = {}) => {
     let activeId = null;
     let startX = 0;
@@ -72,23 +180,36 @@
       return Math.ceil(nav.getBoundingClientRect().height);
     };
 
+    const getHeaderH = () => {
+      const hdr = document.querySelector('header');
+      if (!hdr) return 0;
+      const cs = window.getComputedStyle(hdr);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') return 0;
+      const r = hdr.getBoundingClientRect();
+      if (r.top > 10 || r.bottom <= 0) return 0;
+      return Math.ceil(r.bottom);
+    };
+
     const getBounds = () => {
       const margin = 8;
       const r = btn.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return null;
       const vw = document.documentElement.clientWidth || window.innerWidth;
       const vh = window.innerHeight;
       const navH = getNavH();
-      return {
-        margin,
-        maxLeft: Math.max(margin, vw - r.width - margin),
-        maxTop: Math.max(margin, vh - navH - r.height - margin)
-      };
+      const hdrH = getHeaderH();
+      const maxLeft = Math.max(margin, vw - r.width - margin);
+      const maxTop = Math.max(margin, vh - navH - r.height - margin);
+      const minTop = Math.min(maxTop, hdrH > 0 ? hdrH + 8 : margin);
+      return { margin, minTop, maxLeft, maxTop };
     };
 
     const setPx = (left, top) => {
       const b = getBounds();
+      if (!b) return null;
       const x = Math.max(b.margin, Math.min(b.maxLeft, left));
-      const y = Math.max(b.margin, Math.min(b.maxTop, top));
+      const y = Math.max(b.minTop, Math.min(b.maxTop, top));
       btn.style.left = `${Math.round(x)}px`;
       btn.style.top = `${Math.round(y)}px`;
       btn.style.right = 'auto';
@@ -99,9 +220,9 @@
 
     const saveFromPx = (x, y, b) => {
       const availX = Math.max(1, b.maxLeft - b.margin);
-      const availY = Math.max(1, b.maxTop - b.margin);
+      const availY = Math.max(1, b.maxTop - b.minTop);
       const rx = Math.max(0, Math.min(1, (x - b.margin) / availX));
-      const ry = Math.max(0, Math.min(1, (y - b.margin) / availY));
+      const ry = Math.max(0, Math.min(1, (y - b.minTop) / availY));
       writeJSON(posKey, { rx, ry });
       if (onResetToggle) onResetToggle(true);
     };
@@ -119,8 +240,9 @@
         return false;
       }
       const b = getBounds();
+      if (!b) return false;
       const x = b.margin + raw.rx * Math.max(0, b.maxLeft - b.margin);
-      const y = b.margin + raw.ry * Math.max(0, b.maxTop - b.margin);
+      const y = b.minTop + raw.ry * Math.max(0, b.maxTop - b.minTop);
       setPx(x, y);
       if (onResetToggle) onResetToggle(true);
       return true;
@@ -140,6 +262,7 @@
     btn.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       const r = btn.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
       activeId = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
@@ -173,8 +296,8 @@
         btn.classList.remove('is-dragging');
         try { btn.releasePointerCapture(pid); } catch {}
         const r = btn.getBoundingClientRect();
-        const { x, y, b } = setPx(r.left, r.top);
-        saveFromPx(x, y, b);
+        const res = setPx(r.left, r.top);
+        if (res) saveFromPx(res.x, res.y, res.b);
         lastDragAt = Date.now();
         if (onDragEnd) onDragEnd();
       }
@@ -478,8 +601,9 @@
     s.textContent = `
       .sh-root{--sh-bg:#fff;--sh-bg2:#f3f4f6;--sh-fg:#111827;--sh-muted:#6b7280;--sh-bd:#e5e7eb;--sh-acc:#6366f1;font-family:system-ui,-apple-system,sans-serif;color:var(--sh-fg)}
       .sh-root.sh-dark{--sh-bg:#0f172a;--sh-bg2:#1e293b;--sh-fg:#f1f5f9;--sh-muted:#94a3b8;--sh-bd:#334155;--sh-acc:#818cf8}
-      .sh-fab{position:fixed;left:16px;bottom:16px;z-index:9980;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:grab;font-size:13px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-      .sh-fab.is-dragging{cursor:grabbing;z-index:9985;transform:scale(1.04);opacity:.92;box-shadow:0 12px 28px rgba(0,0,0,.32)}
+      .sh-root.sh-auth-hidden,.sh-root.sh-auth-hidden .sh-fab,.sh-root.sh-auth-hidden .sh-modal-bg{display:none !important}
+      .sh-fab{position:fixed;left:16px;bottom:16px;z-index:35;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--sh-bd);background:var(--sh-bg);color:var(--sh-fg);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:grab;font-size:13px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+      .sh-fab.is-dragging{cursor:grabbing;z-index:36;transform:scale(1.04);opacity:.92;box-shadow:0 12px 28px rgba(0,0,0,.32)}
       .sh-fab-grip{opacity:.5;font-size:12px;line-height:1;letter-spacing:-1px;flex-shrink:0}
       .sh-fab .sh-badge{padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;display:none;flex-shrink:0}
       .sh-modal-bg{position:fixed;inset:0;z-index:9991;background:rgba(0,0,0,.62);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:12px}
@@ -550,8 +674,9 @@
   const buildUI = () => {
     injectStyles();
     const root = document.createElement('div');
-    root.className = 'sh-root' + (isDark() ? ' sh-dark' : '');
+    root.className = 'sh-root sh-auth-hidden' + (isDark() ? ' sh-dark' : '');
     root.id = 'sh-root';
+    root.setAttribute('aria-hidden', 'true');
     root.innerHTML = `
       <button type="button" class="sh-fab" id="sh-fab" title="Chạm để mở Study Hub · Kéo để di chuyển vị trí">
         <span class="sh-fab-grip" aria-hidden="true">⠿</span>
@@ -661,13 +786,24 @@
 
     const fab = document.getElementById('sh-fab');
     const resetBtn = document.getElementById('sh-fab-reset');
+    const bg = document.getElementById('sh-bg');
     const fabDrag = bindDraggable(fab, FAB_POS_KEY, {
       onResetToggle: (show) => { resetBtn.style.display = show ? 'inline-block' : 'none'; }
     });
     resetBtn.addEventListener('click', () => fabDrag.reset());
 
+    let observedNav = null;
+    const navResizeObserver = ('ResizeObserver' in window)
+      ? new ResizeObserver(() => syncMobileNavOffset())
+      : null;
+
     const syncMobileNavOffset = () => {
       const nav = document.querySelector('nav[aria-label="Điều hướng di động"]');
+      if (nav && navResizeObserver && nav !== observedNav) {
+        if (observedNav) navResizeObserver.unobserve(observedNav);
+        navResizeObserver.observe(nav);
+        observedNav = nav;
+      }
       let h = 0;
       if (nav) {
         const cs = window.getComputedStyle(nav);
@@ -679,19 +815,13 @@
       else document.documentElement.style.removeProperty('--ip-mobile-nav-h');
       if (fabDrag.hasSaved()) fabDrag.applySaved();
     };
-    syncMobileNavOffset();
-    window.addEventListener('resize', syncMobileNavOffset, { passive: true });
-    window.addEventListener('orientationchange', () => setTimeout(syncMobileNavOffset, 150), { passive: true });
-    window.addEventListener('load', syncMobileNavOffset, { once: true });
-    const mobileNavEl = document.querySelector('nav[aria-label="Điều hướng di động"]');
-    if (mobileNavEl && 'ResizeObserver' in window) {
-      new ResizeObserver(syncMobileNavOffset).observe(mobileNavEl);
-    }
+
     if ('ResizeObserver' in window) {
       let lastFabW = 0;
       let lastFabH = 0;
       new ResizeObserver(() => {
         const r = fab.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
         if (Math.abs(r.width - lastFabW) < 1 && Math.abs(r.height - lastFabH) < 1) return;
         lastFabW = r.width;
         lastFabH = r.height;
@@ -701,14 +831,7 @@
 
     const syncTheme = () => root.classList.toggle('sh-dark', isDark());
     new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'app_dark_mode' || e.key === 'zh_dark_mode') syncTheme();
-      if (e.key === ERROR_KEY) { renderErrors(); updateBadge(); }
-      if (e.key === ACT_KEY) refreshHeatmaps();
-      if (e.key === FAB_POS_KEY) fabDrag.applySaved();
-    });
 
-    const bg = document.getElementById('sh-bg');
     const errLangSel = document.getElementById('sh-err-lang');
     errLangSel.value = PAGE_LANG;
 
@@ -723,6 +846,7 @@
     let gActive = false;
     let gStreak = 0;
     let gBest = parseInt(localStorage.getItem(BEST_STREAK_KEY) || '0', 10) || 0;
+    let authVisible = false;
 
     const clearGameTimer = () => {
       if (gTimer) { clearTimeout(gTimer); gTimer = null; }
@@ -745,11 +869,88 @@
       if (name === 'heatmap') refreshHeatmaps();
     };
 
-    window.AppStudyHub = {
-      open: (tab = 'errors') => { bg.classList.add('open'); switchTab(tab); }
+    /* ----- Sync Auth Gate ----- */
+    const syncAuthVisibility = () => {
+      const next = isWorkspaceActive();
+      if (next !== authVisible) {
+        authVisible = next;
+        root.classList.toggle('sh-auth-hidden', !next);
+        root.setAttribute('aria-hidden', next ? 'false' : 'true');
+        if (!next) {
+          clearGameTimer();
+          bg.classList.remove('open');
+        } else {
+          syncMobileNavOffset();
+          updateBadge();
+          refreshHeatmaps();
+        }
+      }
+      return authVisible;
     };
 
-    fab.addEventListener('click', () => { bg.classList.add('open'); renderErrors(); refreshHeatmaps(); });
+    let authSyncTimer = null;
+    const scheduleAuthSync = () => {
+      if (authSyncTimer) return;
+      authSyncTimer = setTimeout(() => {
+        authSyncTimer = null;
+        syncAuthVisibility();
+      }, 90);
+    };
+
+    const authObserver = new MutationObserver((mutations) => {
+      const onlyInternal = mutations.every((m) => {
+        const t = m.target && m.target.nodeType === 1 ? m.target : m.target?.parentElement;
+        return !!(t && t.closest('#sh-root, #cdm-root'));
+      });
+      if (onlyInternal) return;
+      scheduleAuthSync();
+    });
+    authObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'aria-hidden']
+    });
+
+    window.addEventListener('resize', () => {
+      scheduleAuthSync();
+      if (authVisible) syncMobileNavOffset();
+    }, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(() => {
+      syncAuthVisibility();
+      if (authVisible) syncMobileNavOffset();
+    }, 150), { passive: true });
+    window.addEventListener('load', () => { syncAuthVisibility(); if (authVisible) syncMobileNavOffset(); }, { once: true });
+    window.addEventListener('pageshow', scheduleAuthSync);
+    window.addEventListener('popstate', scheduleAuthSync);
+    window.addEventListener('hashchange', scheduleAuthSync);
+    window.addEventListener('focus', scheduleAuthSync);
+    window.addEventListener('app:auth-changed', syncAuthVisibility);
+    setTimeout(syncAuthVisibility, 300);
+    setTimeout(syncAuthVisibility, 1000);
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'app_dark_mode' || e.key === 'zh_dark_mode') syncTheme();
+      if (e.key === ERROR_KEY) { renderErrors(); updateBadge(); }
+      if (e.key === ACT_KEY) refreshHeatmaps();
+      if (e.key === FAB_POS_KEY && authVisible) fabDrag.applySaved();
+    });
+
+    window.AppStudyHub = {
+      open: (tab = 'errors') => {
+        if (!syncAuthVisibility()) return;
+        bg.classList.add('open');
+        switchTab(tab);
+      },
+      syncAuth: syncAuthVisibility
+    };
+
+    fab.addEventListener('click', () => {
+      if (!syncAuthVisibility()) return;
+      bg.classList.add('open');
+      renderErrors();
+      refreshHeatmaps();
+    });
     document.getElementById('sh-close').addEventListener('click', () => { clearGameTimer(); bg.classList.remove('open'); });
     bg.addEventListener('click', (e) => { if (e.target === bg) { clearGameTimer(); bg.classList.remove('open'); } });
     root.querySelectorAll('[data-sh-tab]').forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.shTab)));
@@ -1164,6 +1365,7 @@
 
     updateBadge();
     refreshHeatmaps();
+    syncAuthVisibility();
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildUI);
