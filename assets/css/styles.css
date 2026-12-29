@@ -137,3 +137,20 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.65);
 }
+.stage-pills-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+.stage-pills-row::-webkit-scrollbar {
+  display: none;
+}
+.stage-pills-row > button,
+.stage-pills-row > a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
