@@ -1,5 +1,8 @@
 /* Fallback quan trong: cac tab/modal co the an hien dung ngay ca khi CDN Tailwind khong tai duoc. */
-.hidden { display: none !important; }
+.hidden { display: none; }
+.hidden:not([class*="sm:"]):not([class*="md:"]):not([class*="lg:"]):not([class*="xl:"]):not([class*="2xl:"]) {
+  display: none !important;
+}
 
 /* Khôi phục đúng điều hướng responsive: desktop có menu ngang,
    mobile có thanh điều hướng cố định phía dưới. */
