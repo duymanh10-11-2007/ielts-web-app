@@ -469,6 +469,27 @@
   function setStageFilter(val) {
     ui.stageFilter = val;
     renderRoadmap();
+
+    // Khi chọn một cấp HSK cụ thể, đưa phần bài học của cấp đó vào vùng nhìn thấy.
+    // Không cuộn khi chọn "Tất cả" vì khi ấy cần hiển thị toàn bộ lộ trình từ đầu.
+    if (String(val) === 'all') return;
+
+    const stageId = Number(val);
+    if (!Number.isFinite(stageId)) return;
+
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`zh-roadmap-stage-${stageId}`);
+      if (!target) return;
+
+      const stickyHeader = document.querySelector('header.sticky');
+      const headerOffset = stickyHeader ? stickyHeader.getBoundingClientRect().height : 0;
+      const targetTop = window.scrollY + target.getBoundingClientRect().top - headerOffset - 12;
+
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth'
+      });
+    });
   }
 
   function renderRoadmap() {
@@ -528,7 +549,7 @@
         : `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-sm text-slate-500 text-center">Chưa có bài học cho cấp này. Bạn có thể thêm bài qua tab Dữ liệu → Nhập JSON.</div>`;
 
       return `
-        <div class="space-y-3">
+        <div id="zh-roadmap-stage-${Number(st.id)}" class="space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">

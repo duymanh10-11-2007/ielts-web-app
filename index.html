@@ -187,6 +187,29 @@
     }
   </style>
 
+
+  <style id="roadmap-stage-pills-fix">
+    /* IELTS: giữ 5 nút chọn chặng trên cùng một hàng; màn hình hẹp thì cuộn ngang */
+    #roadmap-stage-pills {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.375rem;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    #roadmap-stage-pills::-webkit-scrollbar {
+      display: none;
+    }
+    #roadmap-stage-pills > button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  </style>
+
 </head>
 
 <body
@@ -1012,7 +1035,7 @@
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Chọn chặng phù hợp, học theo bài ngắn, làm quiz
             và ôn tập. Các mốc 0–6.5 là giai đoạn định hướng, không phải cam kết band điểm.</p>
         </div>
-        <div id="roadmap-stage-pills" class="flex flex-wrap gap-1.5">
+        <div id="roadmap-stage-pills" class="flex items-center gap-1.5 min-w-0 max-w-full">
           <!-- Render động -->
         </div>
       </div>
