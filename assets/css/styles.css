@@ -1,18 +1,18 @@
-/* Fallback quan trong: cac tab/modal co the an hien dung ngay ca khi CDN Tailwind khong tai duoc. */
+/* Bỏ !important để không đè lên md:flex, xl:inline, 2xl:inline, dark:block của Tailwind */
 .hidden { display: none; }
-.hidden:not([class*="sm:"]):not([class*="md:"]):not([class*="lg:"]):not([class*="xl:"]):not([class*="2xl:"]) {
-  display: none !important;
-}
 
-/* Khôi phục đúng điều hướng responsive: desktop có menu ngang,
-   mobile có thanh điều hướng cố định phía dưới. */
+/* Khôi phục điều hướng responsive dự phòng cho CẢ tiếng Anh lẫn tiếng Trung */
 @media (min-width: 768px) {
-  nav[aria-label="Điều hướng chính"] { display: flex !important; }
-  nav[aria-label="Điều hướng di động"] { display: none !important; }
+  nav[aria-label="Điều hướng chính"],
+  nav[aria-label="Điều hướng tiếng Trung"] { display: flex !important; }
+  nav[aria-label="Điều hướng di động"],
+  nav[aria-label="Điều hướng tiếng Trung di động"] { display: none !important; }
 }
 @media (max-width: 767.98px) {
-  nav[aria-label="Điều hướng chính"] { display: none !important; }
-  nav[aria-label="Điều hướng di động"] {
+  nav[aria-label="Điều hướng chính"],
+  nav[aria-label="Điều hướng tiếng Trung"] { display: none !important; }
+  nav[aria-label="Điều hướng di động"],
+  nav[aria-label="Điều hướng tiếng Trung di động"] {
     display: grid !important;
     height: auto !important;
     min-height: 58px;

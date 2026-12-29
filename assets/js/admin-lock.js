@@ -332,6 +332,10 @@
         setAuthFeedback('Xác thực email thành công!', 'success');
         renderProfilePanel();
         updateView();
+        if (new URLSearchParams(window.location.search).get('next') === 'zh.html') {
+          window.location.replace('zh.html');
+          return;
+        }
       } else {
         const loginEmail = document.getElementById('auth-login-email');
         if (loginEmail) loginEmail.value = email;
@@ -730,6 +734,9 @@
       console.warn('Chưa có phiên Neon:', e);
       syncAuthGateState(Boolean(client.getUser()));
     } finally {
+      if (new URLSearchParams(window.location.search).get('openAuth') === '1') {
+        openAuthModal('login');
+      }
       updateView();
     }
   }

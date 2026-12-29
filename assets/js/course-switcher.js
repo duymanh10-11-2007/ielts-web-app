@@ -19,8 +19,11 @@
   ];
 
   function getActiveCourse() {
-    const id = window.ACTIVE_COURSE || 'en';
-    return COURSES.find((c) => c.id === id) || COURSES[0];
+    if (window.ACTIVE_COURSE) {
+      return COURSES.find((c) => c.id === window.ACTIVE_COURSE) || COURSES[0];
+    }
+    const isZh = /(?:^|\/)zh(?:\.html)?(?:$|\/)/i.test(window.location.pathname);
+    return COURSES.find((c) => c.id === (isZh ? 'zh' : 'en')) || COURSES[0];
   }
 
   function renderSwitcher() {
@@ -60,18 +63,17 @@
             Khóa học của bạn
           </div>
           ${COURSES.map((course) => {
-            const isActive = course.id === current.id;
-            return `
+      const isActive = course.id === current.id;
+      return `
               <button
                 type="button"
                 role="option"
                 aria-selected="${isActive ? 'true' : 'false'}"
                 data-course-id="${course.id}"
-                class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors ${
-                  isActive
-                    ? 'bg-slate-100 dark:bg-slate-800'
-                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/70'
-                }"
+                class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors ${isActive
+          ? 'bg-slate-100 dark:bg-slate-800'
+          : 'hover:bg-slate-50 dark:hover:bg-slate-800/70'
+        }"
               >
                 <span class="w-8 h-8 rounded-xl ${course.badgeClass} text-xs font-extrabold flex items-center justify-center shrink-0">
                   ${course.badge}
@@ -80,14 +82,13 @@
                   <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${course.label}</div>
                   <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${course.sub}</div>
                 </div>
-                ${
-                  isActive
-                    ? '<svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
-                    : ''
-                }
+                ${isActive
+          ? '<svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
+          : ''
+        }
               </button>
             `;
-          }).join('')}
+    }).join('')}
         </div>
       </div>
     `;
@@ -115,7 +116,7 @@
 
         try {
           localStorage.setItem('active_course', target.id);
-        } catch (_) {}
+        } catch (_) { }
 
         setOpen(false);
         if (target.id !== current.id) {
