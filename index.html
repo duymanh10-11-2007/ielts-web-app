@@ -881,9 +881,12 @@
           </svg>
         </button>
         <button id="auth-header-btn" onclick="openAuthModal()" aria-label="Tài khoản & đồng bộ"
-          class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 text-xs font-semibold shrink-0">
-          <span id="auth-header-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-          <span id="auth-header-label" class="hidden sm:inline max-w-[110px] truncate">Đăng nhập</span>
+          class="px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 text-xs font-semibold shrink-0">
+          <span class="relative inline-flex items-center justify-center shrink-0">
+            <span id="auth-header-avatar" class="hidden auth-avatar-badge bg-indigo-600 text-white">DM</span>
+            <span id="auth-header-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          </span>
+          <span id="auth-header-label" class="hidden 2xl:inline max-w-[110px] truncate">Đăng nhập</span>
         </button>
       </div>
     </div>
@@ -1012,8 +1015,12 @@
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Chọn chặng phù hợp, học theo bài ngắn, làm quiz
             và ôn tập. Các mốc 0–6.5 là giai đoạn định hướng, không phải cam kết band điểm.</p>
         </div>
-        <div id="roadmap-stage-pills" class="flex flex-wrap gap-1.5">
-          <!-- Render động -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">...</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">...</p>
+          </div>
+          <div id="roadmap-stage-pills" class="stage-pills-row"></div>
         </div>
       </div>
 
@@ -2690,7 +2697,37 @@
   <script defer src="assets/js/theme-sync.js"></script>
   <script defer src="assets/js/cd-ielts-mode.js"></script>
   <script defer src="assets/js/study-hub.js"></script>
-
+  <script>
+    (function () {
+      var dot = document.getElementById('auth-header-dot');
+      var lbl = document.getElementById('auth-header-label');
+      var av = document.getElementById('auth-header-avatar');
+      var btn = document.getElementById('auth-header-btn');
+      if (!dot || !lbl || !av) return;
+      function syncAvatar() {
+        var name = (lbl.textContent || '').trim();
+        var loggedIn = /emerald|green/.test(dot.className) || (name && name !== 'Đăng nhập');
+        if (loggedIn) {
+          var clean = name.includes('@') ? name.split('@')[0] : name;
+          var parts = clean.replace(/[._-]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+          var initials = parts.length >= 2
+            ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+            : (clean || 'HV').slice(0, 2).toUpperCase();
+          av.textContent = initials;
+          av.classList.remove('hidden');
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 absolute -bottom-0.5 -right-0.5';
+          if (btn) btn.title = 'Tài khoản: ' + name;
+        } else {
+          av.classList.add('hidden');
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+          if (btn) btn.title = 'Đăng nhập tài khoản để đồng bộ';
+        }
+      }
+      new MutationObserver(syncAvatar).observe(lbl, { childList: true, characterData: true, subtree: true });
+      new MutationObserver(syncAvatar).observe(dot, { attributes: true, attributeFilter: ['class'] });
+      syncAvatar();
+    })();
+  </script>
 </body>
 
 </html>
