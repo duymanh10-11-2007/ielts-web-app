@@ -616,9 +616,32 @@
         </div>
 
         <aside
-          class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col max-h-[540px]">
-          <h2 class="text-sm font-bold mb-3">Danh sách câu mẫu</h2>
+          class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col max-h-[640px]">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-sm font-bold">Danh sách câu mẫu</h2>
+            <span id="zh-sh-count-badge"
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">80 câu</span>
+          </div>
+          <div class="space-y-2 mb-2.5">
+            <input id="zh-sh-filter-input" type="search"
+              placeholder="Tìm chữ Hán, pinyin, nghĩa hoặc mẫu câu..."
+              class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <div id="zh-sh-filter-pills" class="flex flex-wrap gap-1" role="group" aria-label="Lọc cấp độ HSK">
+              <button type="button" data-sh-stage="all" aria-pressed="true"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-600 text-white transition-colors">Tất cả</button>
+              <button type="button" data-sh-stage="1" aria-pressed="false"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">HSK 1</button>
+              <button type="button" data-sh-stage="2" aria-pressed="false"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">HSK 2</button>
+              <button type="button" data-sh-stage="3" aria-pressed="false"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">HSK 3</button>
+              <button type="button" data-sh-stage="4" aria-pressed="false"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">HSK 4</button>
+            </div>
+          </div>
           <div id="zh-sh-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+          <div id="zh-sh-filter-empty"
+            class="hidden py-6 text-center text-xs text-slate-500 dark:text-slate-400">Không tìm thấy câu mẫu phù hợp.</div>
         </aside>
       </div>
 
@@ -714,6 +737,123 @@
   <script defer src="assets/js/theme-sync.js"></script>
   <script defer src="assets/js/zh/zh-enhancer.js"></script>
   <script defer src="assets/js/study-hub.js"></script>
+  <script>
+    /* Bộ lọc & tìm kiếm độc lập cho Danh sách câu mẫu (không cần sửa zh-app.js) */
+    (function () {
+      var listEl = document.getElementById('zh-sh-list');
+      var searchEl = document.getElementById('zh-sh-filter-input');
+      var pillsWrap = document.getElementById('zh-sh-filter-pills');
+      var badgeEl = document.getElementById('zh-sh-count-badge');
+      var emptyEl = document.getElementById('zh-sh-filter-empty');
+      if (!listEl || !searchEl || !pillsWrap) return;
+
+      var activeStage = 'all';
+      var ACTIVE_CLS = ['bg-rose-600', 'text-white'];
+      var INACTIVE_CLS = [
+        'bg-slate-100', 'dark:bg-slate-800',
+        'text-slate-600', 'dark:text-slate-300',
+        'hover:bg-slate-200', 'dark:hover:bg-slate-700'
+      ];
+
+      function normalize(str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .trim();
+      }
+
+      function buildLookup() {
+        var rows = (window.ZH_DATA && Array.isArray(window.ZH_DATA.shadowing))
+          ? window.ZH_DATA.shadowing
+          : [];
+        var byId = Object.create(null);
+        var byZh = Object.create(null);
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i];
+          if (row && row.id) byId[row.id] = row;
+          if (row && row.zh) byZh[row.zh] = row;
+        }
+        return { byId: byId, byZh: byZh, rows: rows };
+      }
+
+      function resolveItem(btn, lookup) {
+        var onclick = btn.getAttribute('onclick') || '';
+        var match = onclick.match(/selectShadowById\(['"]([^'"]+)['"]\)/);
+        if (match && lookup.byId[match[1]]) return lookup.byId[match[1]];
+        var text = btn.textContent || '';
+        for (var i = 0; i < lookup.rows.length; i++) {
+          var item = lookup.rows[i];
+          if (item && item.zh && text.indexOf(item.zh) !== -1) return item;
+        }
+        return null;
+      }
+
+      function applyFilter() {
+        var lookup = buildLookup();
+        var query = normalize(searchEl.value);
+        var children = listEl.children;
+        var total = children.length;
+        var visible = 0;
+
+        for (var i = 0; i < total; i++) {
+          var btn = children[i];
+          var item = resolveItem(btn, lookup);
+          var rawText = btn.textContent || '';
+          var stageMatch = rawText.match(/HSK\s*([1-4])/i);
+          var stage = item ? String(item.stage) : (stageMatch ? stageMatch[1] : '0');
+          var stageOk = activeStage === 'all' || stage === activeStage;
+
+          var hay = rawText;
+          if (item) {
+            hay += ' ' + (item.zh || '') + ' ' + (item.py || '') + ' ' + (item.vi || '') + ' ' + (item.cat || '') + ' hsk ' + item.stage;
+          }
+          var queryOk = !query || normalize(hay).indexOf(query) !== -1;
+
+          var show = stageOk && queryOk;
+          btn.style.display = show ? '' : 'none';
+          if (show) visible++;
+        }
+
+        if (badgeEl) {
+          badgeEl.textContent = (visible === total ? total + ' câu' : visible + ' / ' + total + ' câu');
+        }
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', !(total > 0 && visible === 0));
+        }
+      }
+
+      function setStage(stage) {
+        activeStage = stage;
+        var buttons = pillsWrap.querySelectorAll('[data-sh-stage]');
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i];
+          var on = b.getAttribute('data-sh-stage') === stage;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          for (var a = 0; a < ACTIVE_CLS.length; a++) b.classList.toggle(ACTIVE_CLS[a], on);
+          for (var j = 0; j < INACTIVE_CLS.length; j++) b.classList.toggle(INACTIVE_CLS[j], !on);
+        }
+        applyFilter();
+      }
+
+      pillsWrap.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-sh-stage]');
+        if (!btn) return;
+        setStage(btn.getAttribute('data-sh-stage') || 'all');
+      });
+      searchEl.addEventListener('input', applyFilter);
+
+      var observer = new MutationObserver(applyFilter);
+      observer.observe(listEl, { childList: true });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyFilter, { once: true });
+      } else {
+        applyFilter();
+      }
+    })();
+  </script>
 </body>
 
 </html>
