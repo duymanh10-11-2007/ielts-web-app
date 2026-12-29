@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="vi">
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HSK Path — Tự học tiếng Trung từ Pinyin đến HSK 1–4</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="theme-color" content="#e11d48" />
-  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <title>HSK Path — Tự học tiếng Trung từ Pinyin đến HSK</title>
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2UxMWQ0OCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iMzIiIHk9IjQ0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjcwMCI+SFA8L3RleHQ+PC9zdmc+" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,7 +32,6 @@
       };
     }
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css" />
   <style>
     html.dark,
     html.dark body {
@@ -40,6 +39,7 @@
       color: #f1f5f9;
       color-scheme: dark;
     }
+
     html.theme-booting,
     html.theme-booting *,
     html.theme-booting *::before,
@@ -55,6 +55,7 @@
         var shared = localStorage.getItem('app_dark_mode');
         if (shared === '1') isDark = true;
         else if (shared === '0') isDark = false;
+
         if (isDark === null) {
           var zhSaved = localStorage.getItem('zh_dark_mode');
           if (zhSaved === '1') isDark = true;
@@ -78,9 +79,11 @@
         if (isDark === null && window.matchMedia) {
           isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         }
+
         var flag = isDark ? '1' : '0';
         localStorage.setItem('app_dark_mode', flag);
         localStorage.setItem('zh_dark_mode', flag);
+
         if (isDark) {
           html.classList.add('dark', 'theme-booting');
           var clearBoot = function () {
@@ -98,20 +101,58 @@
       } catch (_) { }
     })();
   </script>
+
+  <style>
+    .zh-perspective {
+      perspective: 1000px;
+    }
+
+    .zh-flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(.22, .68, .28, 1.05);
+    }
+
+    .zh-flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .zh-flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .zh-flip-back {
+      transform: rotateY(180deg);
+    }
+
+    .overflow-anywhere {
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased pb-24 md:pb-10 transition-colors duration-200">
+<body
+  class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased pb-24 md:pb-10 transition-colors duration-200">
 
-  <!-- HEADER (6 TAB + NÚT BẬT/TẮT PINYIN + TỐC ĐỘ + DARK + AVATAR DM) -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 h-16 flex items-center justify-between gap-1.5 sm:gap-2">
-      <!-- Logo + bộ chuyển ngôn ngữ -->
+  <!-- HEADER -->
+  <header
+    class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" onclick="ZhApp.switchTab('roadmap')" class="flex items-center gap-2 text-left shrink-0 group focus:outline-none">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-orange-500 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shadow-rose-500/25 group-hover:scale-105 transition-transform">
+        <button type="button" onclick="ZhApp.switchTab('roadmap')"
+          class="flex items-center gap-2.5 text-left shrink-0 group focus:outline-none">
+          <div
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-orange-500 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shadow-rose-500/25 group-hover:scale-105 transition-transform">
             HP
           </div>
-          <div class="leading-tight hidden xl:block">
+          <div class="leading-tight hidden sm:block">
             <div class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">HSK Path</div>
             <div class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Tiếng Trung · HSK 1→4</div>
           </div>
@@ -119,350 +160,155 @@
         <div id="course-switcher-slot"></div>
       </div>
 
-      <!-- Menu ngang 6 tab (Desktop >= 768px) -->
-      <nav aria-label="Điều hướng tiếng Trung" class="hidden md:flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl shrink-0">
+      <nav aria-label="Điều hướng tiếng Trung"
+        class="hidden md:flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl shrink-0">
         <button type="button" data-zh-nav="roadmap" onclick="ZhApp.switchTab('roadmap')"
-          class="zh-nav-btn px-2 lg:px-3 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
-          <svg class="hidden lg:block w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-          Lộ trình
-        </button>
-        <button type="button" data-zh-nav="pinyin" onclick="ZhApp.switchTab('pinyin')"
-          class="zh-nav-btn px-2 lg:px-3 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
-          <svg class="hidden lg:block w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-          Nghe &amp; Pinyin
+          class="zh-nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
+          Lộ trình HSK
         </button>
         <button type="button" data-zh-nav="flashcards" onclick="ZhApp.switchTab('flashcards')"
-          class="zh-nav-btn px-2 lg:px-3 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
-          <svg class="hidden lg:block w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-          Từ vựng
-          <span id="zh-nav-due-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white leading-none">0</span>
+          class="zh-nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
+          Từ vựng SRS
+          <span id="zh-nav-due-badge"
+            class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white leading-none">0</span>
         </button>
-        <button type="button" data-zh-nav="speaking" onclick="ZhApp.switchTab('speaking')"
-          class="zh-nav-btn px-2 lg:px-3 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
-          <svg class="hidden lg:block w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-          Speaking
-        </button>
-        <button type="button" data-zh-nav="rw" onclick="ZhApp.switchTab('rw')"
-          class="zh-nav-btn px-2 lg:px-3 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
-          <svg class="hidden lg:block w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          Đọc &amp; Viết
-        </button>
-        <button type="button" data-zh-nav="data" onclick="ZhApp.switchTab('data')"
-          class="zh-nav-btn px-2 lg:px-3 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
-          <svg class="hidden lg:block w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
-          Dữ liệu
+        <button type="button" data-zh-nav="pinyin" onclick="ZhApp.switchTab('pinyin')"
+          class="zh-nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap">
+          Nghe &amp; Pinyin
         </button>
       </nav>
 
-      <!-- Cụm nút phải: Pinyin Bật/Tắt (thay US/UK) + 0.75x/1.0x + Dark + Tài khoản DM -->
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button type="button" id="zh-pinyin-toggle-btn" onclick="ZhApp.togglePinyinMode()" aria-pressed="true"
-          title="Bật / tắt phụ đề Pinyin toàn trang (giống nút CC)"
-          class="px-2 sm:px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all flex items-center gap-1 whitespace-nowrap shrink-0 bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300">
-          <span class="sm:hidden" id="zh-pinyin-toggle-short">PY</span>
-          <span class="hidden sm:inline">Pinyin: <span id="zh-pinyin-toggle-state">Bật</span></span>
-        </button>
-
-        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 border border-slate-200/70 dark:border-slate-700" title="Tốc độ giọng đọc tiếng Trung">
-          <button type="button" id="zh-speed-075" onclick="ZhApp.setSpeechRate(0.75)" class="px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all">0.75x</button>
-          <button type="button" id="zh-speed-100" onclick="ZhApp.setSpeechRate(1.0)" class="px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all">1.0x</button>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div
+          class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 border border-slate-200/70 dark:border-slate-700"
+          title="Tốc độ giọng đọc tiếng Trung">
+          <button type="button" id="zh-speed-075" onclick="ZhApp.setSpeechRate(0.75)"
+            class="px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all">0.75x</button>
+          <button type="button" id="zh-speed-100" onclick="ZhApp.setSpeechRate(1.0)"
+            class="px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all">1.0x</button>
         </div>
-
         <button type="button" onclick="ZhApp.toggleDarkMode()" aria-label="Chuyển chế độ sáng tối"
-          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0">
-          <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
         </button>
-
         <a id="zh-auth-pill" href="index.html"
-          class="px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5 shrink-0">
-          <span class="relative inline-flex items-center justify-center shrink-0">
-            <span id="zh-auth-avatar" class="hidden auth-avatar-badge bg-rose-600 text-white">DM</span>
-            <span id="zh-auth-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-          </span>
-          <span id="zh-auth-label" class="hidden 2xl:inline max-w-[110px] truncate">Đăng nhập</span>
+          class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1.5 shrink-0">
+          <span id="zh-auth-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          <span id="zh-auth-label" class="hidden sm:inline max-w-[110px] truncate">Đăng nhập</span>
         </a>
       </div>
     </div>
   </header>
 
   <!-- NỘI DUNG CHÍNH -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 space-y-4 sm:space-y-5">
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 space-y-5">
 
-    <!-- 3 Ô KPI TỔNG QUAN -->
+    <!-- THỐNG KÊ -->
     <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
+      <div
+        class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
         <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Từ đã thuộc</div>
         <div class="mt-1.5 flex items-baseline gap-1.5">
           <span id="zh-stat-mastered" class="text-xl sm:text-2xl font-extrabold">0</span>
           <span id="zh-stat-total-cards" class="text-xs font-medium text-slate-400">/ 0</span>
         </div>
-        <div id="zh-stat-due-note" class="text-[11px] text-rose-600 dark:text-rose-400 font-medium mt-0.5 truncate">0 thẻ cần ôn</div>
+        <div id="zh-stat-due-note" class="text-[11px] text-rose-600 dark:text-rose-400 font-medium mt-0.5 truncate">0
+          thẻ cần ôn</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
-        <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Bài hoàn thành</div>
+      <div
+        class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
+        <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Bài hoàn thành
+        </div>
         <div class="mt-1.5 flex items-baseline gap-1.5">
           <span id="zh-stat-lessons" class="text-xl sm:text-2xl font-extrabold">0</span>
           <span id="zh-stat-total-lessons" class="text-xs font-medium text-slate-400">/ 0</span>
         </div>
         <div class="mt-1.5 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div id="zh-stat-lessons-bar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          <div id="zh-stat-lessons-bar" class="h-full bg-rose-500 rounded-full transition-all duration-300"
+            style="width:0%"></div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
+      <div
+        class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-0">
         <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Chuỗi ngày</div>
         <div class="mt-1.5 flex items-baseline gap-1">
           <span id="zh-stat-streak" class="text-xl sm:text-2xl font-extrabold">0</span>
           <span class="text-xs font-medium text-slate-400">ngày</span>
         </div>
-        <div id="zh-stat-streak-note" class="text-[11px] text-orange-600 dark:text-orange-400 font-medium mt-0.5 truncate">Học 1 mục để giữ chuỗi</div>
+        <div id="zh-stat-streak-note"
+          class="text-[11px] text-orange-600 dark:text-orange-400 font-medium mt-0.5 truncate">Học 1 bài để giữ chuỗi
+        </div>
       </div>
     </section>
 
-    <!-- THANH MỤC TIÊU HÔM NAY (ĐỒNG BỘ VỚI IELTS PATH) -->
-    <section aria-label="Mục tiêu hôm nay"
-      class="bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="zh-dg-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Mục tiêu hôm nay</span>
-        <span id="zh-dg-complete-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Đạt đủ!</span>
-      </div>
-      <div class="flex-1 grid grid-cols-3 gap-3 sm:gap-5">
-        <div class="min-w-0">
-          <div class="flex justify-between gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            <span class="truncate">Ôn thẻ</span>
-            <span id="zh-dg-cards-text" class="font-bold text-slate-700 dark:text-slate-200 shrink-0">0/10</span>
-          </div>
-          <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-1">
-            <div id="zh-dg-cards-bar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width:0%"></div>
-          </div>
-        </div>
-        <div class="min-w-0">
-          <div class="flex justify-between gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            <span class="truncate">Luyện nói</span>
-            <span id="zh-dg-shadow-text" class="font-bold text-slate-700 dark:text-slate-200 shrink-0">0/3</span>
-          </div>
-          <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-1">
-            <div id="zh-dg-shadow-bar" class="h-full bg-orange-500 rounded-full transition-all duration-300" style="width:0%"></div>
-          </div>
-        </div>
-        <div class="min-w-0">
-          <div class="flex justify-between gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            <span class="truncate">Đọc/Viết/Ghép</span>
-            <span id="zh-dg-practice-text" class="font-bold text-slate-700 dark:text-slate-200 shrink-0">0/1</span>
-          </div>
-          <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-1">
-            <div id="zh-dg-practice-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:0%"></div>
-          </div>
-        </div>
-      </div>
-      <button type="button" onclick="ZhApp.switchTab('data')" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline self-end sm:self-center shrink-0">Chỉnh</button>
-    </section>
+    <div id="zh-voice-banner"
+      class="hidden rounded-2xl px-4 py-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs leading-relaxed">
+    </div>
 
-    <div id="zh-voice-banner" class="hidden rounded-2xl px-4 py-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs leading-relaxed"></div>
-
-    <!-- ==================== TAB 1: LỘ TRÌNH HSK ==================== -->
+    <!-- TAB 1: LỘ TRÌNH HSK -->
     <section id="zh-tab-roadmap" class="zh-tab-panel space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-        <div class="min-w-0 flex-1">
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Lộ trình tiếng Trung &amp; HSK 1→4</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">17 bài học cốt lõi + 100 thẻ từ vựng chọn lọc. Tiến độ tiếng Trung lưu độc lập, không ảnh hưởng bài IELTS.</p>
-        </div>
-        <div id="zh-stage-pills" class="stage-pills-row"></div>
-      </div>
-
-      <!-- 2 KHỐI ĐỊNH HƯỚNG TỔNG QUAN (ĐỒNG BỘ VỚI IELTS PATH) -->
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm sm:text-base font-bold">Cấu trúc kỳ thi HSK (Khung tham khảo)</h2>
-            <span class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[10px] font-bold shrink-0">Tham khảo 2026</span>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Hiện tồn tại song song hệ <strong>HSK 2.0 (cũ, 6 cấp)</strong> và lộ trình <strong>HSK 3.0 (mới, 9 cấp)</strong>. Bảng dưới dựa theo mốc HSK 2.0 quen thuộc để dễ theo dõi; bạn kiểm tra thông báo chính thức trên <span class="font-semibold text-slate-700 dark:text-slate-300">chinesetest.cn</span> trước khi đăng ký thi.</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/60 dark:border-rose-900/50 p-2.5">
-              <div class="font-extrabold text-rose-700 dark:text-rose-300">HSK 1</div>
-              <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">~150 từ · Nghe &amp; Đọc (có Pinyin)</div>
-            </div>
-            <div class="rounded-xl bg-orange-50/70 dark:bg-orange-950/30 border border-orange-200/60 dark:border-orange-900/50 p-2.5">
-              <div class="font-extrabold text-orange-700 dark:text-orange-300">HSK 2</div>
-              <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">~300 từ · Nghe &amp; Đọc (có Pinyin)</div>
-            </div>
-            <div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/50 p-2.5">
-              <div class="font-extrabold text-amber-800 dark:text-amber-300">HSK 3</div>
-              <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">~600 từ · Nghe, Đọc &amp; Viết (tắt PY)</div>
-            </div>
-            <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/50 p-2.5">
-              <div class="font-extrabold text-emerald-700 dark:text-emerald-300">HSK 4</div>
-              <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">~1.200 từ · Đọc/Viết đoạn ngắn</div>
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-400">Ghi chú: Bộ thẻ &amp; bài học trong app là phiên bản cốt lõi rút gọn để bạn tự học đều mỗi ngày, không thay thế toàn bộ đề thi chính thức.</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm sm:text-base font-bold">Một lịch tự học cân bằng trong tuần</h2>
-            <span class="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px] font-bold shrink-0">30–40 phút/ngày</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-            <div class="flex gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3 py-2"><span class="font-bold text-rose-600 dark:text-rose-400 w-10 shrink-0">Thứ 2</span><span class="text-slate-600 dark:text-slate-300">1 bài lộ trình + nghe Bảng Pinyin</span></div>
-            <div class="flex gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3 py-2"><span class="font-bold text-rose-600 dark:text-rose-400 w-10 shrink-0">Thứ 3</span><span class="text-slate-600 dark:text-slate-300">Ôn 10 thẻ SRS + tập viết 5 chữ / bộ thủ</span></div>
-            <div class="flex gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3 py-2"><span class="font-bold text-rose-600 dark:text-rose-400 w-10 shrink-0">Thứ 4</span><span class="text-slate-600 dark:text-slate-300">Speaking Shadowing 3 câu + thu âm nghe lại</span></div>
-            <div class="flex gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3 py-2"><span class="font-bold text-rose-600 dark:text-rose-400 w-10 shrink-0">Thứ 5</span><span class="text-slate-600 dark:text-slate-300">Đọc hiểu (thử tắt Pinyin) + Ghép câu</span></div>
-            <div class="flex gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3 py-2"><span class="font-bold text-rose-600 dark:text-rose-400 w-10 shrink-0">Thứ 6</span><span class="text-slate-600 dark:text-slate-300">Luyện nghe Thanh điệu (Tone Quiz) + SRS</span></div>
-            <div class="flex gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3 py-2"><span class="font-bold text-rose-600 dark:text-rose-400 w-10 shrink-0">Thứ 7</span><span class="text-slate-600 dark:text-slate-300">Ôn tổng hợp + viết 3 câu nhật ký ngắn</span></div>
-            <div class="sm:col-span-2 flex gap-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2"><span class="font-bold text-emerald-700 dark:text-emerald-400 w-10 shrink-0">CN</span><span class="text-slate-600 dark:text-slate-300">Nghỉ chủ động: nghe lại các thẻ khó &amp; sao lưu file JSON ở tab Dữ liệu.</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div id="zh-roadmap-container" class="space-y-6"></div>
-    </section>
-
-    <!-- ==================== TAB 2: NGHE & PINYIN (3 SUB-TAB) ==================== -->
-    <section id="zh-tab-pinyin" class="zh-tab-panel hidden space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Phát âm, Thanh điệu &amp; Nét viết</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Bảng Pinyin đầy đủ (21 thanh mẫu, 36 vận mẫu, 4 thanh điệu + thanh nhẹ), bài luyện tai phân biệt thanh, ô Điền tự cách và 22 bộ thủ cốt lõi.</p>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Lộ trình tiếng Trung &amp; HSK</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Học theo bài ngắn kèm chữ Hán, Pinyin, âm
+            Hán-Việt, nghe mẫu và quiz nhanh. Tiến độ tiếng Trung lưu riêng, không ảnh hưởng bài IELTS.</p>
         </div>
-        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start lg:self-auto overflow-x-auto max-w-full no-scrollbar shrink-0">
-          <button type="button" id="zh-py-sub-table" onclick="ZhApp.setPinyinSubMode('table')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Bảng Pinyin</button>
-          <button type="button" id="zh-py-sub-tone" onclick="ZhApp.setPinyinSubMode('tone')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Luyện thanh điệu</button>
-          <button type="button" id="zh-py-sub-write" onclick="ZhApp.setPinyinSubMode('write')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Nét viết &amp; Bộ thủ</button>
-        </div>
+        <div id="zh-stage-pills" class="flex flex-wrap gap-1.5"></div>
       </div>
-
-      <!-- Sub 2.1: Bảng Pinyin tương tác đầy đủ -->
-      <div id="zh-py-panel-table" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-8 space-y-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h2 class="text-sm font-bold text-rose-600 dark:text-rose-400">4 Thanh điệu + Thanh nhẹ (Minh họa âm "ma")</h2>
-            <div id="zh-py-tones" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-orange-600 dark:text-orange-400">21 Thanh mẫu (Phụ âm đầu)</h2>
-              <div class="flex items-center gap-3 text-[11px] text-slate-500">
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Bật hơi</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Uốn lưỡi</span>
-              </div>
-            </div>
-            <div id="zh-py-initials" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h2 class="text-sm font-bold text-emerald-600 dark:text-emerald-400">36 Vận mẫu đầy đủ (Đơn · Kép · 3 âm · Mũi · Uốn lưỡi)</h2>
-            <div id="zh-py-finals" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
-            <h2 class="text-sm font-bold">4 quy tắc biến điệu (Tone Sandhi) hay gặp nhất</h2>
-            <div id="zh-py-sandhi" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-          </div>
-        </div>
-
-        <aside class="lg:col-span-4 lg:sticky lg:top-20 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200/80 dark:border-rose-900/70 shadow-sm">
-          <div id="zh-py-detail" class="space-y-3"></div>
-        </aside>
-      </div>
-
-      <!-- Sub 2.2: Luyện nghe Thanh điệu (mount bởi zh-enhancer.js) -->
-      <div id="zh-py-panel-tone" class="hidden">
-        <div id="zh-tone-quiz-mount"></div>
-      </div>
-
-      <!-- Sub 2.3: Tập viết Điền tự cách & 22 Bộ thủ -->
-      <div id="zh-py-panel-write" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-5 lg:sticky lg:top-20 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200/80 dark:border-rose-900/70 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-base font-extrabold">Ô Điền tự cách (tập viết trực tiếp)</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tô trực tiếp bằng chuột hoặc ngón tay (dùng được cả khi offline). Bấm "Xem thứ tự nét chuẩn" để xem hoạt ảnh Hanzi Writer.</p>
-          </div>
-          <div class="flex gap-2">
-            <input id="zh-pad-char-input" type="text" maxlength="2" placeholder="Nhập 1 chữ Hán (vd: 好)"
-              onkeydown="if(event.key==='Enter') ZhApp.applyPadInput()"
-              class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-hanzi focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <button type="button" onclick="ZhApp.applyPadInput()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shrink-0">Nạp chữ</button>
-          </div>
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            <button type="button" onclick="ZhApp.loadCharIntoPad('你')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-hanzi font-bold">你</button>
-            <button type="button" onclick="ZhApp.loadCharIntoPad('好')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-hanzi font-bold">好</button>
-            <button type="button" onclick="ZhApp.loadCharIntoPad('我')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-hanzi font-bold">我</button>
-            <button type="button" onclick="ZhApp.loadCharIntoPad('学')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-hanzi font-bold">学</button>
-            <button type="button" onclick="ZhApp.loadCharIntoPad('爱')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-hanzi font-bold">爱</button>
-            <button type="button" onclick="ZhApp.loadCharIntoPad('中')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-hanzi font-bold">中</button>
-            <button type="button" onclick="ZhApp.loadCharIntoPad('谢')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-hanzi font-bold">谢</button>
-          </div>
-          <div class="flex justify-center">
-            <div class="zh-tianzige w-[260px] h-[260px] shadow-inner">
-              <svg class="zh-tianzige-grid" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <line x1="50" y1="0" x2="50" y2="100" stroke-width="0.6" stroke-dasharray="3 3"/>
-                <line x1="0" y1="50" x2="100" y2="50" stroke-width="0.6" stroke-dasharray="3 3"/>
-                <line x1="0" y1="0" x2="100" y2="100" stroke-width="0.35" stroke-dasharray="2 3" opacity="0.5"/>
-                <line x1="100" y1="0" x2="0" y2="100" stroke-width="0.35" stroke-dasharray="2 3" opacity="0.5"/>
-              </svg>
-              <div id="zh-pad-guide" class="zh-pad-guide">好</div>
-              <canvas id="zh-pad-canvas" width="260" height="260" class="zh-drawing-canvas"></canvas>
-            </div>
-          </div>
-          <div class="flex flex-wrap justify-center gap-1.5">
-            <button type="button" onclick="ZhApp.undoPadStroke()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Hoàn tác</button>
-            <button type="button" onclick="ZhApp.clearPad()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Xóa bảng</button>
-            <button type="button" id="zh-pad-guide-btn" onclick="ZhApp.togglePadGuide()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Ẩn chữ mờ</button>
-            <button type="button" onclick="ZhApp.speakPadChar()" class="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold">Nghe</button>
-          </div>
-          <button type="button" onclick="ZhApp.openPadStrokeOrder()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">▶ Xem thứ tự nét chuẩn (Hanzi Writer)</button>
-        </div>
-
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-extrabold">22 Bộ thủ phổ biến nhất (như root words tiếng Anh)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Bấm vào bộ thủ hoặc chữ ví dụ để nghe phát âm và nạp thẳng sang ô Điền tự cách để tập viết.</p>
-            </div>
-            <input id="zh-radical-search" type="search" oninput="ZhApp.renderRadicals()" placeholder="Tìm bộ thủ..."
-              class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500 sm:w-44" />
-          </div>
-          <div id="zh-radicals-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
-      </div>
+      <div id="zh-roadmap-container" class="space-y-5"></div>
     </section>
 
-    <!-- ==================== TAB 3: TỪ VỰNG SRS ==================== -->
+    <!-- TAB 2: FLASHCARD SRS -->
     <section id="zh-tab-flashcards" class="zh-tab-panel hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Flashcard chữ Hán (SRS)</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Chạm thẻ để lật xem Pinyin, nghĩa Việt &amp; câu ví dụ. Tự giãn lịch ôn 1 → 3 → 7 → 14 → 30 ngày.</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Chạm thẻ để lật xem Pinyin, nghĩa Việt &amp; câu
+            ví dụ. Tự giãn lịch ôn 1 → 3 → 7 → 14 → 30 ngày.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-            <button type="button" id="zh-fc-view-study" onclick="ZhApp.setCardView('study')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Luyện thẻ</button>
-            <button type="button" id="zh-fc-view-list" onclick="ZhApp.setCardView('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Danh sách</button>
+            <button type="button" id="zh-fc-view-study" onclick="ZhApp.setCardView('study')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Luyện thẻ</button>
+            <button type="button" id="zh-fc-view-list" onclick="ZhApp.setCardView('list')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Danh sách</button>
           </div>
-          <button type="button" onclick="ZhApp.toggleAddCardForm()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm">+ Thêm từ</button>
+          <button type="button" onclick="ZhApp.toggleAddCardForm()"
+            class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm">+
+            Thêm từ</button>
         </div>
       </div>
 
-      <!-- Form thêm / sửa thẻ -->
-      <div id="zh-add-card-form" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200 dark:border-rose-900/70 shadow-sm space-y-3">
+      <!-- Form thêm thẻ mới -->
+      <div id="zh-add-card-form"
+        class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200 dark:border-rose-900/70 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
-          <h2 id="zh-card-form-title" class="text-sm font-bold text-rose-700 dark:text-rose-300">Thêm từ tiếng Trung mới</h2>
-          <button type="button" onclick="ZhApp.toggleAddCardForm()" class="text-xs text-slate-400 hover:text-slate-600">Đóng</button>
+          <h2 class="text-sm font-bold text-rose-700 dark:text-rose-300">Thêm từ tiếng Trung mới</h2>
+          <button type="button" onclick="ZhApp.toggleAddCardForm()"
+            class="text-xs text-slate-400 hover:text-slate-600">Đóng</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="zh-new-word" type="text" placeholder="Chữ Hán * (vd: 朋友)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-hanzi focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <input id="zh-new-ipa" type="text" placeholder="Pinyin * (vd: péngyou)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <input id="zh-new-meaning" type="text" placeholder="Nghĩa tiếng Việt * (vd: bạn bè · HV: bằng hữu)" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <input id="zh-new-example" type="text" placeholder="Câu ví dụ chữ Hán (vd: 他是我的好朋友。)" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-hanzi focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <input id="zh-new-example-py" type="text" placeholder="Pinyin câu ví dụ (tùy chọn)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <input id="zh-new-example-vi" type="text" placeholder="Dịch câu ví dụ (tùy chọn)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <select id="zh-new-stage" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+          <input id="zh-new-word" type="text" placeholder="Chữ Hán * (vd: 朋友)"
+            class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-hanzi focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <input id="zh-new-ipa" type="text" placeholder="Pinyin * (vd: péngyou)"
+            class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <input id="zh-new-meaning" type="text" placeholder="Nghĩa tiếng Việt * (vd: bạn bè · HV: bằng hữu)"
+            class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <input id="zh-new-example" type="text" placeholder="Câu ví dụ chữ Hán (vd: 他是我的好朋友。)"
+            class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-hanzi focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <input id="zh-new-example-vi" type="text" placeholder="Dịch câu ví dụ (tùy chọn)"
+            class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <select id="zh-new-stage"
+            class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
             <option value="1" selected>HSK 1</option>
             <option value="2">HSK 2</option>
             <option value="3">HSK 3</option>
@@ -470,30 +316,30 @@
           </select>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="ZhApp.toggleAddCardForm()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Hủy</button>
-          <button type="button" onclick="ZhApp.addCustomCard()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Lưu thẻ</button>
+          <button type="button" onclick="ZhApp.toggleAddCardForm()"
+            class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Hủy</button>
+          <button type="button" onclick="ZhApp.addCustomCard()"
+            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Lưu thẻ</button>
         </div>
       </div>
 
       <!-- Chế độ luyện thẻ -->
       <div id="zh-fc-study-panel" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-zh-fcmode="due" onclick="ZhApp.setCardMode('due')" class="zh-fcmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Cần ôn</button>
-            <button type="button" data-zh-fcmode="all" onclick="ZhApp.setCardMode('all')" class="zh-fcmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Tất cả</button>
-            <button type="button" data-zh-fcmode="learning" onclick="ZhApp.setCardMode('learning')" class="zh-fcmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Chưa thuộc</button>
-            <button type="button" data-zh-fcmode="mastered" onclick="ZhApp.setCardMode('mastered')" class="zh-fcmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Đã thuộc</button>
-            <select id="zh-fc-stage-filter" onchange="ZhApp.setCardStage(this.value)" aria-label="Lọc cấp HSK"
-              class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold">
-              <option value="all">Mọi HSK</option>
-              <option value="1">HSK 1</option>
-              <option value="2">HSK 2</option>
-              <option value="3">HSK 3</option>
-              <option value="4">HSK 4</option>
-            </select>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-zh-fcmode="due" onclick="ZhApp.setCardMode('due')"
+              class="zh-fcmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Cần ôn</button>
+            <button type="button" data-zh-fcmode="all" onclick="ZhApp.setCardMode('all')"
+              class="zh-fcmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Tất cả</button>
+            <button type="button" data-zh-fcmode="learning" onclick="ZhApp.setCardMode('learning')"
+              class="zh-fcmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Chưa thuộc</button>
+            <button type="button" data-zh-fcmode="mastered" onclick="ZhApp.setCardMode('mastered')"
+              class="zh-fcmode-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Đã thuộc</button>
           </div>
-          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-            <input type="checkbox" id="zh-show-pinyin-front" onchange="ZhApp.toggleFrontPinyinCheckbox()" class="rounded text-rose-600 focus:ring-rose-500" />
+          <label
+            class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+            <input type="checkbox" id="zh-show-pinyin-front" onchange="ZhApp.renderFlashcard()"
+              class="rounded text-rose-600 focus:ring-rose-500" />
             Hiện Pinyin ở mặt trước
           </label>
         </div>
@@ -501,94 +347,128 @@
         <div class="max-w-2xl mx-auto space-y-4">
           <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 px-1">
             <span id="zh-fc-counter">Thẻ 0 / 0</span>
-            <span class="hidden sm:inline">Space lật • 1/2/3 chấm • ←/→ hoặc vuốt đổi thẻ</span>
+            <span class="hidden sm:inline">Phím tắt: Space lật • 1/2/3 chấm • ←/→ đổi thẻ</span>
             <div class="flex items-center gap-1">
-              <button type="button" onclick="ZhApp.prevCard()" class="px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800">← Trước</button>
-              <button type="button" onclick="ZhApp.nextCard()" class="px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800">Tiếp →</button>
+              <button type="button" onclick="ZhApp.prevCard()"
+                class="px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800">← Trước</button>
+              <button type="button" onclick="ZhApp.nextCard()"
+                class="px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800">Tiếp →</button>
             </div>
           </div>
 
-          <div id="zh-fc-empty" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-10 text-center space-y-3 shadow-sm">
+          <div id="zh-fc-empty"
+            class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-10 text-center space-y-3 shadow-sm">
             <h3 class="text-lg font-bold">Không còn thẻ nào trong mục này!</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Các thẻ sẽ tự quay lại đúng lịch SRS. Bạn vẫn có thể ôn tự do toàn bộ bộ từ ngay lúc này.</p>
-            <button type="button" onclick="ZhApp.setCardMode('all')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Ôn tất cả thẻ</button>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Các thẻ sẽ tự quay lại đúng lịch SRS. Bạn vẫn có thể
+              ôn tự do toàn bộ bộ từ ngay lúc này.</p>
+            <button type="button" onclick="ZhApp.setCardMode('all')"
+              class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Ôn tất cả
+              thẻ</button>
           </div>
 
-          <div id="zh-fc-wrapper" class="zh-perspective touch-pan-y">
+          <div id="zh-fc-wrapper" class="zh-perspective">
             <div id="zh-fc-inner" onclick="ZhApp.flipCard()" class="zh-flip-inner cursor-pointer select-none">
               <!-- Mặt trước -->
-              <div class="zh-flip-face zh-flip-front bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-md p-6 sm:p-8 justify-between overflow-anywhere">
+              <div
+                class="zh-flip-face bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-md p-6 sm:p-8 justify-between overflow-anywhere">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span id="zh-front-stage" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300">HSK 1</span>
+                    <span id="zh-front-stage"
+                      class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300">HSK
+                      1</span>
                     <span id="zh-front-status" class="text-xs font-medium text-slate-400">Mới</span>
                   </div>
-                  <button type="button" onclick="event.stopPropagation(); ZhApp.speakCurrentWord()" aria-label="Nghe phát âm"
+                  <button type="button" onclick="event.stopPropagation(); ZhApp.speakCurrentWord()"
+                    aria-label="Nghe phát âm"
                     class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
                   </button>
                 </div>
                 <div class="text-center py-6 space-y-2">
-                  <div id="zh-front-word" class="font-hanzi text-5xl sm:text-6xl font-bold text-slate-900 dark:text-white tracking-wide">你好</div>
-                  <div id="zh-front-pinyin" class="hidden text-lg font-medium text-rose-600 dark:text-rose-400">nǐ hǎo</div>
+                  <div id="zh-front-word"
+                    class="font-hanzi text-5xl sm:text-6xl font-bold text-slate-900 dark:text-white tracking-wide">你好
+                  </div>
+                  <div id="zh-front-pinyin" class="hidden text-lg font-medium text-rose-600 dark:text-rose-400">nǐ hǎo
+                  </div>
                 </div>
                 <div class="text-center text-xs font-medium text-slate-400">Chạm để lật xem Pinyin &amp; nghĩa</div>
               </div>
 
               <!-- Mặt sau -->
-              <div class="zh-flip-face zh-flip-back bg-gradient-to-br from-rose-50/80 via-white to-orange-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/35 rounded-3xl border border-rose-200 dark:border-rose-800/70 shadow-md p-6 sm:p-8 justify-between overflow-anywhere">
+              <div
+                class="zh-flip-face zh-flip-back bg-gradient-to-br from-rose-50/80 via-white to-orange-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/35 rounded-3xl border border-rose-200 dark:border-rose-800/70 shadow-md p-6 sm:p-8 justify-between overflow-anywhere">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div id="zh-back-word" class="font-hanzi text-3xl font-bold text-slate-900 dark:text-white">你好</div>
-                    <div id="zh-back-ipa" class="text-base font-semibold text-rose-600 dark:text-rose-400 mt-0.5">nǐ hǎo</div>
+                    <div id="zh-back-ipa" class="text-base font-semibold text-rose-600 dark:text-rose-400 mt-0.5">nǐ hǎo
+                    </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" onclick="event.stopPropagation(); ZhApp.speakCurrentWord()" title="Nghe từ"
                       class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-300 hover:bg-rose-50">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                      </svg>
                     </button>
-                    <button type="button" id="zh-edit-custom-btn" onclick="event.stopPropagation(); ZhApp.editCurrentCustomCard()" title="Sửa thẻ tự thêm"
-                      class="hidden p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-indigo-600">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                    </button>
-                    <button type="button" id="zh-delete-custom-btn" onclick="event.stopPropagation(); ZhApp.deleteCurrentCustomCard()" title="Xóa thẻ tự thêm"
+                    <button type="button" id="zh-delete-custom-btn"
+                      onclick="event.stopPropagation(); ZhApp.deleteCurrentCustomCard()" title="Xóa thẻ tự thêm"
                       class="hidden p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-rose-600">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
                     </button>
                   </div>
                 </div>
+
                 <div class="space-y-3 py-2">
                   <div>
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nghĩa tiếng Việt</div>
-                    <div id="zh-back-meaning" class="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400"></div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nghĩa tiếng Việt
+                    </div>
+                    <div id="zh-back-meaning"
+                      class="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400"></div>
                   </div>
-                  <div id="zh-back-example-wrap" class="rounded-2xl bg-white/85 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3 space-y-1">
+                  <div id="zh-back-example-wrap"
+                    class="rounded-2xl bg-white/85 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3 space-y-1">
                     <div class="flex items-start justify-between gap-2">
-                      <p id="zh-back-example" class="font-hanzi text-base font-medium text-slate-900 dark:text-white leading-relaxed"></p>
-                      <button type="button" onclick="event.stopPropagation(); ZhApp.speakCurrentExample()" title="Nghe câu ví dụ"
+                      <p id="zh-back-example"
+                        class="font-hanzi text-base font-medium text-slate-900 dark:text-white leading-relaxed"></p>
+                      <button type="button" onclick="event.stopPropagation(); ZhApp.speakCurrentExample()"
+                        title="Nghe câu ví dụ"
                         class="p-1.5 rounded-lg text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950 shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
                       </button>
                     </div>
-                    <p id="zh-back-example-py" class="zh-py-text text-xs font-medium text-rose-500"></p>
                     <p id="zh-back-example-vi" class="text-xs text-slate-500 dark:text-slate-400 italic"></p>
                   </div>
                 </div>
+
                 <div id="zh-back-next" class="text-center text-xs text-slate-400">Chưa xếp lịch ôn</div>
               </div>
             </div>
           </div>
 
           <div id="zh-fc-rating-bar" class="grid grid-cols-3 gap-2 sm:gap-3">
-            <button type="button" onclick="ZhApp.rateCard('hard')" class="py-3 px-2 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 text-rose-700 dark:text-rose-300 transition-all active:scale-95 text-center">
+            <button type="button" onclick="ZhApp.rateCard('hard')"
+              class="py-3 px-2 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 text-rose-700 dark:text-rose-300 transition-all active:scale-95 text-center">
               <div id="zh-rate-hard" class="text-xs sm:text-sm font-bold">Quên (1 ngày)</div>
               <div class="text-[10px] opacity-75">Phím 1</div>
             </button>
-            <button type="button" onclick="ZhApp.rateCard('good')" class="py-3 px-2 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 text-amber-700 dark:text-amber-300 transition-all active:scale-95 text-center">
+            <button type="button" onclick="ZhApp.rateCard('good')"
+              class="py-3 px-2 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 text-amber-700 dark:text-amber-300 transition-all active:scale-95 text-center">
               <div id="zh-rate-good" class="text-xs sm:text-sm font-bold">Tạm nhớ (3 ngày)</div>
               <div class="text-[10px] opacity-75">Phím 2</div>
             </button>
-            <button type="button" onclick="ZhApp.rateCard('easy')" class="py-3 px-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 transition-all active:scale-95 text-center">
+            <button type="button" onclick="ZhApp.rateCard('easy')"
+              class="py-3 px-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 transition-all active:scale-95 text-center">
               <div id="zh-rate-easy" class="text-xs sm:text-sm font-bold">Thuộc (7 ngày)</div>
               <div class="text-[10px] opacity-75">Phím 3</div>
             </button>
@@ -598,82 +478,82 @@
 
       <!-- Chế độ danh sách -->
       <div id="zh-fc-list-panel" class="hidden space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="zh-fc-search" type="search" oninput="ZhApp.renderCardList()" placeholder="Tìm theo chữ Hán, Pinyin hoặc nghĩa tiếng Việt..."
-            class="flex-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
-          <select id="zh-fc-list-stage" onchange="ZhApp.renderCardList()" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
-            <option value="all">Mọi cấp HSK</option>
-            <option value="1">HSK 1</option>
-            <option value="2">HSK 2</option>
-            <option value="3">HSK 3</option>
-            <option value="4">HSK 4</option>
-          </select>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div id="zh-fc-list-count" class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 text-xs text-slate-500">0 từ vựng</div>
-          <div id="zh-fc-list-rows" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[500px] overflow-y-auto"></div>
+        <input id="zh-fc-search" type="search" oninput="ZhApp.renderCardList()"
+          placeholder="Tìm theo chữ Hán, Pinyin hoặc nghĩa tiếng Việt..."
+          class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div id="zh-fc-list-count"
+            class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 text-xs text-slate-500">0 từ vựng</div>
+          <div id="zh-fc-list-rows"
+            class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[500px] overflow-y-auto"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: SPEAKING (SHADOWING HSK 1→4) ==================== -->
-    <section id="zh-tab-speaking" class="zh-tab-panel hidden space-y-5">
+    <!-- TAB 3: NGHE & PINYIN -->
+    <section id="zh-tab-pinyin" class="zh-tab-panel hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Luyện nói &amp; Shadowing HSK</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Đọc câu mẫu kèm Pinyin, nghĩa &amp; âm Hán-Việt. Hỗ trợ thu âm tự nghe lại (cục bộ trên máy) và chấm phát âm bằng giọng nói zh-CN.</p>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Luyện Nghe, Shadowing &amp; Pinyin</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">So khớp theo từng chữ Hán (bỏ dấu câu), hỗ trợ
+            giọng đọc phổ thông (zh-CN) và bảng thanh mẫu, vận mẫu, 4 thanh điệu.</p>
         </div>
-        <select id="zh-sh-stage-filter" onchange="ZhApp.setShadowStage(this.value)" aria-label="Lọc câu theo HSK"
-          class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm font-semibold self-start sm:self-auto">
-          <option value="all">Tất cả HSK (20 câu)</option>
-          <option value="1">HSK 1</option>
-          <option value="2">HSK 2</option>
-          <option value="3">HSK 3</option>
-          <option value="4">HSK 4</option>
-        </select>
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto">
+          <button type="button" id="zh-sub-shadow-btn" onclick="ZhApp.setPinyinSubMode('shadow')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Shadowing</button>
+          <button type="button" id="zh-sub-table-btn" onclick="ZhApp.setPinyinSubMode('table')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Bảng Pinyin</button>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- SUB-PANEL: SHADOWING -->
+      <div id="zh-sub-shadow" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-8 space-y-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span id="zh-sh-stage" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300">HSK 1</span>
-                <span id="zh-sh-cat" class="text-xs font-medium text-slate-500">Chào hỏi</span>
-                <span id="zh-sh-best-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Cao nhất: 0%</span>
+                <span id="zh-sh-stage"
+                  class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300">HSK
+                  1</span>
+                <span id="zh-sh-cat" class="text-xs font-medium text-slate-500">Giao tiếp</span>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="ZhApp.toggleDictation()" id="zh-sh-dict-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Ẩn chữ luyện nghe</button>
-                <button type="button" onclick="ZhApp.randomShadow()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Ngẫu nhiên</button>
+                <button type="button" onclick="ZhApp.toggleDictation()" id="zh-sh-dict-btn"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Ẩn
+                  chữ luyện nghe</button>
+                <button type="button" onclick="ZhApp.randomShadow()"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Ngẫu
+                  nhiên</button>
               </div>
             </div>
 
             <div id="zh-sh-text-wrap" onclick="ZhApp.revealShadow()" class="space-y-1.5 py-2 cursor-pointer">
-              <p id="zh-sh-hanzi" class="font-hanzi text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-wide leading-snug"></p>
-              <p id="zh-sh-pinyin" class="zh-py-text text-sm font-semibold text-rose-600 dark:text-rose-400"></p>
-              <p id="zh-sh-hv" class="text-xs font-medium text-orange-600 dark:text-orange-400"></p>
+              <p id="zh-sh-hanzi"
+                class="font-hanzi text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-wide leading-snug">
+              </p>
+              <p id="zh-sh-pinyin" class="text-sm font-medium text-rose-600 dark:text-rose-400"></p>
               <p id="zh-sh-vi" class="text-sm text-slate-500 dark:text-slate-400"></p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="ZhApp.speakCurrentShadow(0.75)" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Nghe 0.75x</button>
-              <button type="button" onclick="ZhApp.speakCurrentShadow(1.0)" class="px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold">Nghe 1.0x</button>
-              <button type="button" id="zh-sh-mic-btn" onclick="ZhApp.toggleShadowMic()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">Nói thử (zh-CN)</button>
-              <button type="button" id="zh-sh-rec-btn" onclick="ZhApp.toggleAudioRecorder()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                <span id="zh-sh-rec-label">Thu âm nghe lại</span>
-              </button>
+              <button type="button" onclick="ZhApp.speakCurrentShadow(0.75)"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold">Nghe
+                0.75x</button>
+              <button type="button" onclick="ZhApp.speakCurrentShadow(1.0)"
+                class="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-semibold">Nghe
+                1.0x</button>
+              <button type="button" id="zh-sh-mic-btn" onclick="ZhApp.toggleShadowMic()"
+                class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm">Nói
+                thử (zh-CN)</button>
             </div>
 
-            <!-- Phát lại bản ghi âm cục bộ -->
-            <div id="zh-sh-audio-wrap" class="hidden rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/50 p-3 flex flex-col sm:flex-row sm:items-center gap-2">
-              <audio id="zh-sh-audio-player" controls class="flex-1 h-9"></audio>
-              <button type="button" onclick="ZhApp.clearRecordedAudio()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 shrink-0">Xóa bản ghi</button>
-            </div>
-
-            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-2.5">
+            <div
+              class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <span id="zh-sh-status" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Bấm "Nói thử (zh-CN)" hoặc gõ chữ Hán vào ô bên dưới để chấm từng ký tự.</span>
+                <span id="zh-sh-status" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Bấm "Nói thử"
+                  hoặc gõ chữ Hán vào ô bên dưới để chấm từng ký tự.</span>
                 <span id="zh-sh-score-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold">0%</span>
               </div>
               <div id="zh-sh-diff" class="flex flex-wrap gap-1.5 font-hanzi text-xl"></div>
@@ -681,288 +561,120 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2">
-              <input id="zh-sh-input" type="text" onkeydown="if(event.key==='Enter') ZhApp.checkManualShadow()" placeholder="Gõ chữ Hán bạn nghe được để kiểm tra..."
+              <input id="zh-sh-input" type="text" onkeydown="if(event.key==='Enter') ZhApp.checkManualShadow()"
+                placeholder="Gõ chữ Hán bạn nghe được để kiểm tra..."
                 class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm font-hanzi focus:outline-none focus:ring-2 focus:ring-rose-500" />
-              <button type="button" onclick="ZhApp.checkManualShadow()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shrink-0">Chấm điểm</button>
+              <button type="button" onclick="ZhApp.checkManualShadow()"
+                class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shrink-0">Chấm
+                điểm</button>
             </div>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-2">
-            <input id="zh-custom-shadow" type="text" placeholder="Dán câu tiếng Trung bất kỳ để luyện nói..."
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-2">
+            <input id="zh-custom-shadow" type="text" placeholder="Dán câu tiếng Trung bất kỳ để nghe &amp; luyện nói..."
               class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm font-hanzi focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <div class="flex gap-2 shrink-0">
-              <button type="button" onclick="ZhApp.useCustomShadow(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">Dùng ngay</button>
-              <button type="button" onclick="ZhApp.useCustomShadow(true)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">+ Lưu câu</button>
-            </div>
+            <button type="button" onclick="ZhApp.useCustomShadow()"
+              class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shrink-0">Dùng
+              ngay</button>
           </div>
         </div>
 
-        <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col max-h-[600px]">
+        <aside
+          class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col max-h-[540px]">
           <h2 class="text-sm font-bold mb-3">Danh sách câu mẫu</h2>
           <div id="zh-sh-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
         </aside>
       </div>
-    </section>
 
-    <!-- ==================== TAB 5: ĐỌC & VIẾT (RUBY + GHÉP CÂU) ==================== -->
-    <section id="zh-tab-rw" class="zh-tab-panel hidden space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Đọc hiểu &amp; Ghép câu HSK</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Bài đọc ngắn đồng bộ nút Bật/Tắt Pinyin ở header + bài tập sắp xếp trật tự Thời gian / Nơi chốn kiểu tiếng Trung.</p>
-        </div>
-        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto shrink-0">
-          <button type="button" id="zh-rw-sub-reading" onclick="ZhApp.setRwSubMode('reading')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Đọc hiểu HSK</button>
-          <button type="button" id="zh-rw-sub-build" onclick="ZhApp.setRwSubMode('build')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Ghép câu &amp; Viết</button>
-        </div>
-      </div>
+      <!-- SUB-PANEL: BẢNG PINYIN -->
+      <div id="zh-sub-table" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 space-y-4">
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-rose-600 dark:text-rose-400">4 Thanh điệu + Thanh nhẹ (Minh họa âm "ma")
+            </h2>
+            <div id="zh-py-tones" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+          </div>
 
-      <!-- Sub 5.1: Đọc hiểu ngắn -->
-      <div id="zh-rw-panel-reading" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <select id="zh-rd-select" onchange="ZhApp.selectReading(this.value)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm font-semibold"></select>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="ZhApp.speakCurrentReading(0.75)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Nghe 0.75x</button>
-              <button type="button" onclick="ZhApp.speakCurrentReading(1.0)" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-xs font-bold">Nghe cả bài</button>
-              <button type="button" id="zh-rd-vi-btn" onclick="ZhApp.toggleReadingVi()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Hiện bản dịch Việt</button>
-            </div>
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-orange-600 dark:text-orange-400">21 Thanh mẫu (Âm đầu)</h2>
+            <div id="zh-py-initials" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="zh-rd-stage" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300">HSK 1</span>
-            <h2 id="zh-rd-title" class="text-base sm:text-lg font-extrabold"></h2>
+
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Vận mẫu phổ biến (Âm vần)</h2>
+            <div id="zh-py-finals" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
           </div>
-          <div id="zh-rd-passage" class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 p-4 sm:p-5 space-y-4"></div>
-          <p id="zh-rd-translation" class="hidden rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 p-3.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 leading-relaxed"></p>
-          <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Từ mới trong bài (bấm + SRS để lưu ôn tập)</h3>
-            <div id="zh-rd-vocab" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+
+          <div
+            class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
+            <h2 class="text-sm font-bold">3 quy tắc biến điệu hay gặp nhất</h2>
+            <div id="zh-py-sandhi" class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300"></div>
           </div>
         </div>
 
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm sm:text-base font-extrabold">Câu hỏi đọc hiểu</h2>
-            <span id="zh-rd-score" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300">0/3 đúng</span>
-          </div>
-          <div id="zh-rd-questions" class="space-y-3"></div>
-        </div>
-      </div>
-
-      <!-- Sub 5.2: Ghép câu & Viết tự do -->
-      <div id="zh-rw-panel-build" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <select id="zh-bd-stage" onchange="ZhApp.setBuildStage(this.value)" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold">
-              <option value="all">Tất cả cấp độ (12 câu)</option>
-              <option value="1">HSK 1</option>
-              <option value="2">HSK 2</option>
-              <option value="3">HSK 3</option>
-              <option value="4">HSK 4</option>
-            </select>
-            <span id="zh-bd-progress" class="text-xs font-semibold text-slate-500">Câu 1 / 12</span>
-          </div>
-          <div class="space-y-1">
-            <span id="zh-bd-level" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300">HSK 1</span>
-            <p class="text-xs text-slate-400 pt-1">Sắp xếp các khối từ tiếng Trung để diễn đạt đúng câu:</p>
-            <h2 id="zh-bd-vi" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white"></h2>
-          </div>
-
-          <div id="zh-bd-answer-zone" class="min-h-[74px] rounded-2xl bg-slate-50 dark:bg-slate-800/70 border-2 border-dashed border-rose-200 dark:border-rose-900/60 p-3 flex flex-wrap items-center gap-2"></div>
-          <div id="zh-bd-bank" class="flex flex-wrap gap-2"></div>
-          <div id="zh-bd-feedback" class="hidden"></div>
-
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="ZhApp.checkBuild()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">Kiểm tra</button>
-            <button type="button" onclick="ZhApp.clearBuild()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Xóa chọn</button>
-            <button type="button" onclick="ZhApp.revealBuildAnswer()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Xem đáp án</button>
-            <button type="button" onclick="ZhApp.nextBuild()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold ml-auto">Câu tiếp →</button>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm sm:text-base font-extrabold">Góc luyện viết câu tự do</h2>
-            <span id="zh-free-write-saved" style="opacity:0" class="text-[11px] font-bold text-emerald-600 transition-opacity">Đã lưu</span>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Thử gõ 2–3 câu tiếng Trung về ngày hôm nay của bạn (tự lưu nháp ngay trên trình duyệt).</p>
-          <textarea id="zh-free-write" rows="8" oninput="ZhApp.onFreeWriteInput()" placeholder="Ví dụ: 今天天气很好。我早上七点起床，晚上在家学习汉语..."
-            class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 text-sm font-hanzi leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
-          <div class="flex items-center justify-between text-xs">
-            <span id="zh-free-write-count" class="font-semibold text-slate-500">0 chữ Hán</span>
-            <button type="button" onclick="ZhApp.speakFreeWrite()" class="px-3.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold hover:bg-rose-100">▶ Nghe đoạn đã viết</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 6: DỮ LIỆU, SAO LƯU & MỤC TIÊU ==================== -->
-    <section id="zh-tab-data" class="zh-tab-panel hidden space-y-5">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Dữ liệu &amp; Sao lưu tiến độ tiếng Trung</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Xuất / nhập file JSON tiến độ HSK Path hoàn toàn độc lập với IELTS Path. Giữ an toàn dữ liệu khi đổi máy hoặc xóa bộ nhớ trình duyệt.</p>
-      </div>
-
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-500">Bài hoàn thành</div>
-          <div id="zh-data-lessons" class="text-lg font-extrabold mt-1">0/0</div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-500">Thẻ từ vựng</div>
-          <div id="zh-data-cards" class="text-lg font-extrabold mt-1">0</div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-500">Câu Speaking</div>
-          <div id="zh-data-shadow" class="text-lg font-extrabold mt-1">0</div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-500">Lịch ôn SRS</div>
-          <div id="zh-data-srs" class="text-lg font-extrabold mt-1">0</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Xuất / Nhập JSON -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-          <h2 class="text-sm sm:text-base font-extrabold">Sao lưu &amp; Khôi phục (.json)</h2>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="ZhApp.exportJsonFile()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">Tải file sao lưu JSON</button>
-            <button type="button" onclick="ZhApp.copyBackupJson()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200">Copy JSON</button>
-            <button type="button" onclick="ZhApp.copySamplePrompt()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Copy Prompt tạo từ HSK</button>
-          </div>
-          <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer hover:bg-slate-200">
-              <span>Chọn file .json từ máy</span>
-              <input type="file" accept=".json,application/json" onchange="ZhApp.handleImportFile(event)" class="hidden" />
-            </label>
-            <textarea id="zh-import-textarea" rows="6" placeholder="Dán nội dung file JSON sao lưu hoặc từ vựng HSK tự tạo vào đây..."
-              class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="ZhApp.importJsonData('merge')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Gộp thêm (Merge)</button>
-              <button type="button" onclick="ZhApp.importJsonData('restore')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Khôi phục toàn bộ</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Mục tiêu mỗi ngày + Nội dung tự thêm + Reset -->
-        <div class="space-y-5">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-            <h2 class="text-sm sm:text-base font-extrabold">Cài đặt Mục tiêu mỗi ngày</h2>
-            <div class="grid grid-cols-3 gap-2.5 text-xs">
-              <label class="space-y-1">
-                <span class="font-semibold text-slate-500">Ôn thẻ/ngày</span>
-                <input id="zh-goal-in-cards" type="number" min="1" max="200" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-bold" />
-              </label>
-              <label class="space-y-1">
-                <span class="font-semibold text-slate-500">Luyện nói</span>
-                <input id="zh-goal-in-shadow" type="number" min="1" max="50" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-bold" />
-              </label>
-              <label class="space-y-1">
-                <span class="font-semibold text-slate-500">Đọc/Viết/Ghép</span>
-                <input id="zh-goal-in-practice" type="number" min="1" max="20" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-bold" />
-              </label>
-            </div>
-            <button type="button" onclick="ZhApp.saveDailyGoalsForm()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Lưu mục tiêu</button>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
-            <h2 class="text-sm sm:text-base font-extrabold">Nội dung tự thêm của bạn</h2>
-            <div id="zh-custom-items-list" class="max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
-          </div>
-
-          <div class="bg-rose-50/70 dark:bg-rose-950/30 rounded-2xl p-5 border border-rose-200/80 dark:border-rose-900/60 flex items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold text-rose-700 dark:text-rose-300">Đặt lại dữ liệu tiếng Trung</h3>
-              <p class="text-xs text-rose-600/80 dark:text-rose-400/80 mt-0.5">Xóa tiến độ HSK Path (không ảnh hưởng IELTS Path).</p>
-            </div>
-            <button type="button" onclick="ZhApp.resetAllData()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0">Đặt lại</button>
-          </div>
-        </div>
+        <aside
+          class="lg:col-span-4 lg:sticky lg:top-20 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-rose-200/80 dark:border-rose-900/70 shadow-sm">
+          <div id="zh-py-detail" class="space-y-3"></div>
+        </aside>
       </div>
     </section>
   </main>
 
-  <!-- ĐIỀU HƯỚNG DƯỚI CÙNG (MOBILE — 6 TAB ĐỒNG BỘ IELTS PATH) -->
-  <nav aria-label="Điều hướng tiếng Trung di động"
-    class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 grid grid-cols-6 items-center">
-    <button type="button" data-zh-nav="roadmap" onclick="ZhApp.switchTab('roadmap')" class="zh-mob-btn px-1 py-1.5 rounded-xl text-[10px] font-medium flex flex-col items-center gap-0.5">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-      <span>Lộ trình</span>
-    </button>
-    <button type="button" data-zh-nav="pinyin" onclick="ZhApp.switchTab('pinyin')" class="zh-mob-btn px-1 py-1.5 rounded-xl text-[10px] font-medium flex flex-col items-center gap-0.5">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-      <span>Pinyin</span>
-    </button>
-    <button type="button" data-zh-nav="flashcards" onclick="ZhApp.switchTab('flashcards')" class="zh-mob-btn relative px-1 py-1.5 rounded-xl text-[10px] font-medium flex flex-col items-center gap-0.5">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-      <span>Từ vựng</span>
-      <span id="zh-mnav-due-badge" class="hidden absolute top-0.5 right-1 text-[9px] font-bold px-1 rounded-full bg-rose-500 text-white leading-tight">0</span>
-    </button>
-    <button type="button" data-zh-nav="speaking" onclick="ZhApp.switchTab('speaking')" class="zh-mob-btn px-1 py-1.5 rounded-xl text-[10px] font-medium flex flex-col items-center gap-0.5">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-      <span>Nói</span>
-    </button>
-    <button type="button" data-zh-nav="rw" onclick="ZhApp.switchTab('rw')" class="zh-mob-btn px-1 py-1.5 rounded-xl text-[10px] font-medium flex flex-col items-center gap-0.5">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-      <span>Đọc/Viết</span>
-    </button>
-    <button type="button" data-zh-nav="data" onclick="ZhApp.switchTab('data')" class="zh-mob-btn px-1 py-1.5 rounded-xl text-[10px] font-medium flex flex-col items-center gap-0.5">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
-      <span>Dữ liệu</span>
-    </button>
+  <!-- ĐIỀU HƯỚNG DƯỚI CÙNG (MOBILE) -->
+  <nav
+    class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-1.5 flex items-center justify-around">
+    <button type="button" data-zh-nav="roadmap" onclick="ZhApp.switchTab('roadmap')"
+      class="zh-mob-btn px-3 py-1.5 rounded-xl text-xs font-semibold">Lộ trình</button>
+    <button type="button" data-zh-nav="flashcards" onclick="ZhApp.switchTab('flashcards')"
+      class="zh-mob-btn px-3 py-1.5 rounded-xl text-xs font-semibold">Từ vựng</button>
+    <button type="button" data-zh-nav="pinyin" onclick="ZhApp.switchTab('pinyin')"
+      class="zh-mob-btn px-3 py-1.5 rounded-xl text-xs font-semibold">Nghe &amp; Pinyin</button>
   </nav>
 
   <!-- MODAL BÀI HỌC -->
-  <div id="zh-lesson-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+  <div id="zh-lesson-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
     onclick="if(event.target===this) ZhApp.closeLesson()">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div
+      class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
         <div>
-          <span id="zh-modal-tag" class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">HSK 1</span>
-          <h2 id="zh-modal-title" class="text-base sm:text-lg font-bold mt-0.5"></h2>
+          <span id="zh-modal-tag"
+            class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300"></span>
+          <h2 id="zh-modal-title" class="text-lg font-extrabold mt-1"></h2>
         </div>
-        <button type="button" onclick="ZhApp.closeLesson()" aria-label="Đóng" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button type="button" onclick="ZhApp.closeLesson()"
+          class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
       </div>
       <div id="zh-modal-body" class="p-5 overflow-y-auto space-y-5 flex-1 text-sm"></div>
       <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-        <button type="button" onclick="ZhApp.closeLesson()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-semibold">Đóng</button>
-        <button type="button" id="zh-modal-done-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">Đánh dấu hoàn thành</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL XÁC NHẬN -->
-  <div id="zh-confirm-modal" class="hidden fixed inset-0 z-[75] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
-    onclick="if(event.target===this) ZhApp.closeConfirm(false)">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-sm p-5 space-y-4">
-      <div>
-        <h3 id="zh-confirm-title" class="text-base font-bold">Xác nhận</h3>
-        <p id="zh-confirm-desc" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="ZhApp.closeConfirm(false)" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Hủy</button>
-        <button type="button" id="zh-confirm-ok" onclick="ZhApp.closeConfirm(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Xác nhận</button>
+        <button type="button" onclick="ZhApp.closeLesson()"
+          class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-semibold">Đóng</button>
+        <button type="button" id="zh-modal-done-btn"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">Đánh
+          dấu hoàn thành</button>
       </div>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="zh-toast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl max-w-[92vw] text-center"></div>
+  <div id="zh-toast"
+    class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl">
+  </div>
 
-  <!-- SCRIPT -->
-  <script src="assets/js/neon-config.js"></script>
-  <script src="assets/js/neon-client.js"></script>
+  <script>window.ACTIVE_COURSE = 'zh';</script>
   <script src="assets/js/course-switcher.js"></script>
+  <script src="assets/js/neon-client.js"></script>
   <script src="assets/js/zh/zh-data.js"></script>
   <script src="assets/js/zh/zh-speech.js"></script>
   <script src="assets/js/zh/zh-app.js"></script>
-  <script src="assets/js/zh/zh-enhancer.js"></script>
-  <script src="assets/js/study-hub.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
-    }
-  </script>
+  <script defer src="assets/js/theme-sync.js"></script>
+  <script defer src="assets/js/zh/zh-enhancer.js"></script>
+  <script defer src="assets/js/study-hub.js"></script>
 </body>
+
 </html>
