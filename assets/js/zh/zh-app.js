@@ -469,27 +469,6 @@
   function setStageFilter(val) {
     ui.stageFilter = val;
     renderRoadmap();
-
-    // Khi chọn một cấp HSK cụ thể, đưa phần bài học của cấp đó vào vùng nhìn thấy.
-    // Không cuộn khi chọn "Tất cả" vì khi ấy cần hiển thị toàn bộ lộ trình từ đầu.
-    if (String(val) === 'all') return;
-
-    const stageId = Number(val);
-    if (!Number.isFinite(stageId)) return;
-
-    requestAnimationFrame(() => {
-      const target = document.getElementById(`zh-roadmap-stage-${stageId}`);
-      if (!target) return;
-
-      const stickyHeader = document.querySelector('header.sticky');
-      const headerOffset = stickyHeader ? stickyHeader.getBoundingClientRect().height : 0;
-      const targetTop = window.scrollY + target.getBoundingClientRect().top - headerOffset - 12;
-
-      window.scrollTo({
-        top: Math.max(0, targetTop),
-        behavior: 'smooth'
-      });
-    });
   }
 
   function renderRoadmap() {
@@ -549,7 +528,7 @@
         : `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-sm text-slate-500 text-center">Chưa có bài học cho cấp này. Bạn có thể thêm bài qua tab Dữ liệu → Nhập JSON.</div>`;
 
       return `
-        <div id="zh-roadmap-stage-${Number(st.id)}" class="space-y-3">
+        <div class="space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
@@ -1063,19 +1042,22 @@
     const emptyEl = document.getElementById('zh-fc-empty');
     const wrapEl = document.getElementById('zh-fc-wrapper');
     const rateEl = document.getElementById('zh-fc-rating-bar');
+    const flipEl = document.getElementById('zh-fc-flip-btn-wrap');
     const counterEl = document.getElementById('zh-fc-counter');
 
     if (!list.length) {
       if (emptyEl) emptyEl.classList.remove('hidden');
       if (wrapEl) wrapEl.classList.add('hidden');
       if (rateEl) rateEl.classList.add('hidden');
+      if (flipEl) flipEl.classList.add('hidden');
       if (counterEl) counterEl.textContent = 'Thẻ 0 / 0';
       return;
     }
 
     if (emptyEl) emptyEl.classList.add('hidden');
     if (wrapEl) wrapEl.classList.remove('hidden');
-    if (rateEl) rateEl.classList.remove('hidden');
+    if (rateEl) rateEl.classList.toggle('hidden', !ui.flipped);
+    if (flipEl) flipEl.classList.remove('hidden');
 
     if (ui.cardIdx >= list.length) ui.cardIdx = 0;
     if (ui.cardIdx < 0) ui.cardIdx = list.length - 1;
@@ -1129,9 +1111,12 @@
   }
 
   function flipCard() {
+    if (!currentCard()) return;
     ui.flipped = !ui.flipped;
     const inner = document.getElementById('zh-fc-inner');
+    const rateEl = document.getElementById('zh-fc-rating-bar');
     if (inner) inner.classList.toggle('is-flipped', ui.flipped);
+    if (rateEl) rateEl.classList.toggle('hidden', !ui.flipped);
   }
 
   function nextCard() {
@@ -1153,6 +1138,10 @@
   function rateCard(level) {
     const card = currentCard();
     if (!card) return;
+    if (!ui.flipped) {
+      toast('Hãy lật thẻ và xem nghĩa trước khi tự đánh giá nhé.', 1800);
+      return;
+    }
     const rec = progress.srs[card.id] || { interval: 0, reps: 0 };
     const curStep = Math.max(0, SRS_INTERVALS.indexOf(rec.interval || 0));
     let nextDays = 1;
