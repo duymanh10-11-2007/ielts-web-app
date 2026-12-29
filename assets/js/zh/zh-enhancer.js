@@ -304,24 +304,158 @@
     return state.hwLoading;
   }
 
+  function injectHanziWriterModalStyles() {
+    if (document.getElementById('zh-hw-modal-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'zh-hw-modal-styles';
+    style.textContent = `
+      /* Giữ modal trong viewport, kể cả trình duyệt điện thoại có thanh địa chỉ động. */
+      #zh-hw-modal:not(.hidden) { display: flex; }
+      #zh-hw-modal.hidden { display: none !important; }
+      #zh-hw-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        box-sizing: border-box;
+        padding: 12px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      #zh-hw-modal .zh-hw-dialog {
+        display: flex;
+        flex-direction: column;
+        width: min(100%, 28rem);
+        max-height: min(92vh, 760px);
+        max-height: min(92dvh, 760px);
+        min-height: 0;
+        overflow: hidden;
+        margin: auto;
+        box-sizing: border-box;
+      }
+      #zh-hw-modal .zh-hw-header { flex: 0 0 auto; }
+      #zh-hw-modal .zh-hw-body {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
+      }
+      #zh-hw-modal #zh-hw-picker { flex: 0 0 auto; min-height: 0; }
+      #zh-hw-modal .zh-hw-board-wrap {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+      }
+      #zh-hw-modal .zh-tianzige {
+        position: relative;
+        display: block;
+        flex: 0 0 auto;
+        width: min(240px, calc(100vw - 84px));
+        height: auto;
+        aspect-ratio: 1 / 1;
+        box-sizing: border-box;
+        overflow: hidden;
+        isolation: isolate;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        background: #fff;
+      }
+      html.dark #zh-hw-modal .zh-tianzige {
+        border-color: #334155;
+        background: #0f172a;
+      }
+      #zh-hw-modal .zh-tianzige-grid {
+        position: absolute;
+        inset: 0;
+        display: block;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        stroke: #fecdd3;
+      }
+      html.dark #zh-hw-modal .zh-tianzige-grid { stroke: rgba(244,63,94,.24); }
+      #zh-hw-modal .zh-hw-canvas-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      #zh-hw-modal .zh-hw-canvas-layer svg {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+      }
+      #zh-hw-modal #zh-hw-status {
+        flex: 0 0 auto;
+        min-height: 18px;
+        margin: 0;
+        line-height: 1.4;
+      }
+      #zh-hw-modal .zh-hw-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+      #zh-hw-modal .zh-hw-actions button {
+        min-width: 0;
+        min-height: 44px;
+        white-space: normal;
+      }
+      #zh-hw-modal #zh-hw-speak { grid-column: 1 / -1; }
+      @media (min-width: 420px) {
+        #zh-hw-modal .zh-tianzige { width: 240px; }
+        #zh-hw-modal .zh-hw-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        #zh-hw-modal #zh-hw-speak { grid-column: auto; }
+      }
+      @media (max-width: 480px) {
+        #zh-hw-modal { padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); }
+        #zh-hw-modal .zh-hw-dialog {
+          width: 100%;
+          max-height: calc(100vh - 16px);
+          max-height: calc(100dvh - 16px);
+          border-radius: 24px;
+        }
+        #zh-hw-modal .zh-hw-header { padding: 14px 16px; }
+        #zh-hw-modal .zh-hw-body { padding: 14px 16px 18px; gap: 12px; }
+        #zh-hw-modal .zh-tianzige { width: min(220px, calc(100vw - 76px)); }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function buildHwModal() {
     if (document.getElementById('zh-hw-modal')) return;
+    injectHanziWriterModalStyles();
     const modal = document.createElement('div');
     modal.id = 'zh-hw-modal';
     modal.className = 'hidden fixed inset-0 z-[70] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4';
     modal.innerHTML = `
-      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+      <div class="zh-hw-dialog bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl">
+        <div class="zh-hw-header px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Thứ tự nét chuẩn</div>
             <h3 id="zh-hw-title" class="text-lg font-extrabold">Tập viết chữ Hán</h3>
           </div>
           <button type="button" id="zh-hw-close" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
         </div>
-        <div class="p-5 space-y-4">
+        <div class="zh-hw-body p-5">
           <div id="zh-hw-picker" class="flex flex-wrap gap-1.5"></div>
-          <div class="flex justify-center">
-            <div class="zh-tianzige w-[240px] h-[240px]">
+          <div class="zh-hw-board-wrap">
+            <div class="zh-tianzige">
               <svg class="zh-tianzige-grid" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <line x1="50" y1="0" x2="50" y2="100" stroke-width="0.6" stroke-dasharray="3 3"/>
                 <line x1="0" y1="50" x2="100" y2="50" stroke-width="0.6" stroke-dasharray="3 3"/>
@@ -332,7 +466,7 @@
             </div>
           </div>
           <p id="zh-hw-status" class="text-xs text-center text-slate-500 dark:text-slate-400">Đang tải dữ liệu nét viết...</p>
-          <div class="flex flex-wrap justify-center gap-2">
+          <div class="zh-hw-actions">
             <button type="button" id="zh-hw-animate" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">▶ Xem nét viết</button>
             <button type="button" id="zh-hw-quiz" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">✎ Tập tô kiểm tra</button>
             <button type="button" id="zh-hw-speak" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Nghe</button>
@@ -368,10 +502,12 @@
     if (st) st.textContent = 'Đang nạp nét viết chuẩn từ Hanzi Writer...';
     ensureHanziWriter().then((HW) => {
       const isDark = document.documentElement.classList.contains('dark');
+      const board = target.closest('.zh-tianzige');
+      const boardSize = Math.max(160, Math.floor((board && board.clientWidth) || 220));
       state.hwWriter = HW.create(target, ch, {
-        width: 224,
-        height: 224,
-        padding: 10,
+        width: boardSize,
+        height: boardSize,
+        padding: Math.max(8, Math.round(boardSize * 0.045)),
         strokeColor: isDark ? '#f8fafc' : '#0f172a',
         outlineColor: isDark ? '#334155' : '#e2e8f0',
         drawingColor: '#e11d48',
