@@ -1,9 +1,10 @@
 /* sw.js — Network-first for HTML/JS/CSS/manifest, stale-while-revalidate for static assets */
-const CACHE_NAME = 'ieltspath-v3-pwa-8';
+const CACHE_NAME = 'ieltspath-v3-pwa-9';
 const PRECACHE = [
   './',
   './index.html',
   './zh.html',
+  './jp.html',
   './manifest.webmanifest',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',

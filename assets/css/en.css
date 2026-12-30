@@ -1,0 +1,106 @@
+/* Hiệu ứng lật thẻ 3D bằng CSS Grid để tự giãn chiều cao, không bị tràn chữ trên điện thoại */
+.perspective-1000 {
+  perspective: 1200px;
+}
+.flip-card-inner {
+  display: grid;
+  width: 100%;
+  min-height: 320px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-card-face {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: 320px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+.flip-card-inner:not(.is-flipped) .flip-card-back {
+  pointer-events: none;
+}
+.flip-card-inner.is-flipped .flip-card-front {
+  pointer-events: none;
+}
+
+/* Làm mờ câu mẫu khi bật chế độ Luyện nghe chép chính tả */
+.dictation-hidden {
+  filter: blur(8px);
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+.dictation-hidden:hover {
+  filter: blur(5px);
+}
+
+/* Tô màu từ đệm (filler words) trong phòng Speaking */
+.filler-mark {
+  background-color: rgba(245, 158, 11, 0.28);
+  color: inherit;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-weight: 600;
+  border-bottom: 1.5px solid rgb(245, 158, 11);
+}
+
+/* Hiệu ứng nhấp nháy nhẹ khi đang ghi âm */
+@keyframes recPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+}
+.recording-pulse {
+  animation: recPulse 1.4s infinite;
+}
+
+
+/* IELTS page: auth gate visibility. */
+
+    html.auth-guest body {
+      padding-bottom: 0 !important;
+    }
+
+    html.auth-guest>body>header,
+    html.auth-guest>body>main,
+    html.auth-guest>body>nav {
+      display: none !important;
+    }
+
+    html:not(.auth-guest) #landing-page {
+      display: none !important;
+    }
+
+    html.auth-guest #landing-page {
+      display: block;
+    }
+  
+/* IELTS page: roadmap stage filter stays in one horizontal row. */
+
+    /* IELTS: giữ 5 nút chọn chặng trên cùng một hàng; màn hình hẹp thì cuộn ngang */
+    #roadmap-stage-pills {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.375rem;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    #roadmap-stage-pills::-webkit-scrollbar {
+      display: none;
+    }
+    #roadmap-stage-pills > button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }

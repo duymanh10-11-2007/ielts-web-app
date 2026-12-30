@@ -2,7 +2,7 @@
   "id": "./",
   "name": "IELTS Path V3",
   "short_name": "IELTS Path",
-  "description": "Lộ trình tự học IELTS & Tiếng Trung tích hợp SRS, CD-IELTS Mode và Heatmap 90 ngày.",
+  "description": "Lộ trình tự học IELTS, tiếng Trung HSK và không gian chuẩn bị cho tiếng Nhật.",
   "lang": "vi",
   "start_url": "./index.html",
   "scope": "./",

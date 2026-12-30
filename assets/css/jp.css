@@ -1,0 +1,7 @@
+/* Japanese Path page — scoped styles only. Shared layout is in styles.css. */
+.jp-hero {
+  background: linear-gradient(135deg, rgba(244, 63, 94, .08), rgba(99, 102, 241, .08));
+}
+.jp-kana {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Yu Gothic", "Meiryo", sans-serif;
+}

@@ -1,3 +1,19 @@
+
+/* Theme base shared by English, Chinese and Japanese pages. */
+html.dark,
+html.dark body,
+html.dark #landing-page {
+  background-color: #020617;
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+html.theme-booting,
+html.theme-booting *,
+html.theme-booting *::before,
+html.theme-booting *::after {
+  transition: none !important;
+}
+
 /* Bỏ !important để không đè lên md:flex, xl:inline, 2xl:inline, dark:block của Tailwind */
 .hidden { display: none; }
 
@@ -42,70 +58,6 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Hiệu ứng lật thẻ 3D bằng CSS Grid để tự giãn chiều cao, không bị tràn chữ trên điện thoại */
-.perspective-1000 {
-  perspective: 1200px;
-}
-.flip-card-inner {
-  display: grid;
-  width: 100%;
-  min-height: 320px;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  transform-style: preserve-3d;
-}
-.flip-card-inner.is-flipped {
-  transform: rotateY(180deg);
-}
-.flip-card-face {
-  grid-area: 1 / 1;
-  width: 100%;
-  min-height: 320px;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.flip-card-back {
-  transform: rotateY(180deg);
-}
-.flip-card-inner:not(.is-flipped) .flip-card-back {
-  pointer-events: none;
-}
-.flip-card-inner.is-flipped .flip-card-front {
-  pointer-events: none;
-}
-
-/* Làm mờ câu mẫu khi bật chế độ Luyện nghe chép chính tả */
-.dictation-hidden {
-  filter: blur(8px);
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: pointer;
-  transition: filter 0.2s ease;
-}
-.dictation-hidden:hover {
-  filter: blur(5px);
-}
-
-/* Tô màu từ đệm (filler words) trong phòng Speaking */
-.filler-mark {
-  background-color: rgba(245, 158, 11, 0.28);
-  color: inherit;
-  padding: 0 3px;
-  border-radius: 4px;
-  font-weight: 600;
-  border-bottom: 1.5px solid rgb(245, 158, 11);
-}
-
-/* Hiệu ứng nhấp nháy nhẹ khi đang ghi âm */
-@keyframes recPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
-  50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
-}
-.recording-pulse {
-  animation: recPulse 1.4s infinite;
 }
 
 .touch-pan-y {
@@ -153,44 +105,4 @@ body {
 .stage-pills-row > a {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-
-/* Flashcard lật 3D cho HSK Path — đồng bộ hành vi với IELTS Path. */
-.zh-perspective {
-  perspective: 1200px;
-}
-.zh-flip-inner {
-  display: grid;
-  width: 100%;
-  min-height: 320px;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  transform-style: preserve-3d;
-}
-.zh-flip-inner.is-flipped {
-  transform: rotateY(180deg);
-}
-.zh-flip-face {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 320px;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-.zh-flip-front {
-  transform: rotateY(0deg);
-}
-.zh-flip-back {
-  transform: rotateY(180deg);
-}
-.zh-flip-inner:not(.is-flipped) .zh-flip-back {
-  pointer-events: none;
-}
-.zh-flip-inner.is-flipped .zh-flip-front {
-  pointer-events: none;
-}
-@media (max-width: 639px) {
-  .zh-flip-face { min-height: 300px; }
 }

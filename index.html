@@ -1,27 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi" class="scroll-smooth auth-guest">
-<link rel="manifest" href="./manifest.webmanifest" />
-<meta name="theme-color" content="#4f46e5" />
-<link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-
 <head>
   <meta charset="UTF-8" />
-  <style>
-    html.dark,
-    html.dark body,
-    html.dark #landing-page {
-      background-color: #020617;
-      color: #f1f5f9;
-      color-scheme: dark;
-    }
-
-    html.theme-booting,
-    html.theme-booting *,
-    html.theme-booting *::before,
-    html.theme-booting *::after {
-      transition: none !important;
-    }
-  </style>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  
   <script>
     (function () {
       var html = document.documentElement;
@@ -167,48 +151,11 @@
   </script>
 
   <link rel="stylesheet" href="assets/css/styles.css" />
-  <style>
-    html.auth-guest body {
-      padding-bottom: 0 !important;
-    }
-
-    html.auth-guest>body>header,
-    html.auth-guest>body>main,
-    html.auth-guest>body>nav {
-      display: none !important;
-    }
-
-    html:not(.auth-guest) #landing-page {
-      display: none !important;
-    }
-
-    html.auth-guest #landing-page {
-      display: block;
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/en.css" />
+  
 
 
-  <style id="roadmap-stage-pills-fix">
-    /* IELTS: giữ 5 nút chọn chặng trên cùng một hàng; màn hình hẹp thì cuộn ngang */
-    #roadmap-stage-pills {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 0.375rem;
-      min-width: 0;
-      max-width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    #roadmap-stage-pills::-webkit-scrollbar {
-      display: none;
-    }
-    #roadmap-stage-pills > button {
-      flex: 0 0 auto;
-      white-space: nowrap;
-    }
-  </style>
+  
 
 </head>
 
@@ -2657,63 +2604,27 @@
     class="fixed bottom-20 md:bottom-5 right-3 sm:right-5 z-[70] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none">
   </div>
 
-  <script defer src="assets/js/data.js"></script>
-  <script defer src="assets/js/neon-client.js"></script>
-  <script defer src="assets/js/core.js"></script>
-  <script defer src="assets/js/roadmap.js"></script>
-  <script defer src="assets/js/audio.js"></script>
-  <script defer src="assets/js/listening.js"></script>
-  <script defer src="assets/js/flashcards.js"></script>
-  <script defer src="assets/js/speaking.js"></script>
-  <script defer src="assets/js/reading-writing.js"></script>
-  <script defer src="assets/js/data-manager.js"></script>
-  <script defer src="assets/js/band-guides.js"></script>
-  <script defer src="assets/js/admin-lock.js"></script>
-  <script defer src="assets/js/bootstrap.js"></script>
+  <script defer src="assets/js/en/data.js"></script>
+  <script defer src="assets/js/shared/neon-client.js"></script>
+  <script defer src="assets/js/en/core.js"></script>
+  <script defer src="assets/js/en/roadmap.js"></script>
+  <script defer src="assets/js/en/audio.js"></script>
+  <script defer src="assets/js/en/listening.js"></script>
+  <script defer src="assets/js/en/flashcards.js"></script>
+  <script defer src="assets/js/en/speaking.js"></script>
+  <script defer src="assets/js/en/reading-writing.js"></script>
+  <script defer src="assets/js/en/data-manager.js"></script>
+  <script defer src="assets/js/en/band-guides.js"></script>
+  <script defer src="assets/js/en/admin-lock.js"></script>
+  <script defer src="assets/js/en/bootstrap.js"></script>
   <!-- Tự động cuộn khi bấm lọc Chặng 1–4 / Tất cả ở tab Lộ trình -->
-  <script>
-    (function () {
-      function scrollWithHeaderOffset(el) {
-        if (!el) return;
-        const header = document.querySelector('body > header');
-        const offset = (header ? header.getBoundingClientRect().height : 64) + 16;
-        const top = el.getBoundingClientRect().top + window.scrollY - offset;
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      }
+  <script defer src="assets/js/shared/course-switcher.js"></script>
+  <script defer src="assets/js/en/auth-gate.js"></script>
+  <script defer src="assets/js/shared/theme-sync.js"></script>
+  <script defer src="assets/js/en/cd-ielts-mode.js"></script>
+  <script defer src="assets/js/shared/study-hub.js"></script>
 
-      document.addEventListener('click', function (e) {
-        if (!e.target || typeof e.target.closest !== 'function') return;
-        const btn = e.target.closest('#roadmap-stage-pills button');
-        if (!btn) return;
-
-        // Đọc nhãn trước khi roadmap.js vẽ lại các nút
-        const label = (btn.textContent || '').trim().toLowerCase();
-        const isAll = label.includes('tất cả');
-        const isStage = /chặng\s*\d+/i.test(label);
-        if (!isAll && !isStage) return;
-
-        // Đợi roadmap.js lọc và render lại bài học rồi mới cuộn
-        setTimeout(function () {
-          const roadmapTab = document.getElementById('tab-roadmap');
-          if (!roadmapTab || roadmapTab.classList.contains('hidden')) return;
-
-          if (isAll) {
-            scrollWithHeaderOffset(roadmapTab);
-          } else {
-            const container = document.getElementById('roadmap-container');
-            scrollWithHeaderOffset(container);
-          }
-        }, 80);
-      }, true);
-    })();
-  </script>
-  <script>window.ACTIVE_COURSE = 'en';</script>
-  <script src="assets/js/course-switcher.js"></script>
-  <script defer src="assets/js/auth-gate.js"></script>
-  <script defer src="assets/js/theme-sync.js"></script>
-  <script defer src="assets/js/cd-ielts-mode.js"></script>
-  <script defer src="assets/js/study-hub.js"></script>
-
+  <script defer src="assets/js/en/page.js"></script>
 </body>
 
 </html>

@@ -32,22 +32,9 @@
       };
     }
   </script>
-  <link rel="stylesheet" href="styles.css" />
-  <style>
-    html.dark,
-    html.dark body {
-      background-color: #020617;
-      color: #f1f5f9;
-      color-scheme: dark;
-    }
-
-    html.theme-booting,
-    html.theme-booting *,
-    html.theme-booting *::before,
-    html.theme-booting *::after {
-      transition: none !important;
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/zh.css" />
+  
   <script>
     (function () {
       var html = document.documentElement;
@@ -99,197 +86,7 @@
       } catch (_) { }
     })();
   </script>
-  <style>
-    /* Bảng Pinyin tương tác: cuộn ngang trên màn hình nhỏ, cố định cột thanh mẫu. */
-    .zh-py-table-scroll {
-      overflow-x: auto;
-      max-width: 100%;
-      overscroll-behavior-x: contain;
-    }
-
-    .zh-py-matrix {
-      border-collapse: separate;
-      border-spacing: 0;
-      min-width: 1120px;
-      width: 100%;
-      font-size: 12px;
-    }
-
-    .zh-py-matrix th,
-    .zh-py-matrix td {
-      border-right: 1px solid rgba(148, 163, 184, .22);
-      border-bottom: 1px solid rgba(148, 163, 184, .22);
-      text-align: center;
-    }
-
-    .zh-py-matrix thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-
-    .zh-py-corner {
-      position: sticky !important;
-      left: 0;
-      z-index: 5 !important;
-      min-width: 92px;
-      padding: 9px 8px;
-      color: #475569;
-      background: #eaf2ff;
-    }
-
-    .dark .zh-py-corner {
-      color: #cbd5e1;
-      background: #1e3a5f;
-    }
-
-    .zh-py-corner span {
-      color: #e11d48;
-    }
-
-    .zh-py-group-head {
-      padding: 8px 5px;
-      background: #dbeafe;
-      color: #1e40af;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .dark .zh-py-group-head {
-      background: #1e3a5f;
-      color: #bfdbfe;
-    }
-
-    .zh-py-final-head {
-      min-width: 48px;
-      padding: 7px 4px;
-      background: #eff6ff;
-      color: #334155;
-      font-weight: 800;
-    }
-
-    .dark .zh-py-final-head {
-      background: #172554;
-      color: #dbeafe;
-    }
-
-    .zh-py-initial-head {
-      position: sticky;
-      left: 0;
-      z-index: 1;
-      min-width: 92px;
-      padding: 7px 8px;
-      background: #eff6ff;
-      color: #1e40af;
-      font-weight: 900;
-    }
-
-    .dark .zh-py-initial-head {
-      background: #172554;
-      color: #bfdbfe;
-    }
-
-    .zh-py-cell-wrap {
-      min-width: 48px;
-      padding: 3px;
-      background: #fff;
-    }
-
-    .dark .zh-py-cell-wrap {
-      background: #0f172a;
-    }
-
-    .zh-py-cell {
-      display: block;
-      width: 100%;
-      min-height: 32px;
-      border-radius: 7px;
-      padding: 6px 3px;
-      font-weight: 700;
-      color: #334155;
-      transition: background .15s, color .15s, transform .15s;
-    }
-
-    .dark .zh-py-cell {
-      color: #e2e8f0;
-    }
-
-    .zh-py-cell:hover {
-      background: #fce7f3;
-      color: #be123c;
-    }
-
-    .dark .zh-py-cell:hover {
-      background: #4c1d35;
-      color: #fbcfe8;
-    }
-
-    .zh-py-cell.is-selected {
-      background: #e11d48;
-      color: white;
-      box-shadow: 0 2px 7px rgba(225, 29, 72, .25);
-    }
-
-    .zh-py-empty {
-      background: #f8fafc;
-      min-width: 48px;
-    }
-
-    .dark .zh-py-empty {
-      background: #111827;
-    }
-
-    .zh-py-filtered {
-      background: repeating-linear-gradient(135deg, rgba(148, 163, 184, .08) 0 4px, transparent 4px 8px);
-      min-width: 48px;
-    }
-
-    .zh-py-tone-button {
-      border: 1px solid rgba(225, 29, 72, .2);
-      border-radius: 12px;
-      background: white;
-      padding: 9px 6px;
-      text-align: center;
-      transition: border-color .15s, background .15s;
-    }
-
-    .dark .zh-py-tone-button {
-      background: #0f172a;
-      border-color: rgba(251, 113, 133, .25);
-    }
-
-    .zh-py-tone-button:hover:not(:disabled) {
-      border-color: #e11d48;
-      background: #fff1f2;
-    }
-
-    .dark .zh-py-tone-button:hover:not(:disabled) {
-      background: #4c1d35;
-    }
-
-    .zh-py-tone-button.is-unavailable,
-    .zh-py-tone-button:disabled {
-      opacity: .48;
-      cursor: not-allowed;
-      filter: grayscale(.35);
-    }
-
-    @media (max-width: 640px) {
-      .zh-py-matrix {
-        font-size: 11px;
-        min-width: 1050px;
-      }
-
-      .zh-py-initial-head,
-      .zh-py-corner {
-        min-width: 76px;
-      }
-
-      .zh-py-cell {
-        min-height: 30px;
-      }
-    }
-  </style>
+  
 </head>
 
 <body
@@ -1487,61 +1284,17 @@
   </div>
 
   <!-- SCRIPT -->
-  <script src="assets/js/neon-client.js"></script>
-  <script>window.ACTIVE_COURSE = 'zh';</script>
-  <script src="assets/js/course-switcher.js"></script>
-  <script src="assets/js/zh/zh-data.js"></script>
-  <script src="assets/js/zh/zh-speech.js"></script>
-  <script src="assets/js/zh/zh-app.js"></script>
-  <script src="assets/js/zh/zh-pinyin-chart.js"></script>
-  <script defer src="assets/js/theme-sync.js"></script>
+  <script defer src="assets/js/shared/neon-client.js"></script>
+  <script defer src="assets/js/shared/course-switcher.js"></script>
+  <script defer src="assets/js/zh/zh-data.js"></script>
+  <script defer src="assets/js/zh/zh-speech.js"></script>
+  <script defer src="assets/js/zh/zh-app.js"></script>
+  <script defer src="assets/js/zh/zh-pinyin-chart.js"></script>
+  <script defer src="assets/js/shared/theme-sync.js"></script>
   <script defer src="assets/js/zh/zh-enhancer.js"></script>
-  <script src="assets/js/study-hub.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(function () { });
-    }
-  </script>
-  <script>
-    (function () {
-      function paintZhAuth(user, profile) {
-        var pill = document.getElementById('zh-auth-pill');
-        var dot = document.getElementById('zh-auth-dot');
-        var label = document.getElementById('zh-auth-label');
-        if (!pill || !dot || !label) return;
-
-        if (!user) {
-          dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
-          label.textContent = 'Đăng nhập';
-          return;
-        }
-        if (profile && profile.role === 'admin') {
-          dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-          label.textContent = 'ADMIN';
-          return;
-        }
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-        label.textContent = (profile && profile.display_name) || user.name || String(user.email || '').split('@')[0];
-      }
-
-      async function syncZhAuth() {
-        var client = window.NeonClient;
-        if (!client) return;
-        try {
-          var sess = await client.refreshSession();
-          paintZhAuth((sess && sess.user) || client.getUser(), client.getProfile());
-        } catch (_) {
-          paintZhAuth(client.getUser(), client.getProfile());
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', syncZhAuth, { once: true });
-      } else {
-        syncZhAuth();
-      }
-    })();
-  </script>
+  <script defer src="assets/js/shared/study-hub.js"></script>
+  
+  <script defer src="assets/js/zh/zh-page.js"></script>
 </body>
 
 </html>
