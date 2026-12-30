@@ -19,7 +19,7 @@
     {
       id: 'jp',
       label: 'Tiếng Nhật',
-      sub: 'Japanese Path',
+      sub: 'Japanese · N5 cơ bản',
       badge: 'JP',
       href: 'jp.html',
       badgeClass: 'bg-red-600 text-white'

@@ -9,6 +9,7 @@
         try {
             localStorage.setItem(SHARED_KEY, flag);
             localStorage.setItem('zh_dark_mode', flag);
+            localStorage.setItem('jp_dark_mode', flag);
 
             for (var i = 0; i < localStorage.length; i++) {
                 var k = localStorage.key(i);
@@ -39,7 +40,7 @@
         }
     }
 
-    // Bắt mọi nút đổi sáng/tối trên cả index.html lẫn zh.html
+    // Bắt nút đổi sáng/tối dùng chung trên các trang EN, ZH và JP
     document.addEventListener('click', function (e) {
         if (!e.target || typeof e.target.closest !== 'function') return;
         var btn = e.target.closest('#theme-toggle-btn, [onclick*="toggleDarkMode"]');

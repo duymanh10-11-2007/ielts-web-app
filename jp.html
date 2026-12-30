@@ -1,31 +1,33 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#dc2626" />
-  <meta name="description" content="Japanese Path — khu vực học tiếng Nhật." />
-  <title>Japanese Path — Học tiếng Nhật</title>
+  <meta name="description" content="Japanese Path — lộ trình tự học tiếng Nhật từ bảng chữ cái đến nền tảng JLPT N5." />
+  <title>Japanese Path — Tự học tiếng Nhật từ cơ bản đến N5</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: { fontFamily: { sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'] } } }
-    };
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: { extend: { fontFamily: { sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'], jp: ['Noto Sans JP', 'sans-serif'] } } }
+      };
+    }
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css" />
-  <link rel="stylesheet" href="assets/css/jp.css" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <link rel="stylesheet" href="./assets/css/jp.css" />
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('app_dark_mode');
-        var dark = saved === '1' || (saved !== '0' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var value = localStorage.getItem('app_dark_mode');
+        var dark = value === '1' || (value !== '0' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) document.documentElement.classList.add('dark', 'theme-booting');
         document.addEventListener('DOMContentLoaded', function () {
           requestAnimationFrame(function () { document.documentElement.classList.remove('theme-booting'); });
@@ -34,34 +36,151 @@
     })();
   </script>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors">
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-red-600 text-white font-black flex items-center justify-center">JP</div>
-        <div class="leading-tight"><div class="font-extrabold">Japanese Path</div><div class="text-xs text-red-600 dark:text-red-400">Tiếng Nhật</div></div>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0 min-w-0">
+        <button type="button" data-jp-tab="roadmap" class="flex items-center gap-2 text-left shrink-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-rose-500 text-white font-black flex items-center justify-center shadow-sm">JP</span>
+          <span class="leading-tight hidden sm:block">
+            <span class="block text-sm font-extrabold tracking-tight">Japanese Path</span>
+            <span class="block text-[11px] font-semibold text-red-600 dark:text-red-400">Tiếng Nhật · Cơ bản → N5</span>
+          </span>
+        </button>
         <div id="course-switcher-slot"></div>
       </div>
-      <button type="button" id="jp-theme-toggle" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Đổi giao diện</button>
+
+      <nav class="jp-desktop-nav hidden md:flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl" aria-label="Điều hướng tiếng Nhật">
+        <button type="button" data-jp-nav="roadmap" class="jp-nav-btn">Lộ trình</button>
+        <button type="button" data-jp-nav="kana" class="jp-nav-btn">Bảng chữ cái</button>
+        <button type="button" data-jp-nav="vocab" class="jp-nav-btn">Từ vựng</button>
+        <button type="button" data-jp-nav="grammar" class="jp-nav-btn">Ngữ pháp</button>
+        <button type="button" data-jp-nav="practice" class="jp-nav-btn">Luyện tập</button>
+        <button type="button" data-jp-nav="progress" class="jp-nav-btn">Tiến độ</button>
+      </nav>
+
+      <button type="button" id="theme-toggle-btn" aria-label="Chuyển giao diện sáng tối" class="shrink-0 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-200">
+        <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364-.707-.707M6.343 6.343l-.707-.707m12.728 0-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
+        <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+      </button>
     </div>
   </header>
-  <main class="max-w-5xl mx-auto px-4 py-10">
-    <section class="jp-hero rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10">
-      <p class="text-xs font-bold uppercase tracking-[.2em] text-red-600 dark:text-red-400">Language workspace · JP</p>
-      <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight">Khu vực học tiếng Nhật</h1>
-      <p class="mt-4 max-w-2xl text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-300">Cấu trúc Japanese Path đã được tạo để sẵn sàng tích hợp vào dự án. Gói mã nguồn hiện tại chưa có giáo trình, dữ liệu từ vựng, bài nghe hoặc chức năng tiếng Nhật, vì vậy trang này chưa giả lập nội dung học.</p>
-      <div class="mt-7 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 p-5">
-        <div class="flex items-center gap-3"><span class="jp-kana text-2xl font-bold text-red-600 dark:text-red-400">あ · ア · 日本語</span><span class="text-xs font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">Đang chuẩn bị</span></div>
-        <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">Các thư mục <code>assets/js/jp/</code> và <code>assets/css/jp.css</code> đã sẵn sàng. Khi bổ sung dữ liệu và yêu cầu chức năng, phần tiếng Nhật sẽ được triển khai độc lập với IELTS và HSK.</p>
-      </div>
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a href="index.html?app=1" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Mở IELTS Path</a>
-        <a href="zh.html" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Mở HSK Path</a>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 pb-28 md:pb-10 space-y-5">
+    <section class="jp-hero rounded-3xl p-5 sm:p-8 border border-red-100 dark:border-red-950/70 overflow-hidden">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-2 rounded-full bg-white/80 dark:bg-slate-900/70 border border-red-200/70 dark:border-red-900/70 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-red-700 dark:text-red-300">
+            <span>日本語</span><span class="w-1 h-1 rounded-full bg-red-400"></span><span>Japanese Path</span>
+          </div>
+          <h1 class="mt-3 text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">Bắt đầu hành trình tiếng Nhật</h1>
+          <p class="mt-2 max-w-2xl text-sm sm:text-base leading-7 text-slate-600 dark:text-slate-300">Học từ Hiragana và Katakana, xây dựng từ vựng, nắm ngữ pháp nền tảng rồi luyện nghe, đọc và giao tiếp theo từng chặng.</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button type="button" data-jp-tab="roadmap" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm">Tiếp tục học</button>
+            <button type="button" data-jp-tab="kana" class="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-sm font-bold">Học bảng chữ cái</button>
+          </div>
+        </div>
+        <div class="jp-hero-kanji hidden sm:flex" aria-hidden="true"><span>あ</span><span>日</span><span>本</span></div>
       </div>
     </section>
+
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-4" aria-label="Tổng quan học tập">
+      <article class="jp-stat-card"><div class="jp-stat-label">Bài đã học</div><div class="jp-stat-number"><span id="jp-stat-lessons">0</span><span class="jp-stat-total">/ 10</span></div><div class="jp-progress-track"><div id="jp-stat-lessons-bar" class="jp-progress-fill" style="width:0%"></div></div></article>
+      <article class="jp-stat-card"><div class="jp-stat-label">Từ đã thuộc</div><div class="jp-stat-number"><span id="jp-stat-mastered">0</span><span class="jp-stat-total" id="jp-stat-vocab-total">/ 0</span></div><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1" id="jp-stat-due">0 thẻ cần ôn</div></article>
+      <article class="jp-stat-card"><div class="jp-stat-label">Chuỗi ngày học</div><div class="jp-stat-number"><span id="jp-stat-streak">0</span><span class="jp-stat-total">ngày</span></div><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Duy trì mỗi ngày</div></article>
+    </section>
+
+    <section class="jp-daily-goal rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3.5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span><div><div class="text-xs font-extrabold">Mục tiêu hôm nay</div><div class="text-[11px] text-slate-500 dark:text-slate-400">Một chút tiến bộ mỗi ngày</div></div></div>
+        <div class="grid grid-cols-3 gap-3 sm:gap-6 flex-1 sm:max-w-2xl">
+          <div><div class="flex justify-between text-[11px] gap-1"><span class="text-slate-500 dark:text-slate-400">Ôn từ</span><b id="jp-goal-cards-text">0/10</b></div><div class="jp-mini-track"><div id="jp-goal-cards-bar" class="jp-mini-fill" style="width:0%"></div></div></div>
+          <div><div class="flex justify-between text-[11px] gap-1"><span class="text-slate-500 dark:text-slate-400">Học bài</span><b id="jp-goal-lessons-text">0/1</b></div><div class="jp-mini-track"><div id="jp-goal-lessons-bar" class="jp-mini-fill jp-mini-fill-alt" style="width:0%"></div></div></div>
+          <div><div class="flex justify-between text-[11px] gap-1"><span class="text-slate-500 dark:text-slate-400">Luyện tập</span><b id="jp-goal-practice-text">0/3</b></div><div class="jp-mini-track"><div id="jp-goal-practice-bar" class="jp-mini-fill jp-mini-fill-green" style="width:0%"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ROADMAP -->
+    <section id="jp-tab-roadmap" data-jp-panel="roadmap" class="jp-tab-panel space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div><p class="text-xs font-bold uppercase tracking-[.18em] text-red-600 dark:text-red-400">Your learning path</p><h2 class="mt-1 text-xl sm:text-2xl font-extrabold">Lộ trình tiếng Nhật nền tảng</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">10 bài học đi từ chữ viết đến mẫu câu và giao tiếp căn bản.</p></div>
+        <span class="jp-level-badge">Định hướng nhập môn · JLPT N5</span>
+      </div>
+      <div class="jp-roadmap-summary"><div><div class="text-xs text-slate-500 dark:text-slate-400">Tiến độ toàn khóa</div><div class="mt-1 text-2xl font-black"><span id="jp-roadmap-percent">0</span><span class="text-sm font-semibold text-slate-400">%</span></div></div><div class="flex-1"><div class="jp-progress-track h-2.5"><div id="jp-roadmap-bar" class="jp-progress-fill" style="width:0%"></div></div><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Hoàn thành bài học để mở khóa cảm giác tiến bộ của bạn.</p></div></div>
+      <div id="jp-lesson-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- TAB: KANA -->
+    <section id="jp-tab-kana" data-jp-panel="kana" class="jp-tab-panel hidden space-y-5">
+      <div><p class="text-xs font-bold uppercase tracking-[.18em] text-red-600 dark:text-red-400">Kana trainer</p><h2 class="mt-1 text-xl sm:text-2xl font-extrabold">Bảng chữ cái tiếng Nhật</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Chọn ký tự để xem Romaji và nghe phát âm bằng giọng đọc có sẵn trên thiết bị.</p></div>
+      <div class="flex flex-wrap items-center gap-2"><button type="button" data-kana-type="hiragana" class="jp-segment-btn is-active">Hiragana · ひらがな</button><button type="button" data-kana-type="katakana" class="jp-segment-btn">Katakana · カタカナ</button><span id="jp-kana-count" class="text-xs text-slate-500 dark:text-slate-400 ml-auto">46 ký tự cơ bản</span></div>
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-4 items-start">
+        <div id="jp-kana-grid" class="jp-kana-grid"></div>
+        <aside class="jp-kana-detail jp-card"><div class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Ký tự đang chọn</div><div id="jp-kana-char" class="jp-kana-big">あ</div><div id="jp-kana-romaji" class="text-lg font-extrabold">a</div><p id="jp-kana-hint" class="text-xs text-slate-500 dark:text-slate-400 mt-2">Chọn một ký tự trong bảng để luyện đọc.</p><button type="button" id="jp-kana-speak" class="jp-primary-btn w-full mt-4">▶ Nghe phát âm</button></aside>
+      </div>
+      <div class="jp-note"><b>Mẹo học:</b> Học theo từng hàng, đọc to cả hàng rồi che cột Romaji để tự kiểm tra. Sau khi thuộc 46 ký tự cơ bản, hãy học thêm âm đục, âm ghép và âm ngắt nhỏ っ.</div>
+    </section>
+
+    <!-- TAB: VOCAB -->
+    <section id="jp-tab-vocab" data-jp-panel="vocab" class="jp-tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-red-600 dark:text-red-400">Spaced repetition</p><h2 class="mt-1 text-xl sm:text-2xl font-extrabold">Từ vựng tiếng Nhật</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Ôn tập bằng thẻ ghi nhớ và lịch lặp lại ngắt quãng.</p></div><div class="jp-vocab-counter"><span id="jp-vocab-current">1</span> / <span id="jp-vocab-total">0</span> thẻ</div></div>
+      <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start">
+        <div class="space-y-3">
+          <div class="jp-flashcard-wrap"><button type="button" id="jp-flashcard" class="jp-flashcard" aria-label="Lật thẻ từ vựng"><span class="jp-card-topline"><span id="jp-card-category">Từ vựng</span><span id="jp-card-side">MẶT TRƯỚC</span></span><span id="jp-card-word" class="jp-card-word">日本語</span><span id="jp-card-reading" class="jp-card-reading">にほんご · nihongo</span><span id="jp-card-meaning" class="jp-card-meaning hidden">tiếng Nhật</span><span id="jp-card-example" class="jp-card-example hidden">日本語を勉強します。</span><span id="jp-card-example-vi" class="jp-card-example-vi hidden">Tôi học tiếng Nhật.</span><span class="jp-card-flip-hint">Chạm để lật thẻ</span></button></div>
+          <div class="flex flex-wrap justify-center gap-2"><button type="button" id="jp-card-prev" class="jp-secondary-btn">← Trước</button><button type="button" id="jp-card-flip" class="jp-primary-btn">Lật thẻ</button><button type="button" id="jp-card-next" class="jp-secondary-btn">Tiếp →</button><button type="button" id="jp-card-audio" class="jp-secondary-btn">🔊 Nghe</button></div>
+          <div id="jp-card-ratings" class="grid grid-cols-3 gap-2 hidden"><button type="button" data-card-rating="again" class="jp-rating-btn jp-rating-again"><b>Chưa nhớ</b><span>Ôn lại sớm</span></button><button type="button" data-card-rating="good" class="jp-rating-btn jp-rating-good"><b>Đã nhớ</b><span>Ôn sau 3 ngày</span></button><button type="button" data-card-rating="easy" class="jp-rating-btn jp-rating-easy"><b>Rất dễ</b><span>Ôn sau 7 ngày</span></button></div>
+          <p class="text-center text-[11px] text-slate-500 dark:text-slate-400">Lật thẻ để xem nghĩa, câu ví dụ và cách đọc. Chọn mức độ nhớ để lên lịch ôn.</p>
+        </div>
+        <aside class="jp-card space-y-3"><div><h3 class="font-extrabold">Bộ lọc từ vựng</h3><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tìm theo chữ Nhật, cách đọc hoặc nghĩa.</p></div><input id="jp-vocab-search" type="search" class="jp-input" placeholder="Tìm từ vựng..." /><select id="jp-vocab-filter" class="jp-input"><option value="all">Tất cả chủ đề</option></select><div class="flex items-center justify-between text-xs"><span class="text-slate-500 dark:text-slate-400">Thẻ đến hạn</span><b id="jp-vocab-due">0</b></div><div id="jp-vocab-list" class="jp-vocab-list"></div></aside>
+      </div>
+      <details class="jp-card"><summary class="font-bold text-sm cursor-pointer">＋ Thêm từ vựng cá nhân</summary><form id="jp-add-vocab-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4"><input name="word" required class="jp-input" placeholder="Từ tiếng Nhật *" /><input name="reading" required class="jp-input" placeholder="Cách đọc / Romaji *" /><input name="meaning" required class="jp-input" placeholder="Nghĩa tiếng Việt *" /><input name="example" class="jp-input" placeholder="Câu ví dụ (không bắt buộc)" /><button class="jp-primary-btn sm:col-span-2" type="submit">Thêm vào bộ thẻ</button></form></details>
+    </section>
+
+    <!-- TAB: GRAMMAR -->
+    <section id="jp-tab-grammar" data-jp-panel="grammar" class="jp-tab-panel hidden space-y-5">
+      <div><p class="text-xs font-bold uppercase tracking-[.18em] text-red-600 dark:text-red-400">Grammar guide</p><h2 class="mt-1 text-xl sm:text-2xl font-extrabold">Ngữ pháp nền tảng</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Mỗi mẫu gồm công thức, giải thích, ví dụ và câu hỏi kiểm tra nhanh.</p></div>
+      <div class="flex flex-wrap gap-2" id="jp-grammar-filters"><button type="button" class="jp-segment-btn is-active" data-grammar-filter="all">Tất cả</button><button type="button" class="jp-segment-btn" data-grammar-filter="Trợ từ">Trợ từ</button><button type="button" class="jp-segment-btn" data-grammar-filter="Câu khẳng định">Câu cơ bản</button><button type="button" class="jp-segment-btn" data-grammar-filter="Thời gian">Thời gian</button></div>
+      <div id="jp-grammar-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB: PRACTICE -->
+    <section id="jp-tab-practice" data-jp-panel="practice" class="jp-tab-panel hidden space-y-5">
+      <div><p class="text-xs font-bold uppercase tracking-[.18em] text-red-600 dark:text-red-400">Listening · Speaking · Reading</p><h2 class="mt-1 text-xl sm:text-2xl font-extrabold">Luyện nghe, nói và đọc</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Dùng giọng đọc tiếng Nhật của trình duyệt; tính năng nhận diện giọng nói phụ thuộc thiết bị và trình duyệt.</p></div>
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <article class="jp-card space-y-3"><div class="flex items-center justify-between"><h3 class="font-extrabold">🎧 Nghe hiểu nhanh</h3><span class="jp-level-badge">Sơ cấp</span></div><p class="text-xs text-slate-500 dark:text-slate-400">Nghe câu tiếng Nhật rồi chọn nghĩa tiếng Việt phù hợp.</p><div class="jp-listen-box"><div class="text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Câu nghe</div><div id="jp-listen-sentence" class="jp-listen-sentence">おはようございます。</div><div id="jp-listen-reading" class="text-sm text-slate-500 dark:text-slate-400">Ohayou gozaimasu.</div><button type="button" id="jp-listen-play" class="jp-primary-btn mt-3">▶ Phát câu tiếng Nhật</button></div><p id="jp-listen-question" class="text-sm font-bold">Người nói đang nói gì?</p><div id="jp-listen-options" class="grid grid-cols-1 gap-2"></div><div id="jp-listen-feedback" class="hidden jp-feedback"></div><div class="flex justify-between items-center gap-2"><span id="jp-listen-count" class="text-xs text-slate-500 dark:text-slate-400">Câu 1 / 5</span><button type="button" id="jp-listen-next" class="jp-secondary-btn">Câu tiếp theo →</button></div></article>
+
+        <article class="jp-card space-y-3"><div class="flex items-center justify-between"><h3 class="font-extrabold">🗣️ Luyện phát âm</h3><span class="jp-level-badge">Japanese</span></div><p class="text-xs text-slate-500 dark:text-slate-400">Nghe mẫu, sau đó thử đọc lại. Nếu trình duyệt hỗ trợ, ứng dụng sẽ nhận diện câu bạn nói.</p><div class="jp-speaking-box"><div class="text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Câu luyện nói</div><div id="jp-speak-sentence" class="jp-listen-sentence">こんにちは。</div><div id="jp-speak-reading" class="text-sm text-slate-500 dark:text-slate-400">Konnichiwa.</div><div class="flex flex-wrap gap-2 mt-3"><button type="button" id="jp-speak-play" class="jp-secondary-btn">🔊 Nghe mẫu</button><button type="button" id="jp-speak-mic" class="jp-primary-btn">🎙️ Bắt đầu nói</button><button type="button" id="jp-speak-next" class="jp-secondary-btn">Câu khác</button></div></div><div id="jp-speak-status" class="jp-feedback">Hãy bấm “Nghe mẫu” rồi đọc câu tiếng Nhật.</div><div class="text-xs text-slate-500 dark:text-slate-400">Kết quả nhận diện: <b id="jp-speak-result" class="text-slate-700 dark:text-slate-200">Chưa có</b></div></article>
+      </div>
+      <article class="jp-card space-y-3"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-extrabold">📖 Đọc hiểu đoạn ngắn</h3><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Đọc từng câu, sau đó trả lời câu hỏi.</p></div><button type="button" id="jp-reading-audio" class="jp-secondary-btn">🔊 Nghe đoạn văn</button></div><h4 id="jp-reading-title" class="font-bold text-red-700 dark:text-red-300"></h4><p id="jp-reading-jp" class="jp-reading-text"></p><details><summary class="text-sm font-semibold cursor-pointer text-slate-600 dark:text-slate-300">Hiện cách đọc Romaji</summary><p id="jp-reading-romaji" class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-7"></p></details><details><summary class="text-sm font-semibold cursor-pointer text-slate-600 dark:text-slate-300">Hiện bản dịch tiếng Việt</summary><p id="jp-reading-vi" class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-7"></p></details><div class="border-t border-slate-100 dark:border-slate-800 pt-3"><div id="jp-reading-questions" class="space-y-4"></div></div></article>
+    </section>
+
+    <!-- TAB: PROGRESS -->
+    <section id="jp-tab-progress" data-jp-panel="progress" class="jp-tab-panel hidden space-y-5">
+      <div><p class="text-xs font-bold uppercase tracking-[.18em] text-red-600 dark:text-red-400">Your progress</p><h2 class="mt-1 text-xl sm:text-2xl font-extrabold">Theo dõi quá trình học</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Tiến độ tiếng Nhật được lưu riêng trên trình duyệt của thiết bị này.</p></div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><div class="jp-stat-card"><div class="jp-stat-label">Bài hoàn thành</div><div class="jp-stat-number"><span id="jp-progress-lessons">0</span></div></div><div class="jp-stat-card"><div class="jp-stat-label">Thẻ đã ôn</div><div class="jp-stat-number"><span id="jp-progress-reviewed">0</span></div></div><div class="jp-stat-card"><div class="jp-stat-label">Từ đã thuộc</div><div class="jp-stat-number"><span id="jp-progress-mastered">0</span></div></div><div class="jp-stat-card"><div class="jp-stat-label">Câu trả lời đúng</div><div class="jp-stat-number"><span id="jp-progress-correct">0</span></div></div></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4"><article class="jp-card"><h3 class="font-extrabold">Mục tiêu học tập</h3><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tiến độ hoàn thành 10 bài nền tảng.</p><div class="mt-5 flex items-center gap-4"><div class="jp-progress-ring" id="jp-progress-ring"><span id="jp-progress-ring-label">0%</span></div><div><div class="font-bold">Lộ trình nhập môn</div><div id="jp-progress-summary" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Bạn chưa hoàn thành bài học nào.</div></div></div></article><article class="jp-card space-y-3"><h3 class="font-extrabold">Sao lưu dữ liệu</h3><p class="text-xs text-slate-500 dark:text-slate-400">Xuất tiến độ ra tệp JSON để lưu trữ hoặc chuyển sang trình duyệt khác.</p><div class="flex flex-wrap gap-2"><button type="button" id="jp-export-progress" class="jp-primary-btn">↓ Xuất dữ liệu</button><label class="jp-secondary-btn cursor-pointer">↑ Nhập dữ liệu<input id="jp-import-progress" type="file" accept="application/json,.json" class="hidden" /></label></div><p class="text-[11px] text-slate-400">Dữ liệu không tự đồng bộ giữa các thiết bị trong phiên bản này.</p></article></div>
+      <div class="jp-danger-zone"><div><h3 class="font-bold text-sm">Đặt lại tiến độ tiếng Nhật</h3><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Chỉ xóa dữ liệu học của Japanese Path trên thiết bị hiện tại. Không ảnh hưởng IELTS hoặc HSK.</p></div><button type="button" id="jp-reset-progress" class="jp-danger-btn">Xóa tiến độ</button></div>
+    </section>
   </main>
-  <script defer src="assets/js/shared/course-switcher.js"></script>
-  <script defer src="assets/js/shared/theme-sync.js"></script>
-  <script defer src="assets/js/jp/jp-app.js"></script>
+
+  <nav class="jp-mobile-nav md:hidden" aria-label="Điều hướng tiếng Nhật trên di động">
+    <button type="button" data-jp-nav="roadmap" class="jp-mobile-btn"><span>▤</span><small>Lộ trình</small></button>
+    <button type="button" data-jp-nav="kana" class="jp-mobile-btn"><span>あ</span><small>Bảng chữ</small></button>
+    <button type="button" data-jp-nav="vocab" class="jp-mobile-btn"><span>文</span><small>Từ vựng</small></button>
+    <button type="button" data-jp-nav="grammar" class="jp-mobile-btn"><span>文法</span><small>Ngữ pháp</small></button>
+    <button type="button" data-jp-nav="practice" class="jp-mobile-btn"><span>🎧</span><small>Luyện tập</small></button>
+    <button type="button" data-jp-nav="progress" class="jp-mobile-btn"><span>◷</span><small>Tiến độ</small></button>
+  </nav>
+
+  <div id="jp-lesson-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="jp-modal-title">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"><div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3"><div><span id="jp-modal-stage" class="text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400"></span><h2 id="jp-modal-title" class="font-extrabold text-lg mt-1"></h2></div><button type="button" id="jp-modal-close" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng">✕</button></div><div id="jp-modal-body" class="p-5 overflow-y-auto space-y-4 flex-1"></div><div class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"><button type="button" id="jp-modal-close-bottom" class="jp-secondary-btn">Đóng</button><button type="button" id="jp-modal-done" class="jp-primary-btn">Đánh dấu hoàn thành</button></div></div>
+  </div>
+  <div id="jp-toast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[90] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl max-w-[92vw] text-center" role="status" aria-live="polite"></div>
+
+  <script defer src="./assets/js/jp/jp-data.js"></script>
+  <script defer src="./assets/js/jp/jp-app.js"></script>
+  <script defer src="./assets/js/shared/course-switcher.js"></script>
+  <script defer src="./assets/js/shared/theme-sync.js"></script>
 </body>
 </html>

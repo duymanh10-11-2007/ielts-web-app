@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "IELTS Path V3",
-  "short_name": "IELTS Path",
-  "description": "Lộ trình tự học IELTS, tiếng Trung HSK và không gian chuẩn bị cho tiếng Nhật.",
+  "name": "Language Path — English, Chinese & Japanese",
+  "short_name": "Language Path",
+  "description": "Không gian tự học tiếng Anh IELTS, tiếng Trung HSK và tiếng Nhật cơ bản.",
   "lang": "vi",
   "start_url": "./index.html",
   "scope": "./",

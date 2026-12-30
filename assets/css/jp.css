@@ -1,7 +1,152 @@
-/* Japanese Path page — scoped styles only. Shared layout is in styles.css. */
+/* Japanese Path — page-scoped UI. Shared tokens and theme rules live in styles.css. */
+:root { --jp-accent: #dc2626; --jp-accent-soft: #fff1f2; }
+html.dark { color-scheme: dark; }
+body { font-family: 'Inter', 'Noto Sans JP', system-ui, sans-serif; }
 .jp-hero {
-  background: linear-gradient(135deg, rgba(244, 63, 94, .08), rgba(99, 102, 241, .08));
+  background:
+    radial-gradient(circle at 88% 16%, rgba(248, 113, 113, .17), transparent 27%),
+    radial-gradient(circle at 70% 100%, rgba(251, 191, 36, .12), transparent 34%),
+    linear-gradient(135deg, #fff7f7 0%, #fff 54%, #fff7ed 100%);
 }
-.jp-kana {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Yu Gothic", "Meiryo", sans-serif;
+.dark .jp-hero { background: radial-gradient(circle at 88% 16%, rgba(248, 113, 113, .13), transparent 27%), linear-gradient(135deg, #1f1117, #111827 65%, #211713); }
+.jp-hero-kanji { align-items: center; gap: 8px; opacity: .78; }
+.jp-hero-kanji span { display: grid; place-items: center; width: 76px; height: 90px; border-radius: 22px; background: rgba(255,255,255,.68); border: 1px solid rgba(220,38,38,.14); color: #dc2626; font-family: 'Noto Sans JP', sans-serif; font-size: 48px; font-weight: 800; box-shadow: 0 14px 32px rgba(127,29,29,.07); transform: rotate(-5deg); }
+.jp-hero-kanji span:nth-child(2) { transform: translateY(-18px) rotate(4deg); color: #b91c1c; }
+.jp-hero-kanji span:nth-child(3) { transform: translateY(8px) rotate(-2deg); color: #ea580c; }
+.jp-nav-btn, .jp-mobile-btn { white-space: nowrap; transition: background .15s, color .15s; }
+.jp-nav-btn { padding: 8px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; color: #64748b; }
+.jp-nav-btn:hover, .jp-mobile-btn:hover { background: rgba(220,38,38,.08); color: #b91c1c; }
+.jp-nav-btn.is-active { background: white; color: #b91c1c; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+.dark .jp-nav-btn { color: #cbd5e1; }
+.dark .jp-nav-btn.is-active { background: #334155; color: #fecaca; box-shadow: none; }
+.jp-mobile-nav { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; padding: 7px 5px max(9px, env(safe-area-inset-bottom)); background: rgba(255,255,255,.94); border-top: 1px solid #e2e8f0; backdrop-filter: blur(16px); }
+.dark .jp-mobile-nav { background: rgba(15,23,42,.95); border-color: #334155; }
+.jp-mobile-btn { min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; border-radius: 11px; color: #64748b; }
+.jp-mobile-btn span { font-family: 'Noto Sans JP', sans-serif; font-size: 15px; line-height: 18px; font-weight: 800; }
+.jp-mobile-btn small { font-size: 9px; font-weight: 700; line-height: 12px; }
+.jp-mobile-btn.is-active { color: #b91c1c; background: #fff1f2; }
+.dark .jp-mobile-btn.is-active { color: #fecaca; background: rgba(127,29,29,.3); }
+.jp-tab-panel.hidden { display: none !important; }
+.jp-stat-card { min-width: 0; padding: 14px 15px; border: 1px solid rgba(226,232,240,.9); border-radius: 17px; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.025); }
+.dark .jp-stat-card { background: #0f172a; border-color: #1e293b; }
+.jp-stat-label { color: #64748b; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dark .jp-stat-label { color: #94a3b8; }
+.jp-stat-number { display: flex; align-items: baseline; gap: 5px; margin-top: 5px; font-size: clamp(20px,3vw,27px); font-weight: 900; line-height: 1.1; }
+.jp-stat-total { color: #94a3b8; font-size: 11px; font-weight: 600; }
+.jp-progress-track, .jp-mini-track { width: 100%; height: 7px; margin-top: 9px; overflow: hidden; border-radius: 999px; background: #f1f5f9; }
+.dark .jp-progress-track, .dark .jp-mini-track { background: #1e293b; }
+.jp-progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg,#dc2626,#f97316); transition: width .3s ease; }
+.jp-mini-track { height: 6px; margin-top: 5px; }
+.jp-mini-fill { height: 100%; width: 0; border-radius: inherit; background: #ef4444; transition: width .25s ease; }
+.jp-mini-fill-alt { background: #f97316; }
+.jp-mini-fill-green { background: #10b981; }
+.jp-level-badge { display: inline-flex; align-items: center; width: fit-content; padding: 6px 10px; border: 1px solid #fecaca; border-radius: 999px; background: #fff1f2; color: #b91c1c; font-size: 10px; font-weight: 800; }
+.dark .jp-level-badge { background: rgba(127,29,29,.25); border-color: #7f1d1d; color: #fecaca; }
+.jp-roadmap-summary { display: flex; align-items: center; gap: 18px; padding: 16px 18px; border-radius: 18px; border: 1px solid #fee2e2; background: linear-gradient(105deg,#fff 0%,#fff7f7 100%); }
+.dark .jp-roadmap-summary { border-color: #4c1d24; background: linear-gradient(105deg,#0f172a,#25131b); }
+.jp-card { min-width: 0; padding: 17px; border-radius: 19px; border: 1px solid rgba(226,232,240,.9); background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.035); }
+.dark .jp-card { background: #0f172a; border-color: #1e293b; box-shadow: none; }
+.jp-lesson-card { width: 100%; padding: 17px; text-align: left; border: 1px solid #e2e8f0; border-radius: 18px; background: white; transition: transform .15s,border-color .15s,box-shadow .15s; }
+.jp-lesson-card:hover { transform: translateY(-2px); border-color: #fca5a5; box-shadow: 0 10px 25px rgba(127,29,29,.07); }
+.dark .jp-lesson-card { background: #0f172a; border-color: #1e293b; }
+.dark .jp-lesson-card:hover { border-color: #7f1d1d; box-shadow: none; }
+.jp-lesson-card.is-done { border-color: #86efac; background: linear-gradient(140deg,#fff,#f0fdf4); }
+.dark .jp-lesson-card.is-done { border-color: #166534; background: linear-gradient(140deg,#0f172a,#10251d); }
+.jp-lesson-kicker { color: #dc2626; font-size: 10px; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+.jp-lesson-title { margin-top: 7px; font-size: 15px; font-weight: 850; line-height: 1.45; }
+.jp-lesson-summary { min-height: 42px; margin-top: 7px; color: #64748b; font-size: 12px; line-height: 1.65; }
+.dark .jp-lesson-summary { color: #94a3b8; }
+.jp-segment-btn { padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 11px; background: white; color: #64748b; font-size: 12px; font-weight: 800; transition: .15s; }
+.dark .jp-segment-btn { border-color: #334155; background: #0f172a; color: #cbd5e1; }
+.jp-segment-btn.is-active, .jp-segment-btn:hover { border-color: #fca5a5; background: #fff1f2; color: #b91c1c; }
+.dark .jp-segment-btn.is-active, .dark .jp-segment-btn:hover { border-color: #7f1d1d; background: rgba(127,29,29,.28); color: #fecaca; }
+.jp-kana-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }
+.jp-kana-group { grid-column: 1 / -1; margin-top: 8px; padding: 3px 1px; color: #64748b; font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.jp-kana-cell { min-width: 0; min-height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid #e2e8f0; border-radius: 14px; background: white; transition: .15s; }
+.jp-kana-cell:hover, .jp-kana-cell.is-active { border-color: #f87171; background: #fff1f2; transform: translateY(-1px); }
+.dark .jp-kana-cell { border-color: #334155; background: #0f172a; }
+.dark .jp-kana-cell:hover, .dark .jp-kana-cell.is-active { border-color: #991b1b; background: rgba(127,29,29,.3); }
+.jp-kana-cell strong { font-family: 'Noto Sans JP',sans-serif; font-size: 25px; line-height: 1.2; }
+.jp-kana-cell small { color: #64748b; font-size: 10px; font-weight: 700; }
+.jp-kana-detail { position: sticky; top: 86px; text-align: center; }
+.jp-kana-big { margin-top: 12px; color: #dc2626; font-family: 'Noto Sans JP',sans-serif; font-size: 84px; font-weight: 800; line-height: 1.25; }
+.jp-input { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 11px; outline: none; background: white; color: #0f172a; font-size: 13px; }
+.jp-input:focus { border-color: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,.15); }
+.dark .jp-input { border-color: #334155; background: #020617; color: #e2e8f0; }
+.jp-primary-btn, .jp-secondary-btn, .jp-danger-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 9px 13px; border-radius: 11px; font-size: 12px; font-weight: 850; transition: .15s; }
+.jp-primary-btn { background: #dc2626; color: white; }
+.jp-primary-btn:hover { background: #b91c1c; }
+.jp-secondary-btn { border: 1px solid #e2e8f0; background: white; color: #334155; }
+.jp-secondary-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+.dark .jp-secondary-btn { border-color: #334155; background: #1e293b; color: #e2e8f0; }
+.dark .jp-secondary-btn:hover { background: #334155; }
+.jp-flashcard-wrap { perspective: 1100px; }
+.jp-flashcard { width: 100%; min-height: 285px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px 18px 35px; border: 1px solid #fecaca; border-radius: 24px; background: radial-gradient(circle at 50% 0%,rgba(255,255,255,.98),rgba(255,247,247,.95)); color: #0f172a; box-shadow: 0 18px 45px rgba(127,29,29,.08); text-align: center; }
+.dark .jp-flashcard { border-color: #7f1d1d; background: radial-gradient(circle at 50% 0%,#2c1820,#111827 70%); color: #f8fafc; }
+.jp-card-topline { position: absolute; top: 15px; left: 17px; right: 17px; display: flex; justify-content: space-between; gap: 8px; color: #9f1239; font-size: 9px; font-weight: 900; letter-spacing: .12em; }
+.dark .jp-card-topline { color: #fda4af; }
+.jp-card-word { font-family: 'Noto Sans JP',sans-serif; font-size: clamp(38px,7vw,58px); font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; }
+.jp-card-reading { margin-top: 7px; color: #dc2626; font-size: 14px; font-weight: 800; }
+.dark .jp-card-reading { color: #fca5a5; }
+.jp-card-meaning { margin-top: 9px; font-size: 17px; font-weight: 850; }
+.jp-card-example { margin-top: 18px; font-family: 'Noto Sans JP',sans-serif; font-size: 18px; font-weight: 700; }
+.jp-card-example-vi { margin-top: 4px; color: #64748b; font-size: 12px; }
+.jp-card-flip-hint { position: absolute; bottom: 13px; color: #94a3b8; font-size: 10px; }
+.jp-vocab-counter { color: #64748b; font-size: 12px; font-weight: 800; }
+.jp-vocab-list { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+.jp-vocab-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 10px; text-align: left; }
+.jp-vocab-item:hover, .jp-vocab-item.is-active { background: #fff1f2; }
+.dark .jp-vocab-item:hover, .dark .jp-vocab-item.is-active { background: rgba(127,29,29,.28); }
+.jp-vocab-item b { font-family: 'Noto Sans JP',sans-serif; font-size: 13px; }
+.jp-vocab-item small { display: block; margin-top: 2px; color: #64748b; font-size: 10px; }
+.jp-rating-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 10px 5px; border-radius: 12px; border: 1px solid #e2e8f0; font-size: 12px; font-weight: 800; }
+.jp-rating-btn span { color: #64748b; font-size: 10px; font-weight: 600; }
+.jp-rating-again { color: #b91c1c; background: #fff1f2; }
+.jp-rating-good { color: #a16207; background: #fffbeb; }
+.jp-rating-easy { color: #047857; background: #ecfdf5; }
+.dark .jp-rating-btn { border-color: #334155; }
+.dark .jp-rating-again { background: rgba(127,29,29,.25); color: #fecaca; }
+.dark .jp-rating-good { background: rgba(120,53,15,.25); color: #fde68a; }
+.dark .jp-rating-easy { background: rgba(6,78,59,.25); color: #a7f3d0; }
+.jp-grammar-card { padding: 17px; border: 1px solid #e2e8f0; border-radius: 18px; background: white; }
+.dark .jp-grammar-card { border-color: #1e293b; background: #0f172a; }
+.jp-grammar-pattern { margin-top: 13px; padding: 12px; border-radius: 12px; background: #fff7f7; color: #991b1b; font-family: 'Noto Sans JP',sans-serif; font-size: 17px; font-weight: 800; text-align: center; }
+.dark .jp-grammar-pattern { background: rgba(127,29,29,.25); color: #fecaca; }
+.jp-grammar-example { margin-top: 10px; font-family: 'Noto Sans JP',sans-serif; font-weight: 800; }
+.jp-grammar-quiz { margin-top: 13px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+.dark .jp-grammar-quiz { border-color: #1e293b; }
+.jp-quiz-option { width: 100%; padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; text-align: left; font-size: 12px; font-weight: 700; }
+.jp-quiz-option:hover { border-color: #f87171; background: #fff7f7; }
+.dark .jp-quiz-option { border-color: #334155; background: #111c2e; }
+.dark .jp-quiz-option:hover { border-color: #991b1b; background: rgba(127,29,29,.25); }
+.jp-quiz-option.is-correct { border-color: #34d399; background: #ecfdf5; color: #047857; }
+.jp-quiz-option.is-wrong { border-color: #f87171; background: #fff1f2; color: #b91c1c; }
+.jp-listen-box, .jp-speaking-box { padding: 15px; border: 1px solid #fee2e2; border-radius: 15px; background: linear-gradient(135deg,#fff7f7,#fff); }
+.dark .jp-listen-box, .dark .jp-speaking-box { border-color: #4c1d24; background: linear-gradient(135deg,#24131a,#111827); }
+.jp-listen-sentence { margin-top: 10px; font-family: 'Noto Sans JP',sans-serif; font-size: 27px; line-height: 1.5; font-weight: 900; overflow-wrap: anywhere; }
+.jp-feedback { padding: 10px 12px; border-radius: 11px; background: #f1f5f9; color: #475569; font-size: 12px; line-height: 1.6; }
+.dark .jp-feedback { background: #1e293b; color: #cbd5e1; }
+.jp-feedback.is-correct { background: #ecfdf5; color: #047857; }
+.jp-feedback.is-wrong { background: #fff1f2; color: #b91c1c; }
+.jp-reading-text { padding: 15px; border-radius: 14px; background: #f8fafc; font-family: 'Noto Sans JP',sans-serif; font-size: 16px; font-weight: 600; line-height: 2.1; }
+.dark .jp-reading-text { background: #111c2e; }
+.jp-note { padding: 13px 15px; border: 1px solid #fde68a; border-radius: 13px; background: #fffbeb; color: #92400e; font-size: 12px; line-height: 1.7; }
+.dark .jp-note { border-color: #78350f; background: rgba(120,53,15,.22); color: #fde68a; }
+.jp-progress-ring { flex: 0 0 auto; display: grid; place-items: center; width: 86px; height: 86px; border-radius: 50%; background: conic-gradient(#dc2626 0deg, #dc2626 var(--progress-angle,0deg), #fee2e2 var(--progress-angle,0deg), #fee2e2 360deg); }
+.jp-progress-ring span { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: white; color: #b91c1c; font-size: 16px; font-weight: 900; }
+.dark .jp-progress-ring span { background: #0f172a; color: #fecaca; }
+.jp-danger-zone { display: flex; flex-direction: column; gap: 12px; padding: 15px; border: 1px solid #fecaca; border-radius: 15px; background: #fffafa; }
+.dark .jp-danger-zone { border-color: #7f1d1d; background: rgba(127,29,29,.12); }
+.jp-danger-btn { width: fit-content; border: 1px solid #fca5a5; color: #b91c1c; background: white; }
+.jp-danger-btn:hover { background: #fff1f2; }
+@media (min-width: 640px) { .jp-danger-zone { flex-direction: row; align-items: center; justify-content: space-between; } }
+@media (min-width: 768px) { .jp-mobile-nav { display: none !important; } .jp-desktop-nav { display: flex !important; } }
+@media (max-width: 767.98px) { .jp-desktop-nav { display: none !important; } body { padding-bottom: 88px; } }
+@media (max-width: 420px) {
+  .jp-stat-card { padding: 11px 10px; border-radius: 14px; }
+  .jp-stat-label { font-size: 10px; }
+  .jp-kana-grid { gap: 5px; }
+  .jp-kana-cell { min-height: 64px; border-radius: 11px; }
+  .jp-kana-cell strong { font-size: 22px; }
+  .jp-card { padding: 14px; }
 }
