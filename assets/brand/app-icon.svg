@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="LanguagePark app icon">
+  <rect width="512" height="512" rx="112" fill="#185444"/>
+  <g transform="translate(116 124) scale(2.0)"><defs><linearGradient id="trunkGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient><clipPath id="clipLL"><path d="M 46.53 93.96 A 19.50 15.20 0 1 1 56.28 88.43 Q 56.96 90.22 59.57 97.48 Q 48.25 96.58 46.53 93.96 Z"/></clipPath><clipPath id="clipLR"><path d="M 86.59 90.32 A 18.20 14.50 0 1 1 94.98 95.54 Q 93.37 96.84 82.61 98.90 Q 84.58 92.54 86.59 90.32 Z"/></clipPath><clipPath id="clipTop"><path d="M 61.78 35.75 A 20.50 18.50 0 1 1 71.94 40.22 Q 70.49 41.95 60.21 46.75 Q 60.14 38.73 61.78 35.75 Z"/></clipPath><clipPath id="clipML"><path d="M 36.04 72.94 A 19.50 16.50 0 1 1 43.67 65.77 Q 44.75 67.38 48.46 74.50 Q 38.27 75.15 36.04 72.94 Z"/></clipPath><mask id="eraseML" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="132"><rect x="0" y="0" width="140" height="132" fill="white"/><path d="M 36.04 72.94 A 19.50 16.50 0 1 1 43.67 65.77 Q 44.75 67.38 48.46 74.50 Q 38.27 75.15 36.04 72.94 Z" fill="black" stroke="black" stroke-width="4.0" stroke-linejoin="round"/></mask><mask id="eraseUL" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="132"><rect x="0" y="0" width="140" height="132" fill="white"/><path d="M 24.13 45.27 A 19.50 17.50 0 1 1 34.13 51.32 Q 32.50 52.67 21.18 54.80 Q 22.30 47.72 24.13 45.27 Z" fill="black" stroke="black" stroke-width="3.9" stroke-linejoin="round"/></mask><mask id="eraseTop" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="132"><rect x="0" y="0" width="140" height="132" fill="white"/><path d="M 61.78 35.75 A 20.50 18.50 0 1 1 71.94 40.22 Q 70.49 41.95 60.21 46.75 Q 60.14 38.73 61.78 35.75 Z" fill="black" stroke="black" stroke-width="3.7" stroke-linejoin="round"/></mask><mask id="eraseYellow" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="132"><rect x="0" y="0" width="140" height="132" fill="white"/><path d="M 87.58 47.88 A 19.20 16.50 0 1 1 96.89 53.28 Q 95.31 54.64 84.75 57.32 Q 85.76 50.30 87.58 47.88 Z" fill="black" stroke="black" stroke-width="4.8" stroke-linejoin="round"/><path d="M 72.41 80.89 A 17.20 15.50 0 1 1 80.34 86.47 Q 78.75 87.82 68.39 90.18 Q 70.28 83.22 72.41 80.89 Z" fill="black" stroke="black" stroke-width="4.8" stroke-linejoin="round"/></mask><mask id="eraseMid" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="132"><rect x="0" y="0" width="140" height="132" fill="white"/><path d="M 66.53 69.30 A 20.80 16.80 0 1 1 76.46 64.67 Q 76.91 66.54 78.16 74.39 Q 68.03 72.04 66.53 69.30 Z" fill="black" stroke="black" stroke-width="5.0" stroke-linejoin="round"/></mask></defs>
+      <g mask="url(#eraseMid)">
+      <g mask="url(#eraseYellow)">
+        <g mask="url(#eraseTop)">
+          <g mask="url(#eraseUL)">
+            <g mask="url(#eraseML)"><g id="base">
+      <path d="M 51.00 17.00 C 53.36 10.06 49.43 6.22 44.00 4.20 C 43.76 9.32 44.86 14.70 51.00 17.00 Z" fill="#FFFFFF"/><path d="M 97.00 17.00 C 103.79 16.39 106.78 11.28 108.50 6.20 C 102.75 6.99 97.46 9.65 97.00 17.00 Z" fill="#FFFFFF"/><path d="M 19.00 41.00 C 17.49 34.45 12.46 33.15 7.20 33.80 C 9.39 38.18 12.85 42.05 19.00 41.00 Z" fill="#FFFFFF"/><path d="M 18.00 76.00 C 11.93 76.21 9.48 80.67 8.20 85.20 C 13.28 84.72 17.88 82.55 18.00 76.00 Z" fill="#FFFFFF"/><path d="M 125.00 44.00 C 131.04 44.72 134.34 40.73 136.50 36.50 C 131.38 36.19 126.40 37.60 125.00 44.00 Z" fill="#FFFFFF"/><path d="M 122.00 80.50 C 122.47 87.24 127.23 89.00 132.50 88.80 C 131.04 84.17 128.24 79.95 122.00 80.50 Z" fill="#FFFFFF"/>
+      <path d="M 36.5 125.0 C 47.0 121.0, 58.0 120.5, 61.5 116.5 C 64.2 113.0, 64.6 104.5, 62.6 99.5 C 60.8 95.0, 56.5 91.5, 53.2 88.8 L 56.8 86.5 C 60.5 89.5, 63.8 93.2, 65.8 95.8 L 65.4 81.2 L 69.5 81.2 L 69.9 93.8 L 73.0 87.8 L 76.2 89.2 L 74.8 96.5 C 78.2 93.2, 82.0 89.2, 85.2 86.5 L 88.0 88.8 C 84.0 92.8, 79.4 97.2, 77.5 101.0 C 75.6 105.0, 75.8 113.2, 79.2 117.0 C 82.8 120.8, 94.5 121.2, 103.5 125.0 Z" fill="url(#trunkGradient)"/>
+      <path d="M 46.53 93.96 A 19.50 15.20 0 1 1 56.28 88.43 Q 56.96 90.22 59.57 97.48 Q 48.25 96.58 46.53 93.96 Z" fill="#FFFFFF" fill-opacity="0.78"/>
+      <path d="M 86.59 90.32 A 18.20 14.50 0 1 1 94.98 95.54 Q 93.37 96.84 82.61 98.90 Q 84.58 92.54 86.59 90.32 Z" fill="#FFFFFF" fill-opacity="0.78"/>
+      <path d="M 98.65 52.85 A 19.50 16.80 0 1 1 95.53 61.12 Q 94.76 60.25 92.35 55.47 Q 97.09 52.55 98.65 52.85 Z" fill="#FFFFFF" fill-opacity="0.86"/>
+      <g clip-path="url(#clipLR)"><path d="M 98.65 52.85 A 19.50 16.80 0 1 1 95.53 61.12 Q 94.76 60.25 92.35 55.47 Q 97.09 52.55 98.65 52.85 Z" fill="#18776A" fill-opacity="0.22"/></g>
+    </g></g>
+            <g id="bubble-left-mid">
+      <path d="M 36.04 72.94 A 19.50 16.50 0 1 1 43.67 65.77 Q 44.75 67.38 48.46 74.50 Q 38.27 75.15 36.04 72.94 Z" fill="#FFFFFF" fill-opacity="0.92"/>
+      <g clip-path="url(#clipML)"><path d="M 46.53 93.96 A 19.50 15.20 0 1 1 56.28 88.43 Q 56.96 90.22 59.57 97.48 Q 48.25 96.58 46.53 93.96 Z" fill="#196A49" fill-opacity="0.2"/></g>
+    </g>
+          </g>
+          <path id="bubble-upper-left" d="M 24.13 45.27 A 19.50 17.50 0 1 1 34.13 51.32 Q 32.50 52.67 21.18 54.80 Q 22.30 47.72 24.13 45.27 Z" fill="#FFFFFF" fill-opacity="0.82"/>
+        </g>
+        <g id="bubble-top">
+      <path d="M 61.78 35.75 A 20.50 18.50 0 1 1 71.94 40.22 Q 70.49 41.95 60.21 46.75 Q 60.14 38.73 61.78 35.75 Z" fill="#FFFFFF" fill-opacity="0.95"/>
+      <g clip-path="url(#clipTop)"><path d="M 24.13 45.27 A 19.50 17.50 0 1 1 34.13 51.32 Q 32.50 52.67 21.18 54.80 Q 22.30 47.72 24.13 45.27 Z" fill="#1E7B52" fill-opacity="0.18"/></g>
+    </g>
+      </g>
+      <g id="yellow-bubbles">
+      <path d="M 87.58 47.88 A 19.20 16.50 0 1 1 96.89 53.28 Q 95.31 54.64 84.75 57.32 Q 85.76 50.30 87.58 47.88 Z" fill="#FFFFFF"/>
+      <path d="M 72.41 80.89 A 17.20 15.50 0 1 1 80.34 86.47 Q 78.75 87.82 68.39 90.18 Q 70.28 83.22 72.41 80.89 Z" fill="#FFFFFF"/>
+    </g>
+    </g>
+    <path id="bubble-center" d="M 66.53 69.30 A 20.80 16.80 0 1 1 76.46 64.67 Q 76.91 66.54 78.16 74.39 Q 68.03 72.04 66.53 69.30 Z" fill="#FFFFFF"/>
+    </g>
+</svg>

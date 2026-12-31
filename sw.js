@@ -1,5 +1,5 @@
 /* sw.js — Network-first for HTML/JS/CSS/manifest, stale-while-revalidate for static assets */
-const CACHE_NAME = 'languagepark-pwa-12';
+const CACHE_NAME = 'languagepark-pwa-13-brand';
 const PRECACHE = [
   './',
   './index.html',
@@ -17,7 +17,12 @@ const PRECACHE = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
-  './assets/icons/languagepark-share.png'
+  './assets/icons/languagepark-share.png',
+  './assets/brand/logo-icon.svg',
+  './assets/brand/logo-full.svg',
+  './assets/brand/logo-full-light.svg',
+  './assets/brand/app-icon.svg',
+  './assets/brand/brand-colors.css'
 ];
 
 function safeCachePut(cacheName, request, response) {
