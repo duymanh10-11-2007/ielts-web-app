@@ -88,10 +88,26 @@
                 return `<button onclick="answerReadingQuiz(${qIdx}, ${oIdx})" class="text-left px-3 py-1.5 rounded-lg border text-xs transition-all ${cls}">${escapeHtml(opt)}</button>`;
               }).join('')}
             </div>
-            ${hasPicked ? `<p class="text-[11px] p-2 rounded-lg ${picked === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'}"><strong>${picked === q.answer ? 'Chính xác!' : 'Chưa đúng:'}</strong> ${escapeHtml(q.explain || '')}</p>` : ''}
+            ${hasPicked ? `<p id="rd-ai-feedback-${qIdx}" class="text-[11px] p-2 rounded-lg ${picked === q.answer ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'}"><strong>${picked === q.answer ? 'Chính xác!' : 'Chưa đúng:'}</strong> ${escapeHtml(q.explain || '')}</p>` : ''}
           </div>
         `;
       }).join('');
+
+      if (window.LanguageParkAI) {
+        qs.forEach((q, qIdx) => {
+          const picked = ansMap[qIdx];
+          if (picked === undefined || Number(picked) === Number(q.answer)) return;
+          const feedback = document.getElementById(`rd-ai-feedback-${qIdx}`);
+          const host = feedback && feedback.parentElement;
+          if (!host) return;
+          window.LanguageParkAI.mountExplainButton(host, {
+            course: 'en', activity: 'reading', question: q.question,
+            selectedAnswer: q.options[picked], correctAnswer: q.options[q.answer],
+            lessonExplanation: q.explain || '', sourceText: item.passage || '',
+            relatedContent: item.title || ''
+          });
+        });
+      }
       renderReadingBandGuide();
     }
 

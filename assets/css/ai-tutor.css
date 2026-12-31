@@ -1,85 +1,72 @@
-/* LanguagePark AI Tutor — isolated styles; does not override existing page styles. */
-#lp-ai-root { --lp-ai-green: #17845e; --lp-ai-green-dark: #12684b; --lp-ai-mint: #e9f8f1; --lp-ai-text: #17382e; font-family: Inter, system-ui, sans-serif; }
-#lp-ai-root * { box-sizing: border-box; }
-.lp-ai-no-scroll { overflow: hidden !important; }
-.lp-ai-launch { position: fixed; right: 22px; bottom: 22px; z-index: 9970; display: inline-flex; align-items: center; gap: 9px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 12px 18px; color: #fff; background: linear-gradient(135deg,#24996d,#12684b); box-shadow: 0 12px 32px rgba(18,104,75,.28); font-size: 14px; font-weight: 800; letter-spacing: .01em; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
-.lp-ai-launch:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(18,104,75,.34); }
-.lp-ai-launch:focus-visible, .lp-ai-icon-btn:focus-visible, .lp-ai-course-tabs button:focus-visible, #lp-ai-send:focus-visible { outline: 3px solid #80d8b2; outline-offset: 3px; }
-.lp-ai-launch-spark { font-size: 18px; line-height: 1; }
-.lp-ai-backdrop { position: fixed; inset: 0; z-index: 9978; background: rgba(8,25,19,.42); backdrop-filter: blur(3px); }
-.lp-ai-backdrop[hidden] { display: none; }
-.lp-ai-drawer { position: fixed; top: 0; right: 0; z-index: 9980; display: flex; flex-direction: column; width: min(460px,100vw); height: 100dvh; color: #17382e; background: #f8fcfa; border-left: 1px solid #d7e9df; box-shadow: -18px 0 55px rgba(10,44,31,.18); transform: translateX(105%); visibility: hidden; transition: transform .28s ease, visibility .28s; }
-.lp-ai-drawer.is-open { transform: translateX(0); visibility: visible; }
-.lp-ai-header { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 14px 18px; color: #fff; background: linear-gradient(120deg,#1b8a63,#125d47); }
-.lp-ai-brand-mark { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(255,255,255,.16); font-size: 25px; }
-.lp-ai-heading { min-width: 0; flex: 1; }
-.lp-ai-heading h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 850; }
-.lp-ai-heading p { margin: 3px 0 0; color: rgba(255,255,255,.82); font-size: 11px; }
-.lp-ai-icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.32); border-radius: 12px; color: #fff; background: rgba(255,255,255,.12); font-size: 25px; cursor: pointer; }
-.lp-ai-toolbar { padding: 14px 16px 10px; border-bottom: 1px solid #e3eee8; background: #fff; }
-.lp-ai-course-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
-.lp-ai-course-tabs button { padding: 9px 10px; border: 1px solid #dce9e2; border-radius: 11px; color: #587167; background: #f6faf8; font-size: 12px; font-weight: 800; cursor: pointer; }
-.lp-ai-course-tabs button.is-active { border-color: #17845e; color: #12684b; background: #e9f8f1; box-shadow: inset 0 0 0 1px rgba(23,132,94,.08); }
-.lp-ai-toolbar-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; color: #527166; font-size: 11px; font-weight: 750; }
-.lp-ai-clear { border: 0; padding: 4px 0; color: #788b83; background: transparent; font-size: 11px; cursor: pointer; }
-.lp-ai-clear:hover { color: #b63d3d; }
-.lp-ai-romaji { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; color: #547268; font-size: 11px; cursor: pointer; }
-.lp-ai-romaji[hidden] { display: none; }
-.lp-ai-romaji input { accent-color: #17845e; }
-.lp-ai-usage { padding: 8px 16px; color: #607d70; background: #f0f8f4; border-bottom: 1px solid #e0eee6; font-size: 11px; }
-.lp-ai-usage.is-empty { color: #a13d31; background: #fff3f0; }
-.lp-ai-messages { display: flex; flex: 1; flex-direction: column; gap: 12px; overflow-y: auto; padding: 18px 15px 22px; overscroll-behavior: contain; }
-.lp-ai-welcome { display: flex; flex-direction: column; align-items: center; margin: auto 0; padding: 18px 7px; text-align: center; }
-.lp-ai-welcome-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 12px; border-radius: 18px; color: #16825d; background: #e0f5e9; font-size: 28px; }
-.lp-ai-welcome h3 { margin: 0; color: #17382e; font-size: 16px; font-weight: 850; }
-.lp-ai-welcome p { max-width: 330px; margin: 8px 0 0; color: #6a8177; font-size: 12px; line-height: 1.65; }
-.lp-ai-suggestions { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 340px; margin-top: 18px; }
-.lp-ai-suggestion { padding: 10px 12px; border: 1px solid #dcece3; border-radius: 12px; color: #2b6951; background: #fff; text-align: left; font-size: 11px; line-height: 1.45; cursor: pointer; transition: background .15s ease,border-color .15s ease; }
-.lp-ai-suggestion:hover { border-color: #87c9a9; background: #f0faf4; }
-.lp-ai-message { display: flex; width: 100%; }
-.lp-ai-message-user { justify-content: flex-end; }
-.lp-ai-message-assistant { justify-content: flex-start; }
-.lp-ai-bubble { max-width: 88%; padding: 11px 13px; border: 1px solid #e1ece5; border-radius: 15px 15px 15px 5px; color: #24483a; background: #fff; box-shadow: 0 3px 10px rgba(20,65,46,.04); font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-.lp-ai-message-user .lp-ai-bubble { border-color: #c1e9d2; border-radius: 15px 15px 5px 15px; color: #124f39; background: #e7f7ed; }
-.lp-ai-bubble.is-error { border-color: #f1c9c2; color: #963c32; background: #fff5f3; }
-.lp-ai-message.is-loading .lp-ai-bubble { color: #71867c; }
-.lp-ai-login-notice { margin: 0 16px 12px; padding: 14px; border: 1px solid #d4eade; border-radius: 14px; color: #315d49; background: #eff9f3; }
-.lp-ai-login-notice[hidden] { display: none; }
-.lp-ai-login-notice strong { display: block; font-size: 12px; }
-.lp-ai-login-notice p { margin: 5px 0 10px; color: #6a8177; font-size: 11px; line-height: 1.5; }
-.lp-ai-login-notice a { display: inline-flex; padding: 8px 11px; border-radius: 9px; color: #fff; background: #17845e; font-size: 11px; font-weight: 800; text-decoration: none; }
-.lp-ai-composer { display: grid; grid-template-columns: 1fr 42px; gap: 8px; padding: 12px 14px 8px; border-top: 1px solid #e1ece5; background: #fff; }
-.lp-ai-composer[hidden] { display: none; }
-.lp-ai-composer textarea { width: 100%; min-height: 42px; max-height: 120px; resize: vertical; padding: 11px 12px; border: 1px solid #d8e7de; border-radius: 13px; outline: none; color: #17382e; background: #f9fcfa; font: inherit; font-size: 12px; line-height: 1.5; }
-.lp-ai-composer textarea:focus { border-color: #38a879; box-shadow: 0 0 0 3px rgba(56,168,121,.12); }
-.lp-ai-composer textarea:disabled { opacity: .65; }
-#lp-ai-send { display: grid; place-items: center; align-self: end; width: 42px; height: 42px; border: 0; border-radius: 13px; color: #fff; background: #17845e; font-size: 19px; cursor: pointer; }
-#lp-ai-send:disabled { opacity: .5; cursor: wait; }
-.lp-ai-composer-hint { grid-column: 1/-1; margin: 0; color: #94a59c; font-size: 10px; }
-.lp-ai-footer { padding: 8px 14px 12px; color: #93a39b; background: #fff; text-align: center; font-size: 9px; }
-html.dark #lp-ai-root .lp-ai-drawer { color: #dcece4; background: #10251d; border-color: #294438; }
-html.dark #lp-ai-root .lp-ai-toolbar, html.dark #lp-ai-root .lp-ai-composer, html.dark #lp-ai-root .lp-ai-footer { background: #142c22; border-color: #294438; }
-html.dark #lp-ai-root .lp-ai-course-tabs button { border-color: #315344; color: #b5cbbf; background: #1b382b; }
-html.dark #lp-ai-root .lp-ai-course-tabs button.is-active { border-color: #47b987; color: #a7edc8; background: #1a4a35; }
-html.dark #lp-ai-root .lp-ai-toolbar-meta, html.dark #lp-ai-root .lp-ai-romaji, html.dark #lp-ai-root .lp-ai-usage { color: #adc8ba; }
-html.dark #lp-ai-root .lp-ai-usage { border-color: #294438; background: #183428; }
-html.dark #lp-ai-root .lp-ai-welcome h3 { color: #e1f3e8; }
-html.dark #lp-ai-root .lp-ai-welcome p { color: #a6bdb0; }
-html.dark #lp-ai-root .lp-ai-welcome-icon { color: #a4ebc5; background: #1c4b36; }
-html.dark #lp-ai-root .lp-ai-suggestion { border-color: #315344; color: #b7e4cb; background: #183428; }
-html.dark #lp-ai-root .lp-ai-suggestion:hover { background: #204633; }
-html.dark #lp-ai-root .lp-ai-bubble { border-color: #315344; color: #d8e9df; background: #1b382b; }
-html.dark #lp-ai-root .lp-ai-message-user .lp-ai-bubble { border-color: #286344; color: #d6f6e2; background: #1d5037; }
-html.dark #lp-ai-root .lp-ai-composer textarea { border-color: #315344; color: #e0eee6; background: #10251d; }
-html.dark #lp-ai-root .lp-ai-login-notice { border-color: #315344; color: #d5eee0; background: #1a3a2a; }
-html.dark #lp-ai-root .lp-ai-login-notice p { color: #abc5b6; }
-@media (max-width: 600px) {
-  .lp-ai-launch { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); padding: 11px 15px; }
-  .lp-ai-drawer { top: auto; bottom: 0; width: 100%; height: min(92dvh, 820px); border: 1px solid #d7e9df; border-bottom: 0; border-radius: 20px 20px 0 0; transform: translateY(105%); }
-  .lp-ai-drawer.is-open { transform: translateY(0); }
-  .lp-ai-header { min-height: 68px; padding-top: max(12px, env(safe-area-inset-top)); }
-  .lp-ai-footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+/* LanguagePark AI Learning Assistant — contextual controls only; no floating chatbot. */
+.lp-ai-explain-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 8px 11px;
+  border: 1px solid #a7dfc2;
+  border-radius: 11px;
+  color: #126747;
+  background: #effaf3;
+  font: 750 11px/1.35 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
 }
+.lp-ai-explain-button:hover:not(:disabled) {
+  border-color: #48b987;
+  background: #e1f6e9;
+  transform: translateY(-1px);
+}
+.lp-ai-explain-button:focus-visible {
+  outline: 3px solid rgba(45, 168, 112, .3);
+  outline-offset: 2px;
+}
+.lp-ai-explain-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+.lp-ai-explain-result {
+  margin-top: 9px;
+  padding: 11px 12px;
+  border: 1px solid #cde9d8;
+  border-radius: 12px;
+  color: #234b38;
+  background: #f5fbf6;
+  font: 400 12px/1.7 Inter, system-ui, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lp-ai-explain-result[hidden] { display: none; }
+.lp-ai-explain-answer { white-space: pre-wrap; }
+.lp-ai-explain-quota {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #dceee2;
+  color: #64816f;
+  font-size: 10px;
+  font-weight: 700;
+}
+.lp-ai-explain-error { color: #9b4037; }
+.lp-ai-inline-login { margin: 8px 0 0; color: #5e7568; font-size: 11px; }
+.lp-ai-inline-login a { color: #16794f; font-weight: 800; text-decoration: underline; }
+html.dark .lp-ai-explain-button {
+  border-color: #286b4b;
+  color: #a7efc5;
+  background: #153a29;
+}
+html.dark .lp-ai-explain-button:hover:not(:disabled) {
+  border-color: #3d9b6d;
+  background: #1b4a34;
+}
+html.dark .lp-ai-explain-result {
+  border-color: #315b43;
+  color: #d9eee0;
+  background: #142d20;
+}
+html.dark .lp-ai-explain-quota { border-color: #315b43; color: #a6c8b1; }
+html.dark .lp-ai-inline-login { color: #b6cbbd; }
+html.dark .lp-ai-inline-login a { color: #9ce3b9; }
 @media (prefers-reduced-motion: reduce) {
-  .lp-ai-drawer, .lp-ai-launch { transition: none; }
+  .lp-ai-explain-button { transition: none; }
 }

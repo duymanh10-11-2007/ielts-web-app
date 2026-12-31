@@ -44,7 +44,7 @@ Mở bằng máy chủ tĩnh/Live Server hoặc deploy HTTPS. Không nên mở t
 - Tên hiển thị đã được đổi sang LanguagePark. Các tên khóa học English Path, HSK Path và Japanese Path vẫn được giữ để phân biệt nội dung từng ngôn ngữ.
 - Các khóa `localStorage`, định danh dữ liệu sao lưu và cấu hình Neon được giữ nguyên để tránh làm mất dữ liệu hoặc phá vỡ tương thích với các bản trước.
 - `neon-client.js` vẫn dùng cấu hình endpoint backend có sẵn trong dự án; gói này không thay đổi thông tin kết nối backend.
-- Service Worker chuyển sang cache `languagepark-pwa-14-share-preview` và dọn các cache cũ có tiền tố `ieltspath-` khi kích hoạt phiên bản mới.
+- Service Worker chuyển sang cache `languagepark-pwa-16-contextual-ai` và dọn các cache cũ có tiền tố `ieltspath-` khi kích hoạt phiên bản mới.
 - Khi đổi tên miền Render sau này, cập nhật `canonical`, `og:url`, `og:image`, `og:image:secure_url` và `twitter:image` trên `index.html`, `zh.html` và `jp.html` cho khớp tên miền mới. Nếu thay ảnh chia sẻ, nên đổi tên file ảnh để tránh nền tảng tiếp tục dùng bản cache cũ.
 
 ## Các khu vực học
@@ -64,11 +64,11 @@ Trang tiếng Nhật có điều hướng 6 khu vực: Lộ trình, Kana, Từ v
 Tiến độ tiếng Nhật lưu riêng trong `localStorage` bằng khóa `jp_path_progress_v1`, có thể xuất/nhập JSON; chưa tự đồng bộ lên Neon trong bản này.
 
 
-## LanguagePark AI Tutor (Giai đoạn 0 + 1)
+## LanguagePark AI Learning Assistant
 
-- Giao diện trò chuyện dùng chung cho English, HSK và Japanese Path: `assets/css/ai-tutor.css`, `assets/js/shared/ai-client.js`, `assets/js/shared/ai-tutor.js`.
+- Trợ giảng AI theo ngữ cảnh xuất hiện cạnh câu trả lời sai; không có chatbot hỏi tự do hoặc nút AI nổi cố định: `assets/css/ai-tutor.css`, `assets/js/shared/ai-client.js`, `assets/js/shared/ai-tutor.js`.
 - Backend Node.js/Express nằm trong `ai-service/`, triển khai thành Render Web Service riêng.
-- Chạy SQL `ai-service/sql/001_ai_tutor.sql` trong Neon SQL Editor trước khi bật AI.
+- Bảng `ai_messages` và `ai_usage_daily` đã được tạo. Trước khi chạy Backend phiên bản này, chạy thêm `ai-service/sql/002_ai_tutor_system_limits.sql` trong Neon SQL Editor.
 - Hướng dẫn Render, Neon và OpenAI API: `ai-service/README.md`.
 - Frontend mặc định gọi `https://languagepark-ai-tutor.onrender.com`; nếu đổi tên Render service, cập nhật `API_BASE` trong `assets/js/shared/ai-client.js`.
 - Không đưa `OPENAI_API_KEY`, `DATABASE_URL` hoặc `.env` lên GitHub.

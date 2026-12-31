@@ -535,7 +535,7 @@
     document.querySelectorAll('[data-grammar-filter]').forEach((button) => button.classList.toggle('is-active', button.getAttribute('data-grammar-filter') === grammarFilter));
   }
 
-  function gradeChoice(buttons, chosenIndex, answerIndex, feedback, explanation) {
+  function gradeChoice(buttons, chosenIndex, answerIndex, feedback, explanation, aiContext = null) {
     let correct = chosenIndex === answerIndex;
     buttons.forEach((button) => {
       const answerAttribute = ['data-lesson-answer', 'data-grammar-answer', 'data-listen-answer', 'data-reading-answer'].find((name) => button.hasAttribute(name));
@@ -548,6 +548,16 @@
       feedback.classList.remove('hidden');
       feedback.classList.add(correct ? 'is-correct' : 'is-wrong');
       feedback.textContent = `${correct ? 'Chính xác! ' : 'Chưa đúng. '}${explanation || ''}`;
+      feedback.querySelectorAll('.lp-ai-explain-button, .lp-ai-explain-result').forEach((node) => node.remove());
+      if (!correct && aiContext && global.LanguageParkAI) {
+        global.LanguageParkAI.mountExplainButton(feedback, {
+          course: 'jp', activity: aiContext.activity || 'quiz', question: aiContext.question,
+          selectedAnswer: aiContext.options && aiContext.options[chosenIndex],
+          correctAnswer: aiContext.options && aiContext.options[answerIndex],
+          lessonExplanation: aiContext.explanation || explanation || '',
+          sourceText: aiContext.sourceText || '', relatedContent: aiContext.relatedContent || ''
+        });
+      }
     }
     return correct;
   }
@@ -571,7 +581,10 @@
     const item = DATA.listening[currentListeningIndex % DATA.listening.length];
     if (!item || !Number.isInteger(index) || index < 0 || index >= item.options.length) return;
     listeningAnswered = true;
-    const correct = gradeChoice([...$('jp-listen-options').querySelectorAll('[data-listen-answer]')], index, item.answer, $('jp-listen-feedback'), item.vi);
+    const correct = gradeChoice([...$('jp-listen-options').querySelectorAll('[data-listen-answer]')], index, item.answer, $('jp-listen-feedback'), item.vi, {
+      activity: 'listening', question: item.question, options: item.options,
+      explanation: item.vi, sourceText: `${item.jp} ${item.reading || ''}`, relatedContent: 'Japanese Path · Listening'
+    });
     $('jp-listen-script').classList.remove('hidden');
     if (correct) state.correctAnswers += 1;
     recordActivity('practice');
@@ -645,6 +658,22 @@
       const correct = answered && previous === question.answer;
       return `<div class="space-y-2"><p class="text-[11px] font-extrabold">${index + 1}. ${esc(question.q)}</p><div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${question.options.map((option, optionIndex) => `<button type="button" class="jp-quiz-option ${answered && optionIndex === question.answer ? 'is-correct' : ''} ${answered && optionIndex === previous && !correct ? 'is-wrong' : ''}" data-reading-question="${index}" data-reading-answer="${optionIndex}" ${answered ? 'disabled' : ''}>${esc(option)}</button>`).join('')}</div><div class="${answered ? '' : 'hidden'} jp-feedback ${answered ? (correct ? 'is-correct' : 'is-wrong') : ''}" id="jp-reading-feedback-${index}" role="status">${answered ? `${correct ? 'Chính xác! ' : 'Chưa đúng. '}${esc(question.explain)}` : ''}</div></div>`;
     }).join('');
+
+    if (global.LanguageParkAI) {
+      DATA.reading.questions.forEach((question, index) => {
+        const picked = state.readingAnswers[index];
+        if (picked === undefined || Number(picked) === Number(question.answer)) return;
+        const feedback = $(`jp-reading-feedback-${index}`);
+        const host = feedback && feedback.parentElement;
+        if (!host) return;
+        global.LanguageParkAI.mountExplainButton(host, {
+          course: 'jp', activity: 'reading', question: question.q,
+          selectedAnswer: question.options[picked], correctAnswer: question.options[question.answer],
+          lessonExplanation: question.explain || '', sourceText: DATA.reading.jp || '',
+          relatedContent: DATA.reading.title || ''
+        });
+      });
+    }
   }
 
   function answerReading(questionIndex, answerIndex) {
@@ -842,7 +871,10 @@
         const container = item && $(`jp-grammar-quiz-${item.id}`);
         if (!item || !container || container.getAttribute('data-answered') === '1') return;
         container.setAttribute('data-answered', '1');
-        const correct = gradeChoice([...container.querySelectorAll('[data-grammar-answer]')], Number(grammarAnswer.getAttribute('data-grammar-answer')), item.quiz.answer, $(`jp-grammar-feedback-${item.id}`), item.quiz.explain);
+        const correct = gradeChoice([...container.querySelectorAll('[data-grammar-answer]')], Number(grammarAnswer.getAttribute('data-grammar-answer')), item.quiz.answer, $(`jp-grammar-feedback-${item.id}`), item.quiz.explain, {
+          activity: 'grammar', question: item.quiz.q, options: item.quiz.options,
+          explanation: item.quiz.explain, relatedContent: `${item.title} · ${item.pattern}`
+        });
         if (correct) state.correctAnswers += 1;
         recordActivity('practice');
         return;
@@ -886,7 +918,10 @@
       group.setAttribute('data-answered', '1');
       const chosen = Number(button.getAttribute('data-lesson-answer'));
       const feedback = $('jp-lesson-quiz-feedback');
-      const correct = gradeChoice([...group.querySelectorAll('[data-lesson-answer]')], chosen, lesson.quiz.answer, feedback, lesson.quiz.explain);
+      const correct = gradeChoice([...group.querySelectorAll('[data-lesson-answer]')], chosen, lesson.quiz.answer, feedback, lesson.quiz.explain, {
+        activity: 'quiz', question: lesson.quiz.q, options: lesson.quiz.options,
+        explanation: lesson.quiz.explain, relatedContent: `${lesson.title} · ${lesson.content || ''}`
+      });
       if (correct) state.correctAnswers += 1;
       recordActivity('practice');
     });

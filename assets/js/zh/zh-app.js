@@ -649,6 +649,15 @@
         ? 'text-xs rounded-xl px-3 py-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200'
         : 'text-xs rounded-xl px-3 py-2 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200';
       exp.textContent = (ok ? 'Chính xác! ' : 'Chưa đúng. ') + (q.explain || '');
+      exp.querySelectorAll('.lp-ai-explain-button, .lp-ai-explain-result').forEach((node) => node.remove());
+      if (!ok && window.LanguageParkAI) {
+        window.LanguageParkAI.mountExplainButton(exp, {
+          course: 'zh', activity: 'quiz', question: q.q,
+          selectedAnswer: q.options[oi], correctAnswer: q.options[Number(q.answer)],
+          lessonExplanation: q.explain || '',
+          relatedContent: `${lesson.title || ''} · ${(lesson.keyPoints || []).slice(0, 3).join('；')}`
+        });
+      }
     }
   }
 
@@ -1715,9 +1724,30 @@
                   class="w-full text-left px-3 py-2 rounded-xl border text-xs transition-all ${cls}">${esc(opt)}</button>`;
               }).join('')}
             </div>
-            ${picked != null ? `<div class="text-[11px] rounded-xl px-2.5 py-1.5 ${isCorrect ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}">${isCorrect ? '✓ Đúng! ' : 'Chưa đúng. '}${esc(q.explain || '')}</div>` : ''}
+            ${picked != null ? `<div id="zh-rd-ai-feedback-${qi}" class="text-[11px] rounded-xl px-2.5 py-1.5 ${isCorrect ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'}">${isCorrect ? '✓ Đúng! ' : 'Chưa đúng. '}${esc(q.explain || '')}</div>` : ''}
           </div>`;
       }).join('');
+
+      if (window.LanguageParkAI) {
+        (rd.questions || []).forEach((q, qi) => {
+          const picked = savedAns[qi];
+          if (picked == null || Number(picked) === Number(q.answer)) return;
+          const feedback = document.getElementById(`zh-rd-ai-feedback-${qi}`);
+          const host = feedback && feedback.parentElement;
+          if (!host) return;
+          window.LanguageParkAI.mountExplainButton(host, {
+            course: 'zh', activity: 'reading', question: q.q,
+            selectedAnswer: q.options[picked], correctAnswer: q.options[Number(q.answer)],
+            lessonExplanation: q.explain || '',
+            sourceText: (rd.paragraphs || []).map((paragraph) =>
+              Array.isArray(paragraph)
+                ? paragraph.map((pair) => Array.isArray(pair) ? pair[0] : '').join('')
+                : ''
+            ).join('\n'),
+            relatedContent: rd.title || ''
+          });
+        });
+      }
     }
     setText('zh-rd-score', `${correctCnt}/${(rd.questions || []).length} đúng`);
   }

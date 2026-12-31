@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Authenticated AI Tutor API for LanguagePark",
+  "description": "Authenticated contextual AI learning assistant for LanguagePark",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check ../assets/js/shared/ai-client.js && node --check ../assets/js/shared/ai-tutor.js && node --check ../assets/js/en/roadmap.js && node --check ../assets/js/en/listening.js && node --check ../assets/js/en/reading-writing.js && node --check ../assets/js/zh/zh-app.js && node --check ../assets/js/jp/jp-app.js"
   },
   "dependencies": {
     "express": "^5.1.0",

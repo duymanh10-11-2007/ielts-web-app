@@ -1,6 +1,6 @@
 /* sw.js — Network-first for HTML/JS/CSS/manifest, stale-while-revalidate for static assets.
-   AI API is cross-origin and never enters this cache. Same-origin /api/* and /auth/* are bypassed. */
-const CACHE_NAME = 'languagepark-pwa-15-ai-tutor';
+   Contextual AI API is cross-origin and never enters this cache. Same-origin /api/* and /auth/* are bypassed. */
+const CACHE_NAME = 'languagepark-pwa-16-contextual-ai';
 const PRECACHE = [
   './',
   './index.html',

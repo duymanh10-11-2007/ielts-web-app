@@ -47,9 +47,25 @@
             } else if (picked === oIndex) cls = 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40';
             return `<label class="flex items-start gap-2 rounded-lg border p-2 text-xs cursor-pointer ${cls}"><input type="radio" name="ls-q-${qIndex}" value="${oIndex}" ${picked === oIndex ? 'checked' : ''} ${saved && saved.submitted ? 'disabled' : ''} class="mt-0.5"><span>${escapeHtml(opt)}</span></label>`;
           }).join('')}</div>
-          ${saved && saved.submitted ? `<p class="text-xs ${picked === q.answer ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}"><b>${picked === q.answer ? 'Đúng.' : `Đáp án: ${escapeHtml(q.options[q.answer])}.`}</b> ${escapeHtml(q.explain)}</p>` : ''}
+          ${saved && saved.submitted ? `<p id="ls-ai-feedback-${qIndex}" class="text-xs ${picked === q.answer ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}"><b>${picked === q.answer ? 'Đúng.' : `Đáp án: ${escapeHtml(q.options[q.answer])}.`}</b> ${escapeHtml(q.explain)}</p>` : ''}
         </div>`;
       }).join('');
+
+      if (saved && saved.submitted && window.LanguageParkAI) {
+        item.questions.forEach((q, qIndex) => {
+          const picked = selected[qIndex];
+          if (picked === undefined || Number(picked) === Number(q.answer)) return;
+          const feedback = document.getElementById(`ls-ai-feedback-${qIndex}`);
+          const host = feedback && feedback.parentElement;
+          if (!host) return;
+          window.LanguageParkAI.mountExplainButton(host, {
+            course: 'en', activity: 'listening', question: q.question,
+            selectedAnswer: q.options[picked], correctAnswer: q.options[q.answer],
+            lessonExplanation: q.explain || '', sourceText: item.transcript || '',
+            relatedContent: `${item.title || ''} · IELTS Listening Part ${item.part || ''}`
+          });
+        });
+      }
       const transcript = document.getElementById('ls-transcript');
       transcript.textContent = `Transcript · ${item.title}\n\n${item.transcript}`;
       if (!transcript.dataset.revealed) transcript.classList.add('hidden');

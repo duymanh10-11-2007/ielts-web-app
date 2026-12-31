@@ -1,154 +1,107 @@
-# LanguagePark AI Tutor — hướng dẫn cài đặt Giai đoạn 0 + 1
+# LanguagePark AI — trợ giảng theo ngữ cảnh
 
-Tài liệu này đi kèm bản cập nhật dự án. Làm đúng thứ tự bên dưới; giao diện chat có thể xuất hiện sau khi Static Site deploy, nhưng AI chỉ trả lời khi Web Service, OpenAI và Neon được cấu hình đầy đủ.
+## 1. Thay đổi đã chốt
 
-## A. Những gì đã được thêm vào dự án
+LanguagePark **không còn chatbot hỏi đáp tự do** và không còn nút AI nổi cố định trên màn hình.
 
-### Trên website (frontend)
+AI chỉ xuất hiện bên cạnh một câu trả lời sai trong hoạt động học. Người học phải chủ động nhấn **“AI giải thích lỗi sai này”**. Nếu không nhấn nút, website không gọi OpenAI.
 
-- `assets/css/ai-tutor.css`: giao diện Drawer trượt bên phải, màu xanh LanguagePark, hỗ trợ sáng/tối và điện thoại.
-- `assets/js/shared/ai-client.js`: lấy JWT từ Neon Auth, gọi API Proxy và đọc câu trả lời streaming.
-- `assets/js/shared/ai-tutor.js`: cửa sổ chat chung cho English / 中文 / 日本語, lịch sử riêng theo ngôn ngữ, xóa hội thoại và tùy chọn Romaji cho Japanese Path.
-- `assets/js/shared/neon-client.js`: bổ sung hàm công khai `getAccessToken()` để lấy JWT ngắn hạn do Neon Auth cấp; không lưu khóa API AI ở frontend.
-- `index.html`, `zh.html`, `jp.html`: nạp CSS và JavaScript AI Tutor.
-- `sw.js`: tăng phiên bản cache và đưa các file AI Tutor vào precache. API AI không được đưa vào cache.
+Các điểm đã tích hợp trong bản này:
 
-### Trên backend
+- English / IELTS: quiz bài học, Reading và Listening.
+- 中文 / HSK: quiz bài học và câu hỏi Reading.
+- 日本語 / JLPT: quiz bài học, Grammar, Listening và Reading.
 
-Thư mục `ai-service/` là một Node.js + Express Web Service riêng. Backend:
+AI giải thích ngắn bằng tiếng Việt. Với HSK, câu trả lời được hướng dẫn kèm chữ Hán và Pinyin có dấu thanh; với JLPT, ưu tiên Kanji và cách đọc Hiragana/Furigana khi có dữ kiện.
 
-1. Xác minh JWT Neon Auth bằng JWKS, issuer, audience và EdDSA.
-2. Lấy `user_id` từ claim `sub`, không nhận `user_id` từ trình duyệt.
-3. Chỉ cho phép origin được liệt kê trong `ALLOWED_ORIGINS`.
-4. Đọc role từ `public.user_profiles`; không tìm thấy profile thì áp dụng hạn mức MEMBER.
-5. Giới hạn mặc định 15 lượt/ngày cho MEMBER và 60 lượt/ngày cho ADMIN.
-6. Gọi OpenAI Responses API và stream câu trả lời về Drawer.
-7. Lưu lịch sử theo `user_id + course + session_id`; EN, ZH và JP không trộn hội thoại.
-8. Lưu tổng lượt và token theo ngày Việt Nam trong `ai_usage_daily`.
+## 2. Hạn mức và bảo vệ chi phí
 
-## B. Làm theo thứ tự này
+Mặc định trong Backend:
 
-### Bước 1 — Sao lưu dự án
+| Kiểm soát | Mặc định |
+|---|---:|
+| Mỗi tài khoản | 5 lượt/ngày |
+| Toàn bộ LanguagePark | 10 lượt/ngày |
+| Ngữ cảnh gửi lên | Tối đa 3.600 ký tự |
+| Đầu ra AI | Tối đa 250 token |
+| Giới hạn theo IP | 20 yêu cầu / 15 phút |
 
-Trước khi ghi đè file, tạo một bản sao thư mục dự án hiện tại. Không xóa repository GitHub hoặc thay đổi cấu hình Static Site đang chạy.
+Hạn mức tài khoản dùng chung IELTS, HSK và JLPT. Backend kiểm tra JWT, sau đó đặt chỗ đồng thời cho cả quota tài khoản và quota toàn hệ thống trong Neon. Nếu không đặt được lượt, database lỗi, hoặc OpenAI chưa cấu hình thì backend dừng trước khi gọi OpenAI.
 
-### Bước 2 — Chạy SQL trong Neon
+Không có tự động retry ở OpenAI SDK. Một lượt đã đặt chỗ vẫn bị tính nếu nhà cung cấp gặp lỗi, vì không thể chắc chắn request đã được xử lý hay chưa. Điều này tránh người dùng bấm gửi lặp lại nhiều lần và phát sinh các request tính phí ngoài dự kiến.
 
-1. Đăng nhập Neon Console và mở đúng project/branch/database mà LanguagePark hiện tại đang dùng.
-2. Mở **SQL Editor**.
-3. Mở file `ai-service/sql/001_ai_tutor.sql` trong VS Code.
-4. Copy toàn bộ nội dung, dán vào SQL Editor và chạy một lần.
-5. Xác nhận hai bảng `public.ai_messages` và `public.ai_usage_daily` đã được tạo.
+Các hạn mức làm giảm rủi ro nhưng không thể cam kết chi phí chính xác tuyệt đối. Khi bật API thật, hãy đặt mức chi tiêu dự án thấp trên OpenAI Platform và theo dõi Usage.
 
-SQL bật Row Level Security và không tạo policy truy cập từ trình duyệt. Backend dùng `DATABASE_URL` phía máy chủ để đọc/ghi các bảng này. Không tạo API key ở frontend.
+## 3. Cấu hình Neon — việc cần làm trước khi bật OpenAI
 
-### Bước 3 — Đưa bản cập nhật lên GitHub
+Bảng `ai_usage_daily` và `ai_messages` ban đầu đã được tạo. Bản trợ giảng theo ngữ cảnh này không còn lưu lịch sử hội thoại; bảng `ai_messages` được giữ lại nhưng không sử dụng.
 
-1. Giải nén `LanguagePark_AI_Tutor_Phase0_1_Patch.zip`.
-2. Chép các file/thư mục bên trong vào thư mục gốc repository LanguagePark, giữ đúng cấu trúc và cho phép ghi đè file trùng tên.
-3. Kiểm tra repository có thư mục `ai-service/` và các file `assets/js/shared/ai-client.js`, `assets/js/shared/ai-tutor.js`, `assets/css/ai-tutor.css`.
-4. Commit và Push lên GitHub như các lần cập nhật website trước.
-5. Render Static Site sẽ tự deploy các thay đổi frontend nếu đã bật Auto-Deploy.
+Cần tạo thêm bảng giới hạn toàn hệ thống:
 
-### Bước 4 — Tạo OpenAI API Key
+1. Mở Neon Console → đúng project, branch và database của LanguagePark → SQL Editor.
+2. Mở file `ai-service/sql/002_ai_tutor_system_limits.sql`.
+3. Chạy toàn bộ nội dung file.
+4. Kiểm tra bằng câu lệnh:
 
-1. Mở https://platform.openai.com/api-keys và đăng nhập OpenAI Platform.
-2. Tạo API key mới cho LanguagePark.
-3. Sao chép key và giữ riêng. Không gửi key vào cuộc trò chuyện, không đặt key trong HTML/JS và không commit key lên GitHub.
-4. Kiểm tra API billing/credit trên OpenAI Platform. Chi phí API được tính riêng, không tự động nằm trong gói ChatGPT.
-
-Model mặc định: `gpt-6-luna` (có thể đổi bằng biến `OPENAI_MODEL` trong Render). Model được chọn theo hướng tiết kiệm chi phí cho lượt hỏi học tập ngắn.
-
-### Bước 5 — Lấy DATABASE_URL từ Neon
-
-1. Trên Neon Console, mở project và chọn đúng branch.
-2. Chọn **Connect**.
-3. Chọn database `neondb` và role có quyền tạo/đọc/ghi bảng (thường là role owner được Neon cung cấp).
-4. Sao chép connection string; nên chọn pooled connection string cho dịch vụ web.
-5. Không dán connection string vào source code hoặc GitHub. Chỉ nhập vào biến môi trường của Render ở bước sau.
-
-### Bước 6 — Tạo Render Web Service riêng
-
-Không thay Static Site LanguagePark hiện tại. Tạo thêm một dịch vụ:
-
-1. Render Dashboard → **New** → **Web Service**.
-2. Kết nối đúng repository GitHub của LanguagePark.
-3. Đặt **Name** chính xác là `languagepark-ai-tutor` để URL khớp với frontend: `https://languagepark-ai-tutor.onrender.com`.
-4. Chọn branch đang deploy website (thường là `main`).
-5. **Root Directory**: `ai-service`.
-6. **Runtime**: Node.
-7. **Build Command**: `npm install`.
-8. **Start Command**: `npm start`.
-9. **Health Check Path**: `/health`.
-10. Chọn gói dịch vụ phù hợp rồi tạo Web Service.
-
-Nếu tên `languagepark-ai-tutor` không khả dụng và bạn phải dùng tên khác, sửa `API_BASE` trong `assets/js/shared/ai-client.js` thành URL Web Service mới, rồi push lại Static Site.
-
-### Bước 7 — Điền Environment trên Render
-
-Trong Web Service `languagepark-ai-tutor` → **Environment**, thêm từng biến sau:
-
-| Key | Value |
-|---|---|
-| `OPENAI_API_KEY` | API key vừa tạo ở OpenAI Platform |
-| `OPENAI_MODEL` | `gpt-6-luna` |
-| `DATABASE_URL` | Connection string vừa sao chép từ Neon |
-| `NEON_AUTH_BASE_URL` | `https://ep-weathered-flower-brho3sjp.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth` |
-| `NEON_AUTH_JWKS_URL` | `https://ep-weathered-flower-brho3sjp.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth/.well-known/jwks.json` |
-| `ALLOWED_ORIGINS` | `https://languagepark.onrender.com,http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000,http://127.0.0.1:3000` |
-| `AI_MEMBER_DAILY_LIMIT` | `15` |
-| `AI_ADMIN_DAILY_LIMIT` | `60` |
-| `AI_MAX_MESSAGE_CHARS` | `3000` |
-| `AI_MAX_OUTPUT_TOKENS` | `900` |
-| `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` |
-
-Không cần tự đặt `PORT`; Render tự cấp biến này. Lưu Environment để Render deploy lại.
-
-Nếu Live Server của bạn chạy ở port khác 5500 (xem URL trên trình duyệt), thêm đúng origin đó vào `ALLOWED_ORIGINS`, ví dụ `http://127.0.0.1:5501`.
-
-### Bước 8 — Kiểm tra backend
-
-Sau khi deploy hoàn tất, mở:
-
-`https://languagepark-ai-tutor.onrender.com/health`
-
-Kết quả sẵn sàng có dạng:
-
-```json
-{
-  "ok": true,
-  "service": "languagepark-ai-tutor",
-  "database": true,
-  "openaiConfigured": true,
-  "neonAuthConfigured": true
-}
+```sql
+SELECT to_regclass('public.ai_system_usage_daily') AS ai_system_usage_daily;
 ```
 
-Nếu `ok` là `false`, không bật thử chat vội. Đọc các cờ `database`, `openaiConfigured`, `neonAuthConfigured` để kiểm tra biến môi trường hoặc SQL migration.
+Kết quả phải là `ai_system_usage_daily`. Không cần chạy lại file `001_ai_tutor.sql`.
 
-### Bước 9 — Kiểm tra AI Tutor trên website
+## 4. Backend trên Render
 
-1. Mở `https://languagepark.onrender.com/` và đăng nhập tài khoản LanguagePark.
-2. Nhấn nút xanh **AI Tutor** ở góc dưới bên phải.
-3. Drawer AI Tutor trượt vào từ bên phải.
-4. Tab `EN`, `中文`, `日本語` để đổi môn học. Mỗi ngôn ngữ có lịch sử riêng.
-5. Thử câu hỏi gợi ý. English giải thích tiếng Việt và kèm IPA cho từ mới; Chinese hiển thị chữ Hán/Pinyin/Hán-Việt khi phù hợp; Japanese hiển thị Kanji và cách đọc Hiragana/Furigana. Có thể bật **Kèm Romaji** trong tab Japanese.
-6. Xem số lượt còn lại trong ngày ở dòng trạng thái bên dưới thanh chọn khóa học.
-7. Nút **Xóa chat** xóa lịch sử của phiên hiện tại và ngôn ngữ đang chọn.
+Tạo một Web Service riêng:
 
-## C. Lỗi thường gặp
+| Trường | Giá trị |
+|---|---|
+| Name | `languagepark-ai-tutor` |
+| Runtime | Node |
+| Branch | `main` |
+| Root Directory | `ai-service` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Health Check Path | `/healthz` |
 
-- **`404` hoặc không kết nối được:** kiểm tra Web Service đã deploy và URL trong `API_BASE` có đúng tên service.
-- **`503` / health `database: false`:** kiểm tra `DATABASE_URL`, đúng branch/database, và đã chạy SQL migration.
-- **`503` / `openaiConfigured: false`:** kiểm tra `OPENAI_API_KEY` trong Environment của Web Service.
-- **`503` / `neonAuthConfigured: false`:** kiểm tra hai biến `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`.
-- **`401` khi chat:** đăng nhập lại LanguagePark; token Neon Auth ngắn hạn được làm mới khi cần.
-- **`403 Origin`:** thêm origin đúng (gồm scheme và port, không thêm dấu `/` cuối) vào `ALLOWED_ORIGINS`.
-- **`429`:** đã hết lượt theo ngày hoặc gửi quá nhanh. Hạn mức mặc định là 15 MEMBER / 60 ADMIN mỗi ngày theo giờ Việt Nam.
-- **Lần đầu phản hồi chậm:** Web Service có thể đang khởi động lại sau thời gian không hoạt động; chờ giao diện báo lỗi/hoàn tất rồi thử gửi lại một lần.
+Chọn gói Free trong giai đoạn thử nghiệm nếu tài khoản Render còn cho phép. Gói Free có thể ngủ khi không có truy cập; đây là giới hạn vận hành của Render, không phải lỗi AI.
 
-## D. Phạm vi hiện tại
+## 5. Environment Variables trên Render
 
-Đã làm Giai đoạn 0 và nền tảng Giai đoạn 1: drawer, lựa chọn EN/ZH/JP, prompt riêng, JWT validation, CORS, quota, streaming, lịch sử Neon và usage log. Chưa tích hợp ngữ cảnh bài học/Flashcard/Speaking/Writing/Reading (đó là Giai đoạn 2), chưa tạo Learner Snapshot (Giai đoạn 3).
+Thêm các biến sau tại Render → Web Service → Environment:
 
-Đây là bộ khung tích hợp cần triển khai trên tài khoản Render/Neon/OpenAI của chủ dự án. Chưa thể xác nhận chat hoạt động trên domain thật trước khi bạn hoàn tất các bước cấu hình môi trường và deploy.
+| Tên biến | Giá trị |
+|---|---|
+| `DATABASE_URL` | Pooled connection string từ Neon |
+| `NEON_AUTH_BASE_URL` | URL Neon Auth đang dùng trong `assets/js/shared/neon-client.js` |
+| `NEON_AUTH_JWKS_URL` | JWKS URL tương ứng, thường là `${NEON_AUTH_BASE_URL}/.well-known/jwks.json` |
+| `ALLOWED_ORIGINS` | `https://languagepark.onrender.com` và origin local nếu thật sự cần |
+| `AI_DAILY_LIMIT` | `5` |
+| `AI_GLOBAL_DAILY_LIMIT` | `10` |
+| `AI_MAX_CONTEXT_CHARS` | `3600` |
+| `AI_MAX_OUTPUT_TOKENS` | `250` |
+| `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` |
+| `OPENAI_API_KEY` | Để trống trong lúc kiểm tra ban đầu |
+| `OPENAI_MODEL` | Để trống trong lúc kiểm tra ban đầu |
+
+**Chưa nhập API Key OpenAI ở giai đoạn này.** Code không có model mặc định; khi cả `OPENAI_API_KEY` và `OPENAI_MODEL` chưa được khai báo, Backend trả về trạng thái chưa cấu hình và không gọi OpenAI.
+
+Không bao giờ đưa `OPENAI_API_KEY` hoặc `DATABASE_URL` vào HTML, JavaScript frontend, ảnh chụp hoặc GitHub.
+
+## 6. Kiểm tra trước khi bật AI thật
+
+- `/healthz` phải trả HTTP 200 để Render biết tiến trình đang chạy.
+- `/health` sẽ chưa sẵn sàng khi chưa nhập OpenAI API Key/model. Đây là trạng thái có chủ ý ở bước đầu.
+- Xác nhận Neon đã có bảng `ai_usage_daily` và `ai_system_usage_daily`.
+- Xác nhận `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` và `DATABASE_URL` lấy từ đúng project/branch.
+- Kiểm tra frontend không còn nút AI nổi và không còn ô chat tự do; chỉ có nút giải thích cạnh đáp án sai.
+
+Chỉ sau khi các bước trên đã được xác nhận mới chọn model trong danh mục OpenAI hiện hành, đặt `OPENAI_MODEL`, thêm API Key và bật AI thật. Không chọn model ID từ tài liệu cũ hoặc tự đoán tên model.
+
+## 7. API hiện tại
+
+- `GET /healthz`: liveness check cho Render.
+- `GET /health`: kiểm tra cấu hình dịch vụ.
+- `GET /api/ai/usage`: đọc hạn mức của tài khoản đã đăng nhập.
+- `POST /api/ai/explain`: giải thích một đáp án sai với ngữ cảnh có giới hạn.
+
+Endpoint chat tự do, lịch sử chat và giao diện composer đã được loại bỏ khỏi luồng frontend/backend hiện tại.
