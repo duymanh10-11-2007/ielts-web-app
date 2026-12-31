@@ -29,6 +29,36 @@
   ];
   const flattenKana = (rows, type) => rows.flatMap(([group, items]) => items.map(([char, romaji]) => ({ char, romaji, group, type })));
 
+  // Âm đục, âm bán đục và âm ghép thường gặp sau khi đã thuộc 46 kana cơ bản.
+  const hiraganaExtendedRows = [
+    ['Âm đục · G', [['が','ga'],['ぎ','gi'],['ぐ','gu'],['げ','ge'],['ご','go']]],
+    ['Âm đục · Z', [['ざ','za'],['じ','ji'],['ず','zu'],['ぜ','ze'],['ぞ','zo']]],
+    ['Âm đục · D', [['だ','da'],['ぢ','ji'],['づ','zu'],['で','de'],['ど','do']]],
+    ['Âm đục · B', [['ば','ba'],['び','bi'],['ぶ','bu'],['べ','be'],['ぼ','bo']]],
+    ['Âm bán đục · P', [['ぱ','pa'],['ぴ','pi'],['ぷ','pu'],['ぺ','pe'],['ぽ','po']]],
+    ['Âm ghép · K', [['きゃ','kya'],['きゅ','kyu'],['きょ','kyo']]],
+    ['Âm ghép · S/J', [['しゃ','sha'],['しゅ','shu'],['しょ','sho'],['じゃ','ja'],['じゅ','ju'],['じょ','jo']]],
+    ['Âm ghép · T/CH', [['ちゃ','cha'],['ちゅ','chu'],['ちょ','cho']]],
+    ['Âm ghép · N', [['にゃ','nya'],['にゅ','nyu'],['にょ','nyo']]],
+    ['Âm ghép · H/B/P', [['ひゃ','hya'],['ひゅ','hyu'],['ひょ','hyo'],['びゃ','bya'],['びゅ','byu'],['びょ','byo'],['ぴゃ','pya'],['ぴゅ','pyu'],['ぴょ','pyo']]],
+    ['Âm ghép · M/R', [['みゃ','mya'],['みゅ','myu'],['みょ','myo'],['りゃ','rya'],['りゅ','ryu'],['りょ','ryo']]],
+    ['Âm đặc biệt', [['っ','âm ngắt nhỏ'],['ゃ','ya nhỏ'],['ゅ','yu nhỏ'],['ょ','yo nhỏ']]]
+  ];
+  const katakanaExtendedRows = [
+    ['Âm đục · G', [['ガ','ga'],['ギ','gi'],['グ','gu'],['ゲ','ge'],['ゴ','go']]],
+    ['Âm đục · Z', [['ザ','za'],['ジ','ji'],['ズ','zu'],['ゼ','ze'],['ゾ','zo']]],
+    ['Âm đục · D', [['ダ','da'],['ヂ','ji'],['ヅ','zu'],['デ','de'],['ド','do']]],
+    ['Âm đục · B', [['バ','ba'],['ビ','bi'],['ブ','bu'],['ベ','be'],['ボ','bo']]],
+    ['Âm bán đục · P', [['パ','pa'],['ピ','pi'],['プ','pu'],['ペ','pe'],['ポ','po']]],
+    ['Âm ghép · K', [['キャ','kya'],['キュ','kyu'],['キョ','kyo']]],
+    ['Âm ghép · S/J', [['シャ','sha'],['シュ','shu'],['ショ','sho'],['ジャ','ja'],['ジュ','ju'],['ジョ','jo']]],
+    ['Âm ghép · T/CH', [['チャ','cha'],['チュ','chu'],['チョ','cho']]],
+    ['Âm ghép · N', [['ニャ','nya'],['ニュ','nyu'],['ニョ','nyo']]],
+    ['Âm ghép · H/B/P', [['ヒャ','hya'],['ヒュ','hyu'],['ヒョ','hyo'],['ビャ','bya'],['ビュ','byu'],['ビョ','byo'],['ピャ','pya'],['ピュ','pyu'],['ピョ','pyo']]],
+    ['Âm ghép · M/R', [['ミャ','mya'],['ミュ','myu'],['ミョ','myo'],['リャ','rya'],['リュ','ryu'],['リョ','ryo']]],
+    ['Âm đặc biệt', [['ッ','âm ngắt nhỏ'],['ャ','ya nhỏ'],['ュ','yu nhỏ'],['ョ','yo nhỏ'],['ー','kéo dài âm']]]
+  ];
+
   const lessons = [
     {
       id: 'jp_l1', stage: 'Bắt đầu', title: 'Làm quen với tiếng Nhật', duration: '15 phút',
@@ -209,6 +239,10 @@
     kana: {
       hiragana: flattenKana(hiraganaRows, 'hiragana'),
       katakana: flattenKana(katakanaRows, 'katakana'),
+      extended: {
+        hiragana: flattenKana(hiraganaExtendedRows, 'hiragana'),
+        katakana: flattenKana(katakanaExtendedRows, 'katakana')
+      },
       rows: { hiragana: hiraganaRows.map((r) => r[0]), katakana: katakanaRows.map((r) => r[0]) }
     },
     lessons,

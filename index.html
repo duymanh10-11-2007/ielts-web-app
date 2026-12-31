@@ -19,7 +19,14 @@
           window.__AUTH_PENDING__ = true;
         }
         if (fromApp) {
-          window.history.replaceState({}, '', window.location.pathname);
+          // Bỏ cờ nội bộ app=1 nhưng giữ openAuth/next để luồng đăng nhập
+          // từ trang HSK/Japanese có thể quay lại đúng khóa học sau xác thực.
+          params.delete('app');
+          var remainingQuery = params.toString();
+          var cleanUrl = window.location.pathname
+            + (remainingQuery ? '?' + remainingQuery : '')
+            + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
         }
 
         // 2. Đồng bộ Dark Mode dùng chung với zh.html (ưu tiên app_dark_mode)

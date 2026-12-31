@@ -17,18 +17,22 @@ html.theme-booting *::after {
 /* Bỏ !important để không đè lên md:flex, xl:inline, 2xl:inline, dark:block của Tailwind */
 .hidden { display: none; }
 
-/* Khôi phục điều hướng responsive dự phòng cho CẢ tiếng Anh lẫn tiếng Trung */
+/* Khôi phục điều hướng responsive dự phòng cho tiếng Anh, Trung và Nhật */
 @media (min-width: 768px) {
   nav[aria-label="Điều hướng chính"],
-  nav[aria-label="Điều hướng tiếng Trung"] { display: flex !important; }
+  nav[aria-label="Điều hướng tiếng Trung"],
+  nav[aria-label="Điều hướng tiếng Nhật"] { display: flex !important; }
   nav[aria-label="Điều hướng di động"],
-  nav[aria-label="Điều hướng tiếng Trung di động"] { display: none !important; }
+  nav[aria-label="Điều hướng tiếng Trung di động"],
+  nav[aria-label="Điều hướng tiếng Nhật di động"] { display: none !important; }
 }
 @media (max-width: 767.98px) {
   nav[aria-label="Điều hướng chính"],
-  nav[aria-label="Điều hướng tiếng Trung"] { display: none !important; }
+  nav[aria-label="Điều hướng tiếng Trung"],
+  nav[aria-label="Điều hướng tiếng Nhật"] { display: none !important; }
   nav[aria-label="Điều hướng di động"],
-  nav[aria-label="Điều hướng tiếng Trung di động"] {
+  nav[aria-label="Điều hướng tiếng Trung di động"],
+  nav[aria-label="Điều hướng tiếng Nhật di động"] {
     display: grid !important;
     height: auto !important;
     min-height: 58px;

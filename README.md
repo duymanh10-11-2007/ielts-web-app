@@ -31,6 +31,14 @@ Gói này đã được kiểm tra cú pháp JavaScript, liên kết tài nguyê
 
 ## Japanese Path
 
-Trang tiếng Nhật hiện có 6 khu vực: Lộ trình, Bảng chữ cái, Từ vựng, Ngữ pháp, Luyện tập và Tiến độ. Tiến độ được lưu riêng trong `localStorage` bằng khóa `jp_path_progress_v1`; có thể xuất/nhập JSON. Đọc mẫu dùng Speech Synthesis của trình duyệt; nhận diện phát âm dùng Web Speech Recognition nếu thiết bị hỗ trợ.
+Trang tiếng Nhật được tổ chức theo cùng mô hình điều hướng 6 khu vực như trang HSK: Lộ trình, Kana, Từ vựng, Ngữ pháp, Luyện tập và Tiến độ. Giao diện có điều hướng desktop/mobile, chuyển khóa học, trạng thái tài khoản và đồng bộ giao diện sáng/tối.
 
-Nội dung hiện là bộ nhập môn tự học, định hướng JLPT N5, không phải bộ giáo trình hay ngân hàng đề thi chính thức. Dữ liệu cá nhân vẫn lưu trên trình duyệt hiện tại, chưa đồng bộ qua Neon.
+- `assets/js/jp/jp-data.js`: 10 bài học nhập môn, 46 Hiragana, 46 Katakana, nhóm âm đục/âm bán đục/âm ghép, 60 từ vựng, 14 mẫu ngữ pháp, bài nghe và bài đọc.
+- `assets/js/jp/jp-app.js`: điều khiển tab, lọc chặng, modal bài học, luyện Kana, flashcard lặp lại ngắt quãng, bài tập, sao lưu và phục hồi tiến độ.
+- Tiến độ Nhật lưu riêng trong `localStorage` bằng khóa `jp_path_progress_v1`, có thể xuất/nhập JSON. Không ghi đè dữ liệu IELTS/HSK.
+- Bài nghe ẩn câu gốc và Romaji cho đến khi người học trả lời, để tránh nhìn đáp án trước khi nghe.
+- Giọng đọc dùng Speech Synthesis của trình duyệt; nhận diện câu nói dùng Web Speech Recognition nếu trình duyệt hỗ trợ. Nhận diện văn bản không phải hệ thống chấm phát âm chuyên sâu.
+- Trạng thái tài khoản được đọc từ phiên Neon hiện có. Luồng đăng nhập từ trang Nhật có thể mở modal trên trang IELTS và quay lại `jp.html` sau khi đăng nhập/xác thực OTP.
+- Tiến độ tiếng Nhật vẫn lưu cục bộ bằng `localStorage`; không tự đồng bộ lên Neon trong bản này để tránh ghi đè cấu trúc tiến độ IELTS đang dùng chung API.
+
+Nội dung là bộ học nhập môn định hướng JLPT N5, không phải giáo trình hoặc ngân hàng đề thi chính thức.

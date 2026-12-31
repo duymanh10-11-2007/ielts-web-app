@@ -237,6 +237,17 @@
     if (typeof syncModalScrollLock === 'function') syncModalScrollLock();
   }
 
+
+  function redirectAfterAuthIfRequested() {
+    const next = new URLSearchParams(window.location.search).get('next');
+    // Chỉ cho phép điều hướng đến các trang học cùng domain đã biết.
+    if (next === 'zh.html' || next === 'jp.html') {
+      window.location.replace(next);
+      return true;
+    }
+    return false;
+  }
+
   // -------------------- AUTH HANDLERS --------------------
   async function handleAuthLoginSubmit(event) {
 
@@ -258,6 +269,7 @@
       document.getElementById('auth-login-password').value = '';
       setAuthFeedback('Đăng nhập thành công! Đang đồng bộ dữ liệu...', 'info');
       await hydrateFromNeon(user);
+      if (redirectAfterAuthIfRequested()) return;
       setAuthFeedback('');
       renderProfilePanel();
       updateView();
@@ -332,10 +344,7 @@
         setAuthFeedback('Xác thực email thành công!', 'success');
         renderProfilePanel();
         updateView();
-        if (new URLSearchParams(window.location.search).get('next') === 'zh.html') {
-          window.location.replace('zh.html');
-          return;
-        }
+        if (redirectAfterAuthIfRequested()) return;
       } else {
         const loginEmail = document.getElementById('auth-login-email');
         if (loginEmail) loginEmail.value = email;
