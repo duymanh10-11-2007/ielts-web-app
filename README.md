@@ -62,3 +62,13 @@ Giữ nguyên các khu vực Pinyin, từ vựng, luyện nói, ngữ pháp, Há
 Trang tiếng Nhật có điều hướng 6 khu vực: Lộ trình, Kana, Từ vựng, Ngữ pháp, Luyện tập và Tiến độ. Nội dung là bộ học nhập môn định hướng JLPT N5, không phải giáo trình hoặc ngân hàng đề thi chính thức.
 
 Tiến độ tiếng Nhật lưu riêng trong `localStorage` bằng khóa `jp_path_progress_v1`, có thể xuất/nhập JSON; chưa tự đồng bộ lên Neon trong bản này.
+
+
+## LanguagePark AI Tutor (Giai đoạn 0 + 1)
+
+- Giao diện trò chuyện dùng chung cho English, HSK và Japanese Path: `assets/css/ai-tutor.css`, `assets/js/shared/ai-client.js`, `assets/js/shared/ai-tutor.js`.
+- Backend Node.js/Express nằm trong `ai-service/`, triển khai thành Render Web Service riêng.
+- Chạy SQL `ai-service/sql/001_ai_tutor.sql` trong Neon SQL Editor trước khi bật AI.
+- Hướng dẫn Render, Neon và OpenAI API: `ai-service/README.md`.
+- Frontend mặc định gọi `https://languagepark-ai-tutor.onrender.com`; nếu đổi tên Render service, cập nhật `API_BASE` trong `assets/js/shared/ai-client.js`.
+- Không đưa `OPENAI_API_KEY`, `DATABASE_URL` hoặc `.env` lên GitHub.

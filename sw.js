@@ -1,5 +1,6 @@
-/* sw.js — Network-first for HTML/JS/CSS/manifest, stale-while-revalidate for static assets */
-const CACHE_NAME = 'languagepark-pwa-14-share-preview';
+/* sw.js — Network-first for HTML/JS/CSS/manifest, stale-while-revalidate for static assets.
+   AI API is cross-origin and never enters this cache. Same-origin /api/* and /auth/* are bypassed. */
+const CACHE_NAME = 'languagepark-pwa-15-ai-tutor';
 const PRECACHE = [
   './',
   './index.html',
@@ -7,7 +8,10 @@ const PRECACHE = [
   './jp.html',
   './assets/css/styles.css',
   './assets/css/jp.css',
+  './assets/css/ai-tutor.css',
   './assets/js/shared/neon-client.js',
+  './assets/js/shared/ai-client.js',
+  './assets/js/shared/ai-tutor.js',
   './assets/js/shared/course-switcher.js',
   './assets/js/shared/theme-sync.js',
   './assets/js/jp/jp-data.js',

@@ -481,6 +481,9 @@
     signIn,
     signOut,
     refreshSession,
+    // Trả JWT ngắn hạn do Neon Auth cấp để gọi các backend riêng.
+    // Không lưu JWT vào localStorage và không gửi thông tin người dùng tự khai báo.
+    getAccessToken: (forceRefresh = false) => getJwt(Boolean(forceRefresh)),
     getUser: () => currentUser,
     getProfile: () => currentProfile,
     isAdmin,
