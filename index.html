@@ -195,576 +195,314 @@
     <button onclick="document.getElementById('runtime-error-banner').classList.add('hidden')"
       class="font-bold underline shrink-0">Đóng</button>
   </div>
-  <!-- ==================== TRANG GIỚI THIỆU (HIỂN THỊ KHI CHƯA ĐĂNG NHẬP) ==================== -->
+  <!-- ==================== TRANG GIỚI THIỆU LANGUAGEPARK ==================== -->
   <div id="landing-page" class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-    <!-- Thanh điều hướng Landing -->
-    <header id="lp-header"
-      class="sticky top-0 z-30 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <a href="#landing-page" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;"
-          class="flex items-center gap-2.5 shrink-0">
-          <img src="./assets/brand/logo-icon.svg" alt="" aria-hidden="true" width="42" height="40" class="w-[42px] h-10 object-contain shrink-0" />
-          <div class="leading-tight">
-            <div class="text-sm font-extrabold tracking-tight text-[#1A5B50] dark:text-white">LanguagePark</div>
-            <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">English · 中文 · 日本語</div>
-          </div>
+    <!-- Thanh điều hướng -->
+    <header id="lp-header" class="sticky top-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-[70px] flex items-center justify-between gap-3">
+        <a href="#landing-page" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="flex items-center shrink-0" aria-label="LanguagePark - Về đầu trang">
+          <img src="./assets/brand/logo-full.svg" alt="LanguagePark" width="162" height="44" class="w-[142px] sm:w-[162px] h-auto object-contain dark:hidden" />
+          <img src="./assets/brand/logo-full-light.svg" alt="LanguagePark" width="162" height="44" class="hidden dark:block w-[142px] sm:w-[162px] h-auto object-contain" />
         </a>
 
-        <nav aria-label="Điều hướng giới thiệu"
-          class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
-          <button type="button" onclick="lpScrollTo('lp-roadmap')"
-            class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Lộ trình</button>
-          <button type="button" onclick="lpScrollTo('lp-features')"
-            class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Tính năng</button>
-          <button type="button" onclick="lpScrollTo('lp-exam')"
-            class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Cấu trúc đề</button>
-          <button type="button" onclick="lpScrollTo('lp-faq')"
-            class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Hỏi đáp</button>
+        <nav aria-label="Điều hướng giới thiệu" class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600 dark:text-slate-300">
+          <button type="button" onclick="lpScrollTo('lp-overview')" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Tổng quan</button>
+          <button type="button" onclick="lpScrollTo('lp-roadmap')" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Lộ trình</button>
+          <button type="button" onclick="lpScrollTo('lp-features')" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Điểm nổi bật</button>
+          <button type="button" onclick="lpScrollTo('lp-start')" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Cách bắt đầu</button>
+          <button type="button" onclick="lpScrollTo('lp-faq')" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Hỏi đáp</button>
         </nav>
 
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="toggleDarkMode()" aria-label="Chuyển chế độ sáng tối"
-            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-            <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
+          <button type="button" onclick="toggleDarkMode()" aria-label="Chuyển chế độ sáng tối" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
           </button>
-          <button type="button" onclick="lpOpenAuth('login')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            Đăng nhập
-          </button>
-          <button type="button" onclick="lpOpenAuth('signup')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:opacity-95 shadow-sm shadow-indigo-500/25 transition-opacity">
-            Đăng ký
-          </button>
+          <button type="button" onclick="lpOpenAuth('login')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Đăng nhập</button>
+          <button type="button" onclick="lpOpenAuth('signup')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow-lg shadow-emerald-900/15 transition-colors">Đăng ký</button>
         </div>
       </div>
     </header>
 
-    <!-- HERO SECTION -->
-    <section
-      class="relative overflow-hidden bg-gradient-to-b from-indigo-50/70 via-slate-50 to-slate-50 dark:from-indigo-950/35 dark:via-slate-950 dark:to-slate-950 pt-12 pb-16 sm:pt-20 sm:pb-24">
-      <div
-        class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-violet-400/15 dark:bg-violet-600/10 blur-3xl">
-      </div>
-      <div
-        class="pointer-events-none absolute top-28 -left-24 w-80 h-80 rounded-full bg-indigo-400/15 dark:bg-indigo-600/10 blur-3xl">
-      </div>
+    <main>
+      <!-- HERO / TỔNG QUAN -->
+      <section id="lp-overview" class="relative isolate overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-indigo-50 dark:from-emerald-950/35 dark:via-slate-950 dark:to-indigo-950/30">
+        <div aria-hidden="true" class="pointer-events-none absolute -top-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-emerald-300/25 dark:bg-emerald-500/10 blur-3xl"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -bottom-36 -left-20 w-[27rem] h-[27rem] rounded-full bg-indigo-300/20 dark:bg-indigo-500/10 blur-3xl"></div>
 
-      <div
-        class="relative max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        <!-- Cột trái: Thông điệp chính -->
-        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
-          <div
-            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100/80 dark:bg-indigo-950/80 border border-indigo-200/80 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
-            Một nền tảng · Ba ngôn ngữ
-          </div>
-
-          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.15] text-slate-900 dark:text-white">
-            Tự học tiếng Anh &amp; IELTS từ nền tảng đến
-            <span
-              class="bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">Band
-              6.5</span>
-          </h1>
-
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
-            Một không gian học tập gọn gàng tích hợp lộ trình 4 chặng, thẻ từ vựng lặp lại ngắt quãng (SRS), bảng 44 âm
-            IPA, phòng luyện Speaking và Mini-Lab Đọc &amp; Viết — lưu tiến độ riêng theo tài khoản của bạn.
-          </p>
-
-          <div
-            class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs text-slate-500 dark:text-slate-400">
-            <span class="inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-              Đồng bộ đám mây
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-              Giọng đọc US / UK
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-              Tối ưu cả điện thoại &amp; PC
-            </span>
-          </div>
-        </div>
-
-        <!-- Cột phải: Khung mô phỏng không gian học đang khóa -->
-        <div class="lg:col-span-6">
-          <div
-            class="relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-slate-900/10 dark:shadow-black/40 overflow-hidden">
-            <!-- Thanh tiêu đề trình duyệt giả -->
-            <div
-              class="px-4 py-3 bg-slate-100/80 dark:bg-slate-800/70 border-b border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              </div>
-              <div
-                class="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/70 px-3 py-0.5 rounded-full border border-slate-200/60 dark:border-slate-700/60">
-                LanguagePark
-              </div>
-              <div class="w-10"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 lg:pt-24 pb-20 sm:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          <div class="lg:col-span-6 text-center lg:text-left space-y-6">
+            <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-800 bg-white/75 dark:bg-slate-900/75 px-3.5 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              MỘT NỀN TẢNG · BA NGÔN NGỮ
             </div>
+            <div class="space-y-4">
+              <h1 class="text-[2.45rem] sm:text-5xl xl:text-[3.65rem] font-black tracking-tight leading-[1.12] text-slate-950 dark:text-white">
+                Mở rộng thế giới<br class="hidden sm:block" /> bằng <span class="bg-gradient-to-r from-emerald-700 via-teal-600 to-indigo-600 dark:from-emerald-400 dark:via-teal-300 dark:to-indigo-400 bg-clip-text text-transparent">ngôn ngữ mới.</span>
+              </h1>
+              <p class="max-w-xl mx-auto lg:mx-0 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                LanguagePark tập hợp ba không gian tự học tiếng Anh, tiếng Trung và tiếng Nhật. Mỗi ngôn ngữ có lộ trình, bài luyện và công cụ riêng để bạn bắt đầu từ nền tảng rồi từng bước tiến bộ.
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+              <button type="button" onclick="lpScrollTo('lp-roadmap')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold shadow-xl shadow-emerald-900/15 transition-all hover:-translate-y-0.5">
+                Khám phá 3 lộ trình
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </button>
+              <button type="button" onclick="lpOpenAuth('signup')" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-white dark:hover:bg-slate-800 transition-colors">Tạo tài khoản</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <span class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" /></svg>Ba lộ trình riêng biệt</span>
+              <span class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" /></svg>Học trên máy tính và điện thoại</span>
+            </div>
+          </div>
 
-            <div class="p-5 space-y-4">
-              <!-- Thẻ KPI minh họa -->
-              <div class="grid grid-cols-3 gap-2.5">
-                <div
-                  class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 p-3">
-                  <div class="text-[11px] text-slate-400 font-medium">Lộ trình</div>
-                  <div class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">4 chặng</div>
+          <!-- Minh họa giao diện chọn ngôn ngữ -->
+          <div class="lg:col-span-6">
+            <div class="relative max-w-xl mx-auto">
+              <div aria-hidden="true" class="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-emerald-300/30 via-white/10 to-indigo-300/30 dark:from-emerald-500/10 dark:to-indigo-500/10 blur-xl"></div>
+              <div class="relative rounded-[2rem] border border-white/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 p-4 sm:p-6 shadow-2xl shadow-slate-900/10 dark:shadow-black/30">
+                <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                  <div>
+                    <div class="text-[11px] uppercase tracking-[.18em] font-extrabold text-emerald-700 dark:text-emerald-400">Your learning space</div>
+                    <div class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Chọn hành trình của bạn</div>
+                  </div>
+                  <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center">
+                    <img src="./assets/brand/logo-icon.svg" alt="" aria-hidden="true" class="w-8 h-8 object-contain" />
+                  </div>
                 </div>
-                <div
-                  class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 p-3">
-                  <div class="text-[11px] text-slate-400 font-medium">Bài học</div>
-                  <div class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">30 bài</div>
+                <div class="space-y-3 pt-4">
+                  <div class="flex items-center gap-3 rounded-2xl border border-indigo-100 dark:border-indigo-900/70 bg-indigo-50/70 dark:bg-indigo-950/30 p-3.5 sm:p-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black tracking-wide shadow-md shadow-indigo-600/20">EN</div>
+                    <div class="min-w-0 flex-1"><div class="text-sm font-extrabold text-slate-900 dark:text-white">English Path</div><div class="text-xs mt-0.5 text-slate-500 dark:text-slate-400">Tiếng Anh · IELTS nền tảng đến 6.5</div></div>
+                    <span class="text-[10px] font-bold rounded-full bg-white dark:bg-slate-900 px-2.5 py-1 text-indigo-700 dark:text-indigo-300">01</span>
+                  </div>
+                  <div class="flex items-center gap-3 rounded-2xl border border-rose-100 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/25 p-3.5 sm:p-4">
+                    <div class="w-12 h-12 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl font-black shadow-md shadow-rose-600/20">中</div>
+                    <div class="min-w-0 flex-1"><div class="text-sm font-extrabold text-slate-900 dark:text-white">HSK Path</div><div class="text-xs mt-0.5 text-slate-500 dark:text-slate-400">Tiếng Trung · HSK 1–4</div></div>
+                    <span class="text-[10px] font-bold rounded-full bg-white dark:bg-slate-900 px-2.5 py-1 text-rose-700 dark:text-rose-300">02</span>
+                  </div>
+                  <div class="flex items-center gap-3 rounded-2xl border border-red-100 dark:border-red-900/70 bg-red-50/70 dark:bg-red-950/25 p-3.5 sm:p-4">
+                    <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center text-xl font-black shadow-md shadow-red-600/20">あ</div>
+                    <div class="min-w-0 flex-1"><div class="text-sm font-extrabold text-slate-900 dark:text-white">Japanese Path</div><div class="text-xs mt-0.5 text-slate-500 dark:text-slate-400">Tiếng Nhật · Nền tảng JLPT N5</div></div>
+                    <span class="text-[10px] font-bold rounded-full bg-white dark:bg-slate-900 px-2.5 py-1 text-red-700 dark:text-red-300">03</span>
+                  </div>
                 </div>
-                <div
-                  class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 p-3">
-                  <div class="text-[11px] text-slate-400 font-medium">Thẻ SRS</div>
-                  <div class="text-lg font-extrabold text-violet-600 dark:text-violet-400 mt-0.5">119+ thẻ</div>
+                <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 px-4 py-3">
+                  <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Mỗi ngôn ngữ, một cách học phù hợp</span></div>
+                  <span class="text-lg" aria-hidden="true">✦</span>
                 </div>
               </div>
-
-              <!-- Khung bài học bị làm mờ + lớp phủ khóa -->
-              <div class="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 overflow-hidden">
-                <div class="grid grid-cols-2 gap-3 blur-[4px] select-none pointer-events-none opacity-65"
-                  aria-hidden="true">
-                  <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3 space-y-2">
-                    <div class="h-2.5 w-16 rounded bg-sky-300 dark:bg-sky-700"></div>
-                    <div class="h-3.5 w-full rounded bg-slate-300 dark:bg-slate-600"></div>
-                    <div class="h-2.5 w-4/5 rounded bg-slate-200 dark:bg-slate-700"></div>
-                  </div>
-                  <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3 space-y-2">
-                    <div class="h-2.5 w-20 rounded bg-teal-300 dark:bg-teal-700"></div>
-                    <div class="h-3.5 w-full rounded bg-slate-300 dark:bg-slate-600"></div>
-                    <div class="h-2.5 w-3/4 rounded bg-slate-200 dark:bg-slate-700"></div>
-                  </div>
-                  <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3 space-y-2">
-                    <div class="h-2.5 w-14 rounded bg-indigo-300 dark:bg-indigo-700"></div>
-                    <div class="h-3.5 w-11/12 rounded bg-slate-300 dark:bg-slate-600"></div>
-                    <div class="h-2.5 w-2/3 rounded bg-slate-200 dark:bg-slate-700"></div>
-                  </div>
-                  <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3 space-y-2">
-                    <div class="h-2.5 w-16 rounded bg-violet-300 dark:bg-violet-700"></div>
-                    <div class="h-3.5 w-full rounded bg-slate-300 dark:bg-slate-600"></div>
-                    <div class="h-2.5 w-4/5 rounded bg-slate-200 dark:bg-slate-700"></div>
-                  </div>
-                </div>
-
-                <div
-                  class="absolute inset-0 bg-white/60 dark:bg-slate-950/65 backdrop-blur-[2px] flex flex-col items-center justify-center text-center p-4 space-y-3">
-                  <div
-                    class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
-                  </div>
-                  <div class="space-y-1">
-                    <div class="text-sm font-bold text-slate-900 dark:text-white">Nội dung dành cho thành viên</div>
-                    <div class="text-xs text-slate-500 dark:text-slate-400">Đăng nhập hoặc tạo tài khoản để mở khóa toàn
-                      bộ bài học &amp; lưu tiến độ</div>
-                  </div>
-                  <button type="button" onclick="lpOpenAuth('login')"
-                    class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors">
-                    Đăng nhập để mở khóa
-                  </button>
-                </div>
+              <div class="hidden sm:flex absolute -left-7 bottom-12 items-center gap-2 rounded-2xl border border-white dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 shadow-xl">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">✓</span>
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Học theo nhịp độ của bạn</span>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- THỐNG KÊ TỔNG QUAN -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 relative z-10">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-          <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">4 Chặng</div>
-          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Từ nền tảng 0 → 6.5</div>
-        </div>
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">30 Bài</div>
-          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">10–15 phút/bài kèm quiz</div>
-        </div>
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">119+ Thẻ</div>
-          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Ôn ngắt quãng SRS</div>
-        </div>
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
-          <div class="text-2xl sm:text-3xl font-extrabold text-violet-600 dark:text-violet-400">44 Âm</div>
-          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Bảng IPA tương tác US/UK</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TỔNG QUAN 4 CHẶNG (KHÔNG LỘ BÀI HỌC CỤ THỂ) -->
-    <section id="lp-roadmap" class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 space-y-8">
-      <div class="text-center max-w-2xl mx-auto space-y-2.5">
-        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Cấu trúc lộ
-          trình</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">4 chặng đi từ gốc đến Band 6.5</h2>
-        <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400">Mỗi chặng chỉ mở chi tiết bài học, ví dụ và
-          quiz sau khi bạn đăng nhập tài khoản cá nhân.</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-sky-200/80 dark:border-sky-900/60 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <span
-              class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">Chặng
-              1 • 0 → 3.0</span>
-            <h3 class="text-base font-bold">Nền tảng phát âm &amp; câu ngắn</h3>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Làm quen bảng âm IPA, âm
-              cuối, từ vựng sinh hoạt và cấu trúc câu đơn S–V–O.</p>
+      <!-- DẢI TỔNG QUAN -->
+      <section class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 -mt-7">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div class="flex items-center gap-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-lg shadow-slate-900/5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xl">文</div>
+            <div><div class="text-lg font-black text-slate-900 dark:text-white">03 ngôn ngữ</div><div class="text-xs text-slate-500 dark:text-slate-400">Anh · Trung · Nhật</div></div>
           </div>
-          <div
-            class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            Đăng nhập để xem bài học
+          <div class="flex items-center gap-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-lg shadow-slate-900/5">
+            <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" /></svg></div>
+            <div><div class="text-lg font-black text-slate-900 dark:text-white">03 lộ trình</div><div class="text-xs text-slate-500 dark:text-slate-400">Nội dung riêng từng ngôn ngữ</div></div>
           </div>
+          <div class="flex items-center gap-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-lg shadow-slate-900/5">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 22h8m-4-4v4" /></svg></div>
+            <div><div class="text-lg font-black text-slate-900 dark:text-white">Học linh hoạt</div><div class="text-xs text-slate-500 dark:text-slate-400">Trên máy tính và điện thoại</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BA LỘ TRÌNH NGÔN NGỮ -->
+      <section id="lp-roadmap" class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 space-y-9">
+        <div class="max-w-3xl mx-auto text-center space-y-3">
+          <span class="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[.16em] text-emerald-700 dark:text-emerald-300">Khám phá LanguagePark</span>
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-950 dark:text-white">Chọn ngôn ngữ bạn muốn chinh phục</h2>
+          <p class="text-sm sm:text-base leading-relaxed text-slate-500 dark:text-slate-400">Ba lộ trình được xây dựng theo đặc điểm của từng ngôn ngữ. Bạn có thể bắt đầu với một lựa chọn phù hợp nhất rồi mở rộng sang những ngôn ngữ khác.</p>
         </div>
 
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-teal-200/80 dark:border-teal-900/60 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <span
-              class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300">Chặng
-              2 • 3.0 → 4.5</span>
-            <h3 class="text-base font-bold">Ngữ pháp cốt lõi &amp; giao tiếp</h3>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Nắm vững 5 thì phổ biến,
-              đặt câu hỏi 5W1H và nối ý tự nhiên bằng từ nối cơ bản.</p>
-          </div>
-          <div
-            class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            Đăng nhập để xem bài học
-          </div>
-        </div>
-
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-indigo-200/80 dark:border-indigo-900/60 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <span
-              class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Chặng
-              3 • 4.5 → 5.5</span>
-            <h3 class="text-base font-bold">Làm quen định dạng IELTS</h3>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Áp dụng công thức mở rộng
-              câu Speaking Part 1–3, kỹ thuật đọc hiểu và lập dàn ý viết đoạn.</p>
-          </div>
-          <div
-            class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            Đăng nhập để xem bài học
-          </div>
-        </div>
-
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-violet-200/80 dark:border-violet-900/60 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <span
-              class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300">Chặng
-              4 • 5.5 → 6.5</span>
-            <h3 class="text-base font-bold">Paraphrase &amp; nâng band</h3>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Thay từ lặp bằng
-              collocation tự nhiên, dùng discourse markers và duy trì bài nói 2 phút mạch lạc.</p>
-          </div>
-          <div
-            class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            Đăng nhập để xem bài học
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TÍNH NĂNG NỔI BẬT -->
-    <section id="lp-features" class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 space-y-8">
-      <div class="text-center max-w-2xl mx-auto space-y-2.5">
-        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Công cụ tích
-          hợp</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Tất cả kỹ năng trong một giao diện gọn gàng</h2>
-        <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400">Thiết kế ưu tiên tốc độ, dễ tự học 30–60 phút
-          mỗi ngày mà không bị phân tâm.</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div
-            class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950/70 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-            </svg>
-          </div>
-          <h3 class="text-base font-bold">Nghe, Shadowing &amp; 44 âm IPA</h3>
-          <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Chọn giọng Anh-Mỹ/Anh-Anh (0.75x hoặc
-            1.0x), ẩn chữ luyện chép chính tả, ghi âm tự nghe lại và tra bảng 44 âm.</p>
-        </div>
-
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div
-            class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-          </div>
-          <h3 class="text-base font-bold">Flashcard lặp lại ngắt quãng (SRS)</h3>
-          <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Tự giãn lịch ôn 1 → 3 → 7 → 14 → 30 ngày
-            theo mức độ nhớ; hỗ trợ vuốt trên điện thoại và phím tắt trên máy tính.</p>
-        </div>
-
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div
-            class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h3 class="text-base font-bold">Phòng luyện Speaking 3 phần</h3>
-          <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Đồng hồ chuẩn bị 1 phút / nói 2 phút cho
-            Part 2, đo tốc độ nói (WPM), bắt từ đệm và gợi ý nâng cấp câu theo band.</p>
-        </div>
-
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div
-            class="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-950/70 text-violet-600 dark:text-violet-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-          </div>
-          <h3 class="text-base font-bold">Đọc &amp; Viết Mini-Lab</h3>
-          <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Luyện đọc TFNG/trắc nghiệm kèm từ vựng
-            lưu thẳng sang Flashcard; thực hành viết tự lưu nháp và đếm từ nối tự động.</p>
-        </div>
-
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div
-            class="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-950/70 text-orange-600 dark:text-orange-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
-            </svg>
-          </div>
-          <h3 class="text-base font-bold">Mục tiêu ngày &amp; chuỗi học</h3>
-          <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Tự đặt chỉ tiêu ôn thẻ, luyện nói và bài
-            tập mỗi ngày để giữ nhịp học đều đặn thay vì học dồn.</p>
-        </div>
-
-        <div
-          class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-          <div
-            class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-            </svg>
-          </div>
-          <h3 class="text-base font-bold">Tài khoản &amp; đồng bộ riêng tư</h3>
-          <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Mỗi học viên có tiến độ riêng biệt, xác
-            thực email OTP an toàn và tiếp tục bài đang học trên mọi thiết bị.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- CẤU TRÚC ĐỀ THI & 3 BƯỚC BẮT ĐẦU -->
-    <section id="lp-exam" class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div
-        class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-lg sm:text-xl font-bold">Cấu trúc bài thi IELTS Academic</h2>
-          <span
-            class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Tham
-            khảo</span>
-        </div>
-        <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5">
-            <div class="font-bold text-slate-900 dark:text-white">Listening</div>
-            <p class="text-slate-500 dark:text-slate-400 mt-1">4 phần · 40 câu · ~30 phút</p>
-          </div>
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5">
-            <div class="font-bold text-slate-900 dark:text-white">Reading</div>
-            <p class="text-slate-500 dark:text-slate-400 mt-1">3 bài đọc · 40 câu · 60 phút</p>
-          </div>
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5">
-            <div class="font-bold text-slate-900 dark:text-white">Writing</div>
-            <p class="text-slate-500 dark:text-slate-400 mt-1">2 nhiệm vụ · 60 phút (Task 2 x2)</p>
-          </div>
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3.5">
-            <div class="font-bold text-slate-900 dark:text-white">Speaking</div>
-            <p class="text-slate-500 dark:text-slate-400 mt-1">3 phần · ~11–14 phút</p>
-          </div>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Listening và Speaking chung định dạng giữa Academic và General Training; Reading và Writing khác nhau. Điểm
-          Overall là trung bình 4 kỹ năng, làm tròn đến nửa band gần nhất.
-        </p>
-        <div class="flex flex-wrap gap-4 text-xs font-semibold">
-          <a class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener noreferrer"
-            href="https://www.ielts.org/take-a-test/test-types/ielts-academic-test">Cấu trúc Academic chính thức</a>
-          <a class="text-indigo-600 dark:text-indigo-400 underline" target="_blank" rel="noopener noreferrer"
-            href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail">Cách tính điểm chi tiết</a>
-        </div>
-      </div>
-
-      <div
-        class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
-        <div class="space-y-4">
-          <h2 class="text-lg sm:text-xl font-bold">Bắt đầu chỉ với 3 bước</h2>
-          <ol class="space-y-3.5 text-sm">
-            <li class="flex gap-3">
-              <span
-                class="w-7 h-7 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center shrink-0">01</span>
-              <div>
-                <div class="font-bold">Tạo tài khoản cá nhân</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Đăng ký bằng email để giữ riêng tiến độ
-                  và ghi chú học tập.</div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- English -->
+          <article class="group relative overflow-hidden rounded-[1.7rem] border border-indigo-200/80 dark:border-indigo-900/70 bg-white dark:bg-slate-900 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+            <div class="h-2 bg-gradient-to-r from-indigo-500 to-violet-500"></div>
+            <div class="p-5 sm:p-6 flex flex-col flex-1">
+              <div class="flex items-center justify-between gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-sm font-black tracking-wider shadow-lg shadow-indigo-600/20">EN</div>
+                <span class="rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 text-[11px] font-extrabold">ENGLISH PATH</span>
               </div>
-            </li>
-            <li class="flex gap-3">
-              <span
-                class="w-7 h-7 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center shrink-0">02</span>
-              <div>
-                <div class="font-bold">Xác thực mã OTP qua email</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bảo vệ tài khoản và kích hoạt đồng bộ tự
-                  động đa thiết bị.</div>
+              <h3 class="mt-5 text-xl font-black text-slate-900 dark:text-white">Tiếng Anh &amp; IELTS</h3>
+              <p class="mt-1 text-sm font-bold text-indigo-700 dark:text-indigo-300">Từ nền tảng đến định hướng Band 6.5</p>
+              <p class="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Bắt đầu từ phát âm, từ vựng và cấu trúc câu cơ bản, sau đó làm quen dần với các kỹ năng và dạng bài IELTS.</p>
+              <div class="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-indigo-600 dark:text-indigo-400">✓</span><span>Lộ trình 4 chặng từ căn bản đến IELTS</span></div>
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-indigo-600 dark:text-indigo-400">✓</span><span>Phát âm IPA, nghe và Shadowing</span></div>
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-indigo-600 dark:text-indigo-400">✓</span><span>Flashcard SRS, Speaking, Reading &amp; Writing</span></div>
               </div>
-            </li>
-            <li class="flex gap-3">
-              <span
-                class="w-7 h-7 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center shrink-0">03</span>
-              <div>
-                <div class="font-bold">Mở khóa toàn bộ 4 chặng</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Chọn chặng phù hợp và duy trì 30–60 phút
-                  tự học mỗi ngày.</div>
+              <div class="mt-auto pt-7">
+                <button type="button" onclick="lpOpenAuth('signup')" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-3 text-sm font-extrabold text-white transition-colors">Bắt đầu English Path <span aria-hidden="true">→</span></button>
               </div>
-            </li>
-          </ol>
+            </div>
+          </article>
+
+          <!-- Chinese -->
+          <article class="group relative overflow-hidden rounded-[1.7rem] border border-rose-200/80 dark:border-rose-900/70 bg-white dark:bg-slate-900 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+            <div class="h-2 bg-gradient-to-r from-rose-500 to-orange-400"></div>
+            <div class="p-5 sm:p-6 flex flex-col flex-1">
+              <div class="flex items-center justify-between gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-2xl font-black shadow-lg shadow-rose-600/20">中</div>
+                <span class="rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 px-3 py-1.5 text-[11px] font-extrabold">HSK PATH</span>
+              </div>
+              <h3 class="mt-5 text-xl font-black text-slate-900 dark:text-white">Tiếng Trung &amp; HSK</h3>
+              <p class="mt-1 text-sm font-bold text-rose-700 dark:text-rose-300">Lộ trình HSK 1–4</p>
+              <p class="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Làm quen Pinyin và thanh điệu, ghi nhớ từ mới, luyện nhận diện chữ Hán rồi phát triển khả năng đọc và đặt câu.</p>
+              <div class="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-rose-600 dark:text-rose-400">✓</span><span>Pinyin, thanh mẫu, vận mẫu và thanh điệu</span></div>
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-rose-600 dark:text-rose-400">✓</span><span>Hán tự, thứ tự nét và bộ thủ</span></div>
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-rose-600 dark:text-rose-400">✓</span><span>Flashcard, luyện nói, đọc hiểu và viết câu</span></div>
+              </div>
+              <div class="mt-auto pt-7">
+                <a href="./zh.html" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-3 text-sm font-extrabold text-white transition-colors">Khám phá HSK Path <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Japanese -->
+          <article class="group relative overflow-hidden rounded-[1.7rem] border border-red-200/80 dark:border-red-900/70 bg-white dark:bg-slate-900 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+            <div class="h-2 bg-gradient-to-r from-red-500 to-pink-400"></div>
+            <div class="p-5 sm:p-6 flex flex-col flex-1">
+              <div class="flex items-center justify-between gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-red-600 text-white flex items-center justify-center text-2xl font-black shadow-lg shadow-red-600/20">あ</div>
+                <span class="rounded-full bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 px-3 py-1.5 text-[11px] font-extrabold">JAPANESE PATH</span>
+              </div>
+              <h3 class="mt-5 text-xl font-black text-slate-900 dark:text-white">Tiếng Nhật cơ bản</h3>
+              <p class="mt-1 text-sm font-bold text-red-700 dark:text-red-300">Nền tảng định hướng JLPT N5</p>
+              <p class="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Đi từ bảng chữ cái đến từ vựng và ngữ pháp cơ bản, kết hợp luyện nghe, phát âm và đọc những đoạn ngắn.</p>
+              <div class="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-red-600 dark:text-red-400">✓</span><span>Hiragana, Katakana và cách nhận diện chữ</span></div>
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-red-600 dark:text-red-400">✓</span><span>Từ vựng và ngữ pháp nhập môn</span></div>
+                <div class="flex items-start gap-2.5"><span class="mt-0.5 text-red-600 dark:text-red-400">✓</span><span>Luyện nghe, phát âm, đọc hiểu và theo dõi tiến độ</span></div>
+              </div>
+              <div class="mt-auto pt-7">
+                <a href="./jp.html" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 px-4 py-3 text-sm font-extrabold text-white transition-colors">Khám phá Japanese Path <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
         </div>
+        <p class="text-center text-[11px] sm:text-xs leading-relaxed text-slate-400 dark:text-slate-500">Các mốc IELTS, HSK và JLPT N5 là định hướng nội dung học tập của LanguagePark; không phải cam kết điểm số hoặc chứng nhận thi chính thức.</p>
+      </section>
 
-      </div>
-    </section>
+      <!-- ĐIỂM NỔI BẬT -->
+      <section id="lp-features" class="mt-20 sm:mt-28 py-16 sm:py-20 bg-slate-100/80 dark:bg-slate-900/50 border-y border-slate-200/70 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-9">
+          <div class="max-w-3xl mx-auto text-center space-y-3">
+            <span class="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-700 dark:text-emerald-400">Cách LanguagePark hỗ trợ bạn</span>
+            <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-950 dark:text-white">Không chỉ học lý thuyết — hãy thực hành mỗi ngày</h2>
+            <p class="text-sm sm:text-base leading-relaxed text-slate-500 dark:text-slate-400">Mỗi Path có cách tổ chức riêng, nhưng đều hướng đến việc giúp bạn học từng phần nhỏ, luyện tập chủ động và duy trì thói quen.</p>
+          </div>
 
-    <!-- CÂU HỎI THƯỜNG GẶP (FAQ) -->
-    <section id="lp-faq" class="max-w-4xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-16 sm:pb-20 space-y-6">
-      <div class="text-center space-y-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Hỏi đáp</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Câu hỏi thường gặp</h2>
-      </div>
-      <div class="space-y-3">
-        <details
-          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-sm">
-          <summary
-            class="font-bold text-sm sm:text-base cursor-pointer flex items-center justify-between gap-2 select-none">
-            Vì sao tôi cần đăng nhập mới xem được bài học?
-            <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0" fill="none"
-              stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </summary>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">
-            Lộ trình, thẻ từ vựng SRS, lịch sử luyện nói và bài viết nháp đều gắn riêng với tài khoản thành viên để đồng
-            bộ giữa điện thoại và máy tính.
-          </p>
-        </details>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <article class="rounded-2xl bg-white dark:bg-slate-900 p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.5v11m-5.5-8h11M4 4h16v16H4z" /></svg></div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Lộ trình rõ ràng</h3>
+              <p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">Biết mình đang học phần nào, cần củng cố kiến thức gì và nên tiến tới nội dung nào tiếp theo.</p>
+            </article>
+            <article class="rounded-2xl bg-white dark:bg-slate-900 p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3m15.36-6.36-12.72 12.72m0-12.72 12.72 12.72" /></svg></div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Luyện tập đa dạng</h3>
+              <p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">Kết hợp nghe, phát âm, từ vựng, ngữ pháp, đọc và viết bằng những công cụ phù hợp với từng ngôn ngữ.</p>
+            </article>
+            <article class="rounded-2xl bg-white dark:bg-slate-900 p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19V5m0 14h17M8 15l3-3 3 2 5-6" /></svg></div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Theo dõi tiến trình</h3>
+              <p class="text-sm leading-relaxed text-slate-500 dark:text-slate-400">Quan sát quá trình học và ôn tập trong từng không gian để điều chỉnh nhịp học phù hợp với bản thân.</p>
+            </article>
+          </div>
 
-        <details
-          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-sm">
-          <summary
-            class="font-bold text-sm sm:text-base cursor-pointer flex items-center justify-between gap-2 select-none">
-            Tôi mất gốc tiếng Anh có học theo được không?
-            <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0" fill="none"
-              stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </summary>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">
-            Có. Chặng 1 bắt đầu từ các cặp âm IPA dễ nhầm, cấu trúc câu đơn S–V–O và từ vựng sinh hoạt hằng ngày trước
-            khi bước vào dạng bài IELTS.
-          </p>
-        </details>
+          <div class="rounded-3xl bg-gradient-to-r from-emerald-800 via-teal-800 to-indigo-900 p-6 sm:p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-xl shadow-emerald-950/10">
+            <div class="max-w-2xl space-y-2">
+              <div class="text-xs uppercase tracking-[.16em] text-emerald-200 font-extrabold">Một không gian học tập linh hoạt</div>
+              <h3 class="text-xl sm:text-2xl font-black">Học từng chút một, tiến bộ từng ngày.</h3>
+              <p class="text-sm text-white/75 leading-relaxed">Không cần bắt đầu tất cả cùng lúc. Hãy chọn một ngôn ngữ, làm quen với lộ trình và duy trì nhịp học của riêng bạn.</p>
+            </div>
+            <button type="button" onclick="lpScrollTo('lp-roadmap')" class="shrink-0 inline-flex items-center gap-2 rounded-xl bg-white text-emerald-900 px-5 py-3 text-sm font-extrabold hover:bg-emerald-50 transition-colors">Chọn lộ trình <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
 
-        <details
-          class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-sm">
-          <summary
-            class="font-bold text-sm sm:text-base cursor-pointer flex items-center justify-between gap-2 select-none">
-            Các mốc Band 0–6.5 có phải cam kết điểm thi thật không?
-            <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0" fill="none"
-              stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </summary>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">
-            Không. Đây là các giai đoạn định hướng tự học và rèn nền tảng kỹ năng; bạn vẫn nên luyện thêm đề thi thật từ
-            nguồn chính thức trước kỳ thi.
-          </p>
-        </details>
-      </div>
-    </section>
+      <!-- CÁCH BẮT ĐẦU -->
+      <section id="lp-start" class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+            <span class="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-700 dark:text-emerald-400">Bắt đầu thật đơn giản</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-slate-950 dark:text-white">Ba bước để bắt đầu hành trình</h2>
+            <div class="mt-7 space-y-6">
+              <div class="flex gap-4"><div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 flex items-center justify-center text-sm font-black shrink-0">01</div><div><h3 class="font-extrabold text-slate-900 dark:text-white">Chọn ngôn ngữ muốn học</h3><p class="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Tiếng Anh, tiếng Trung hoặc tiếng Nhật — bắt đầu với mục tiêu gần nhất của bạn.</p></div></div>
+              <div class="flex gap-4"><div class="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 flex items-center justify-center text-sm font-black shrink-0">02</div><div><h3 class="font-extrabold text-slate-900 dark:text-white">Mở lộ trình và làm quen nội dung</h3><p class="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Khám phá các khu vực học, chọn phần phù hợp với trình độ hiện tại và thực hành theo từng bước.</p></div></div>
+              <div class="flex gap-4"><div class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 flex items-center justify-center text-sm font-black shrink-0">03</div><div><h3 class="font-extrabold text-slate-900 dark:text-white">Duy trì thói quen học tập</h3><p class="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Ôn lại kiến thức, luyện tập đều đặn và theo dõi tiến trình trong lộ trình bạn đã chọn.</p></div></div>
+            </div>
+          </div>
 
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-indigo-50 dark:from-emerald-950/40 dark:via-slate-900 dark:to-indigo-950/40 border border-emerald-100 dark:border-emerald-900/60 p-6 sm:p-8 flex flex-col justify-between">
+            <div aria-hidden="true" class="absolute -right-12 -top-12 w-48 h-48 rounded-full border-[24px] border-emerald-200/40 dark:border-emerald-700/10"></div>
+            <div class="relative space-y-4">
+              <div class="w-14 h-14 rounded-2xl bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center"><img src="./assets/brand/logo-icon.svg" alt="" aria-hidden="true" class="w-11 h-11 object-contain" /></div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 dark:text-white">Mỗi hành trình bắt đầu từ một lựa chọn.</h2>
+              <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">Bạn không cần giỏi ngay từ ngày đầu. Hãy bắt đầu ở nơi bạn đang đứng, học chắc từng phần và để những bước nhỏ tạo nên thay đổi lớn.</p>
+            </div>
+            <div class="relative flex flex-col sm:flex-row gap-3 pt-8">
+              <button type="button" onclick="lpScrollTo('lp-roadmap')" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-3 text-sm font-extrabold transition-colors">Chọn ngôn ngữ <span aria-hidden="true">→</span></button>
+              <button type="button" onclick="lpOpenAuth('signup')" class="inline-flex items-center justify-center rounded-xl bg-white/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-5 py-3 text-sm font-bold hover:bg-white dark:hover:bg-slate-700 transition-colors">Tạo tài khoản</button>
+            </div>
+          </div>
+        </div>
+      </section>
 
-
+      <!-- FAQ -->
+      <section id="lp-faq" class="max-w-4xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-20 space-y-6">
+        <div class="text-center space-y-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-[.16em] text-emerald-700 dark:text-emerald-400">Bạn có thể đang thắc mắc</span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 dark:text-white">Câu hỏi thường gặp</h2>
+        </div>
+        <div class="space-y-3">
+          <details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-sm">
+            <summary class="font-bold text-sm sm:text-base cursor-pointer flex items-center justify-between gap-3 select-none">LanguagePark hiện có những ngôn ngữ nào?<svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg></summary>
+            <p class="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">Hiện tại có ba không gian: English Path dành cho tiếng Anh và IELTS; HSK Path dành cho tiếng Trung; Japanese Path dành cho người học tiếng Nhật ở mức nền tảng, định hướng JLPT N5.</p>
+          </details>
+          <details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-sm">
+            <summary class="font-bold text-sm sm:text-base cursor-pointer flex items-center justify-between gap-3 select-none">Mới bắt đầu hoặc mất gốc có học được không?<svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg></summary>
+            <p class="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">Có thể bắt đầu từ những nội dung nền tảng: phát âm và câu đơn trong English Path; Pinyin, thanh điệu và chữ Hán trong HSK Path; bảng chữ cái, từ vựng và ngữ pháp nhập môn trong Japanese Path.</p>
+          </details>
+          <details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-sm">
+            <summary class="font-bold text-sm sm:text-base cursor-pointer flex items-center justify-between gap-3 select-none">Tôi có cần học cả ba ngôn ngữ cùng lúc không?<svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg></summary>
+            <p class="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">Không. Bạn nên chọn một ngôn ngữ phù hợp với mục tiêu trước, xây dựng thói quen học ổn định rồi hãy cân nhắc thêm lộ trình khác.</p>
+          </details>
+          <details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-sm">
+            <summary class="font-bold text-sm sm:text-base cursor-pointer flex items-center justify-between gap-3 select-none">Các mốc IELTS, HSK và JLPT có bảo đảm kết quả thi không?<svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg></summary>
+            <p class="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">Không. Đây là các mốc định hướng nội dung và mục tiêu tự học trên nền tảng, không phải cam kết điểm thi, chứng chỉ hay sự thay thế cho tài liệu và kỳ thi chính thức.</p>
+          </details>
+        </div>
+      </section>
+    </main>
 
     <!-- FOOTER -->
     <footer class="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950">
-      <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-        <div class="flex items-center gap-2">
-          <img src="./assets/brand/logo-icon.svg" alt="" aria-hidden="true" width="30" height="28" class="w-[30px] h-7 object-contain shrink-0" />
-          <span class="font-bold text-[#1A5B50] dark:text-slate-200">LanguagePark</span>
-          <span>·</span>
-          <span>© 2026</span>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-5">
+        <div class="flex items-center gap-3">
+          <img src="./assets/brand/logo-icon.svg" alt="" aria-hidden="true" width="38" height="38" class="w-10 h-10 object-contain" />
+          <div><div class="text-sm font-black text-[#1A5B50] dark:text-white">LanguagePark</div><div class="text-[11px] text-slate-500 dark:text-slate-400">Một nền tảng · Ba ngôn ngữ</div></div>
         </div>
-        <div class="text-center sm:text-right max-w-md">
-          Các mốc 0–6.5 là giai đoạn định hướng tự học, không thay thế tài liệu hoặc bài chấm chính thức của IELTS.
-        </div>
+        <div class="text-center md:text-right max-w-xl text-[11px] sm:text-xs leading-relaxed text-slate-500 dark:text-slate-400">© 2026 LanguagePark. Không ngừng hoàn thiện không gian tự học tiếng Anh, tiếng Trung và tiếng Nhật. Các mốc trình độ chỉ mang tính định hướng học tập.</div>
       </div>
     </footer>
   </div>
+
   <!-- ==================== HEADER CỐ ĐỊNH TRÊN CÙNG ==================== -->
   <header
     class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">

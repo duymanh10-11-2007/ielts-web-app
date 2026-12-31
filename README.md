@@ -2,9 +2,13 @@
 
 LanguagePark là nền tảng tự học nhiều ngôn ngữ, hiện có ba khu vực:
 
-- `index.html`: English Path — tiếng Anh và IELTS.
+- `index.html`: trang giới thiệu chung LanguagePark (3 ngôn ngữ) và English Path — tiếng Anh, IELTS.
 - `zh.html`: HSK Path — tiếng Trung.
 - `jp.html`: Japanese Path — tiếng Nhật nhập môn, định hướng JLPT N5.
+
+## Trang giới thiệu
+
+Trang đầu `index.html` giới thiệu tổng quan LanguagePark và ba lộ trình English Path, HSK Path, Japanese Path. Từ các thẻ lộ trình, người học có thể mở trực tiếp trang tiếng Trung (`zh.html`) và tiếng Nhật (`jp.html`), hoặc đăng ký để bắt đầu English Path.
 
 ## Nhận diện thương hiệu
 
