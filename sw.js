@@ -1,5 +1,5 @@
 /* sw.js — Network-first for HTML/JS/CSS/manifest, stale-while-revalidate for static assets */
-const CACHE_NAME = 'ieltspath-v3-pwa-11';
+const CACHE_NAME = 'languagepark-pwa-12';
 const PRECACHE = [
   './',
   './index.html',
@@ -16,7 +16,8 @@ const PRECACHE = [
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
-  './assets/icons/icon-maskable-512.png'
+  './assets/icons/icon-maskable-512.png',
+  './assets/icons/languagepark-share.png'
 ];
 
 function safeCachePut(cacheName, request, response) {
@@ -52,7 +53,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('ieltspath-') && key !== CACHE_NAME)
+            .filter((key) => (key.startsWith('ieltspath-') || key.startsWith('languagepark-')) && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       )

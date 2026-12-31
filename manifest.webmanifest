@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Language Path — English, Chinese & Japanese",
-  "short_name": "Language Path",
-  "description": "Không gian tự học tiếng Anh IELTS, tiếng Trung HSK và tiếng Nhật cơ bản.",
+  "name": "LanguagePark — English, Chinese & Japanese",
+  "short_name": "LanguagePark",
+  "description": "Không gian tự học tiếng Anh và IELTS, tiếng Trung HSK, tiếng Nhật nền tảng JLPT N5.",
   "lang": "vi",
   "start_url": "./index.html",
   "scope": "./",
