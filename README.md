@@ -19,8 +19,8 @@ Trang đầu `index.html` giới thiệu tổng quan LanguagePark và ba lộ tr
 - Bản PNG độ phân giải cao: `assets/brand/logo-icon-2k.png`, `assets/brand/logo-full-2k.png`.
 - App icon / favicon: `assets/brand/app-icon.svg`, `assets/icons/icon.svg` và các PNG 192/512 px.
 - Bảng màu thương hiệu: `assets/brand/brand-colors.css`.
-- Ảnh xem trước khi chia sẻ liên kết (Open Graph): `assets/icons/languagepark-share.png`.
-- Thông tin tiêu đề, mô tả, Open Graph và Twitter Card được khai báo riêng trên cả ba trang.
+- Ảnh xem trước khi chia sẻ liên kết (Open Graph): `assets/icons/languagepark-share-v2.jpg` (JPG 1200 × 630); bản PNG gốc được giữ lại.
+- Thông tin tiêu đề, mô tả, canonical URL, Open Graph và Twitter Card được khai báo riêng trên cả ba trang; cả ba dùng ảnh chia sẻ JPG có tên phiên bản mới để tránh cache ảnh cũ.
 
 ## Cấu trúc
 
@@ -44,8 +44,8 @@ Mở bằng máy chủ tĩnh/Live Server hoặc deploy HTTPS. Không nên mở t
 - Tên hiển thị đã được đổi sang LanguagePark. Các tên khóa học English Path, HSK Path và Japanese Path vẫn được giữ để phân biệt nội dung từng ngôn ngữ.
 - Các khóa `localStorage`, định danh dữ liệu sao lưu và cấu hình Neon được giữ nguyên để tránh làm mất dữ liệu hoặc phá vỡ tương thích với các bản trước.
 - `neon-client.js` vẫn dùng cấu hình endpoint backend có sẵn trong dự án; gói này không thay đổi thông tin kết nối backend.
-- Service Worker chuyển sang cache `languagepark-pwa-13-brand` và dọn các cache cũ có tiền tố `ieltspath-` khi kích hoạt phiên bản mới.
-- Khi đổi tên miền Render sau này, cập nhật địa chỉ tuyệt đối trong thẻ `og:image` và `twitter:image` trên `index.html`, `zh.html` và `jp.html` cho khớp tên miền mới.
+- Service Worker chuyển sang cache `languagepark-pwa-14-share-preview` và dọn các cache cũ có tiền tố `ieltspath-` khi kích hoạt phiên bản mới.
+- Khi đổi tên miền Render sau này, cập nhật `canonical`, `og:url`, `og:image`, `og:image:secure_url` và `twitter:image` trên `index.html`, `zh.html` và `jp.html` cho khớp tên miền mới. Nếu thay ảnh chia sẻ, nên đổi tên file ảnh để tránh nền tảng tiếp tục dùng bản cache cũ.
 
 ## Các khu vực học
 

@@ -1,5 +1,5 @@
 /* sw.js — Network-first for HTML/JS/CSS/manifest, stale-while-revalidate for static assets */
-const CACHE_NAME = 'languagepark-pwa-13-brand';
+const CACHE_NAME = 'languagepark-pwa-14-share-preview';
 const PRECACHE = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const PRECACHE = [
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
   './assets/icons/languagepark-share.png',
+  './assets/icons/languagepark-share-v2.jpg',
   './assets/brand/logo-icon.svg',
   './assets/brand/logo-full.svg',
   './assets/brand/logo-full-light.svg',
