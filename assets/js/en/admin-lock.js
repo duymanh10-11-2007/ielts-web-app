@@ -177,7 +177,7 @@
       const active = t === tab;
       if (btn) {
         btn.className = active
-          ? 'py-1.5 rounded-lg transition-all bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+          ? 'py-1.5 rounded-lg transition-all bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
           : 'py-1.5 rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
       }
       if (panel) panel.classList.toggle('hidden', !active);
