@@ -466,9 +466,38 @@
   }
 
   // ==================== TAB 1: LỘ TRÌNH HSK ====================
+  let stageScrollTimer = null;
+
+  function scrollWithHeaderOffset(el) {
+    if (!el) return;
+    const header = document.querySelector('body > header');
+    const offset = (header ? header.getBoundingClientRect().height : 64) + 16;
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+
   function setStageFilter(val) {
-    ui.stageFilter = val;
+    const normalized = String(val);
+    ui.stageFilter = normalized;
     renderRoadmap();
+
+    const isAll = normalized === 'all';
+    const isStage = data.stages.some((s) => String(s.id) === normalized);
+    if (!isAll && !isStage) return;
+
+    if (stageScrollTimer) clearTimeout(stageScrollTimer);
+    // Đợi DOM cập nhật xong danh sách bài học rồi mới cuộn mượt (đồng bộ với index.html)
+    stageScrollTimer = setTimeout(() => {
+      const roadmapTab = document.getElementById('zh-tab-roadmap');
+      if (!roadmapTab || roadmapTab.classList.contains('hidden')) return;
+
+      if (isAll) {
+        scrollWithHeaderOffset(roadmapTab);
+      } else {
+        const container = document.getElementById('zh-roadmap-container');
+        scrollWithHeaderOffset(container);
+      }
+    }, 80);
   }
 
   function renderRoadmap() {

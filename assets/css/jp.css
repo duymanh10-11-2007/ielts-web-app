@@ -247,3 +247,7 @@ body { font-family: 'Inter', 'Noto Sans JP', system-ui, -apple-system, BlinkMacS
 @media (prefers-reduced-motion:reduce) {
   .jp-nav-btn,.jp-mobile-nav button,.jp-lesson-card,.jp-flashcard,.jp-primary-btn,.jp-secondary-btn { transition:none !important; }
 }
+#jp-tab-roadmap,
+#jp-lesson-grid {
+  scroll-margin-top: 80px;
+}

@@ -254,6 +254,16 @@
     host.innerHTML = items.join('');
   }
 
+  let stageScrollTimer = null;
+
+  function scrollWithHeaderOffset(el) {
+    if (!el) return;
+    const header = document.querySelector('body > header');
+    const offset = (header ? header.getBoundingClientRect().height : 64) + 16;
+    const top = el.getBoundingClientRect().top + global.scrollY - offset;
+    global.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+
   function renderStagePills() {
     const host = $('jp-stage-pills');
     if (!host) return;
@@ -822,8 +832,27 @@
 
       const stageButton = target.closest('[data-stage-filter]');
       if (stageButton) {
-        stageFilter = stageButton.getAttribute('data-stage-filter');
+        const selectedStage = stageButton.getAttribute('data-stage-filter');
+        stageFilter = selectedStage;
         renderLessons();
+
+        const isAll = selectedStage === 'all';
+        const isStage = DATA.lessons.some((lesson) => lesson.stage === selectedStage);
+        if (isAll || isStage) {
+          if (stageScrollTimer) clearTimeout(stageScrollTimer);
+          // Đợi danh sách bài học cập nhật xong rồi mới cuộn mượt (đồng bộ với index.html)
+          stageScrollTimer = setTimeout(() => {
+            const roadmapTab = $('jp-tab-roadmap');
+            if (!roadmapTab || roadmapTab.classList.contains('hidden')) return;
+
+            if (isAll) {
+              scrollWithHeaderOffset(roadmapTab);
+            } else {
+              const grid = $('jp-lesson-grid');
+              scrollWithHeaderOffset(grid);
+            }
+          }, 80);
+        }
         return;
       }
 

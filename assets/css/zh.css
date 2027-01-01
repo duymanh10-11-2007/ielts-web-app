@@ -229,3 +229,8 @@
         min-height: 30px;
       }
     }
+
+    #zh-tab-roadmap,
+    #zh-roadmap-container {
+      scroll-margin-top: 80px;
+    }
