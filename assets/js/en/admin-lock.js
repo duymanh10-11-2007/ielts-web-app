@@ -9,6 +9,7 @@
   const SYNC_DEBOUNCE_MS = 1500;
 
   let currentAuthTab = 'login';
+  let pendingResetToken = '';
   let cloudSyncTimer = null;
   let cloudSyncSuspended = false;
   let lastSyncText = '';
@@ -168,6 +169,34 @@
   }
 
   // -------------------- AUTH MODAL --------------------
+  function setAuthModalTitle(text) {
+    const titleEl = document.getElementById('auth-modal-title');
+    if (titleEl) titleEl.textContent = text || 'Tài khoản & Đồng bộ';
+  }
+
+  function stripResetParamsFromUrl() {
+    try {
+      const url = new URL(window.location.href);
+      let changed = false;
+      ['token', 'error'].forEach((k) => {
+        if (url.searchParams.has(k)) {
+          url.searchParams.delete(k);
+          changed = true;
+        }
+      });
+      if (changed) {
+        const clean = url.pathname + (url.searchParams.toString() ? `?${url.searchParams.toString()}` : '') + url.hash;
+        window.history.replaceState({}, '', clean);
+      }
+    } catch { }
+  }
+
+  function hideAllAuthPanels() {
+    ['login', 'signup', 'otp', 'forgot', 'reset', 'profile'].forEach((p) => {
+      document.getElementById(`auth-panel-${p}`)?.classList.add('hidden');
+    });
+  }
+
   function setAuthTab(tab) {
     currentAuthTab = tab;
     const tabs = ['login', 'signup', 'otp'];
@@ -182,10 +211,91 @@
       }
       if (panel) panel.classList.toggle('hidden', !active);
     });
-    const profilePanel = document.getElementById('auth-panel-profile');
-    if (profilePanel) profilePanel.classList.add('hidden');
-    const tabBar = document.getElementById('auth-tab-bar');
-    if (tabBar) tabBar.classList.remove('hidden');
+    ['forgot', 'reset', 'profile'].forEach((p) => {
+      document.getElementById(`auth-panel-${p}`)?.classList.add('hidden');
+    });
+    document.getElementById('auth-tab-bar')?.classList.remove('hidden');
+    setAuthModalTitle('Tài khoản & Đồng bộ');
+  }
+
+  function openForgotPasswordView() {
+    setAuthFeedback('');
+    const fileWarn = document.getElementById('auth-file-warning');
+    if (fileWarn) fileWarn.classList.toggle('hidden', window.location.protocol !== 'file:');
+
+    const loginEmail = (document.getElementById('auth-login-email')?.value || '').trim();
+    const forgotEmail = document.getElementById('auth-forgot-email');
+    if (forgotEmail && loginEmail && !forgotEmail.value.trim()) {
+      forgotEmail.value = loginEmail;
+    }
+
+    currentAuthTab = 'forgot';
+    document.getElementById('auth-tab-bar')?.classList.add('hidden');
+    hideAllAuthPanels();
+    document.getElementById('auth-panel-forgot')?.classList.remove('hidden');
+    setAuthModalTitle('Quên mật khẩu');
+
+    if (typeof prepareModalOpen === 'function') {
+      prepareModalOpen('auth-modal', 'auth-forgot-email');
+    } else {
+      document.getElementById('auth-modal')?.classList.remove('hidden');
+      forgotEmail?.focus();
+    }
+  }
+
+  function openResetPasswordView({ token = '', errorCode = '' } = {}) {
+    setAuthFeedback('');
+    const fileWarn = document.getElementById('auth-file-warning');
+    if (fileWarn) fileWarn.classList.toggle('hidden', window.location.protocol !== 'file:');
+
+    pendingResetToken = String(token || '').trim();
+    currentAuthTab = 'reset';
+    document.getElementById('auth-tab-bar')?.classList.add('hidden');
+    hideAllAuthPanels();
+    document.getElementById('auth-panel-reset')?.classList.remove('hidden');
+    setAuthModalTitle('Đặt lại mật khẩu mới');
+
+    const fieldsEl = document.getElementById('auth-reset-fields');
+    const reqNewBtn = document.getElementById('auth-reset-request-new-btn');
+    const descEl = document.getElementById('auth-reset-desc');
+    const pwInput = document.getElementById('auth-reset-password');
+    const confirmInput = document.getElementById('auth-reset-confirm');
+    if (pwInput) pwInput.value = '';
+    if (confirmInput) confirmInput.value = '';
+
+    const hasInvalidError = Boolean(errorCode) || !pendingResetToken;
+    if (hasInvalidError) {
+      pendingResetToken = '';
+      fieldsEl?.classList.add('hidden');
+      reqNewBtn?.classList.remove('hidden');
+      if (descEl) descEl.textContent = 'Không thể xác thực liên kết đặt lại mật khẩu này.';
+      setAuthFeedback(
+        'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn (link chỉ có hiệu lực trong 1 giờ). Vui lòng yêu cầu gửi lại liên kết mới.',
+        'error'
+      );
+    } else {
+      fieldsEl?.classList.remove('hidden');
+      reqNewBtn?.classList.add('hidden');
+      if (descEl) descEl.textContent = 'Nhập mật khẩu mới cho tài khoản của bạn (tối thiểu 8 ký tự).';
+    }
+
+    if (typeof prepareModalOpen === 'function') {
+      prepareModalOpen('auth-modal', hasInvalidError ? 'auth-reset-request-new-btn' : 'auth-reset-password');
+    } else {
+      document.getElementById('auth-modal')?.classList.remove('hidden');
+      if (!hasInvalidError) pwInput?.focus();
+    }
+  }
+
+  function cancelResetPasswordView() {
+    pendingResetToken = '';
+    stripResetParamsFromUrl();
+    const pwInput = document.getElementById('auth-reset-password');
+    const confirmInput = document.getElementById('auth-reset-confirm');
+    if (pwInput) pwInput.value = '';
+    if (confirmInput) confirmInput.value = '';
+    setAuthFeedback('');
+    setAuthTab('login');
   }
 
   function renderProfilePanel() {
@@ -195,8 +305,9 @@
     if (!user) return;
 
     document.getElementById('auth-tab-bar')?.classList.add('hidden');
-    ['login', 'signup', 'otp'].forEach((t) => document.getElementById(`auth-panel-${t}`)?.classList.add('hidden'));
+    hideAllAuthPanels();
     document.getElementById('auth-panel-profile')?.classList.remove('hidden');
+    setAuthModalTitle('Tài khoản & Đồng bộ');
 
     const nameEl = document.getElementById('auth-profile-name');
     const emailEl = document.getElementById('auth-profile-email');
@@ -374,6 +485,128 @@
       setAuthFeedback((err && err.message) || 'Không gửi lại được mã OTP.', 'error');
     } finally {
       setButtonLoading('auth-resend-otp-btn', false);
+    }
+  }
+
+  function mapResetAuthError(err, mode) {
+    const status = Number(err && err.status) || 0;
+    const code = String((err && err.code) || '').toUpperCase();
+    const rawMsg = String((err && err.message) || '');
+    const combined = `${code} ${rawMsg}`;
+
+    if (status === 429 || /TOO_MANY_REQUESTS|rate limit|too many/i.test(combined)) {
+      return 'Bạn đã gửi yêu cầu quá nhiều lần. Vui lòng chờ vài phút rồi thử lại.';
+    }
+    if (/Failed to fetch|NetworkError|Load failed/i.test(rawMsg)) {
+      return 'Không thể kết nối tới máy chủ xác thực Neon Auth. Vui lòng kiểm tra mạng và thử lại.';
+    }
+    if (mode === 'request') {
+      if (code === 'USER_NOT_FOUND' || status === 404 || /user.*not found|email.*not found|account.*not found/i.test(combined)) {
+        return 'Email này chưa được đăng ký trong hệ thống. Vui lòng kiểm tra lại hoặc tạo tài khoản mới.';
+      }
+      if (/redirect|origin|whitelist|callback|trusted/i.test(combined)) {
+        return 'Địa chỉ trang web hiện tại chưa được phép trong danh sách Trusted Domains trên Neon Auth. Vui lòng cấu hình trong dashboard Neon.';
+      }
+      if (/disabled|not enabled/i.test(combined)) {
+        return 'Tính năng đặt lại mật khẩu qua email chưa được bật trên Neon Auth.';
+      }
+      return rawMsg || 'Không thể gửi email đặt lại mật khẩu. Vui lòng thử lại sau.';
+    }
+    // mode === 'reset'
+    if (code === 'INVALID_TOKEN' || /INVALID_TOKEN|invalid.*token|expired.*token|token.*expired|token.*invalid|invalid token/i.test(combined)) {
+      return 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn (link chỉ có hiệu lực trong 1 giờ). Vui lòng yêu cầu gửi lại liên kết mới.';
+    }
+    if (code === 'PASSWORD_TOO_SHORT' || /password.*short|at least 8/i.test(combined)) {
+      return 'Mật khẩu mới cần tối thiểu 8 ký tự.';
+    }
+    if (code === 'PASSWORD_TOO_LONG' || /password.*long/i.test(combined)) {
+      return 'Mật khẩu mới quá dài. Vui lòng chọn mật khẩu ngắn hơn.';
+    }
+    return rawMsg || 'Không thể cập nhật mật khẩu mới. Liên kết có thể đã hết hạn hoặc bị lỗi.';
+  }
+
+  async function handleAuthForgotSubmit(event) {
+    event.preventDefault();
+    const client = getClient();
+    if (!client || typeof client.requestPasswordReset !== 'function') {
+      setAuthFeedback('Chưa tải được chức năng đặt lại mật khẩu trong neon-client.js.');
+      return;
+    }
+    if (window.location.protocol === 'file:') {
+      setAuthFeedback('Chế độ file:// không hỗ trợ mở liên kết đặt lại từ email. Hãy mở web qua http://localhost hoặc domain đã triển khai.', 'error');
+      return;
+    }
+    const email = (document.getElementById('auth-forgot-email')?.value || '').trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAuthFeedback('Vui lòng nhập địa chỉ email hợp lệ.', 'error');
+      return;
+    }
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    setAuthFeedback('');
+    setButtonLoading('auth-forgot-submit', true, 'Đang gửi liên kết...');
+
+    try {
+      await client.requestPasswordReset({ email, redirectTo });
+      setAuthFeedback(
+        'Nếu email này đã được đăng ký, liên kết đặt lại mật khẩu đã được gửi tới hộp thư của bạn (có hiệu lực trong 1 giờ). Vui lòng kiểm tra cả mục Thư rác / Spam.',
+        'success'
+      );
+    } catch (err) {
+      setAuthFeedback(mapResetAuthError(err, 'request'), 'error');
+    } finally {
+      setButtonLoading('auth-forgot-submit', false);
+    }
+  }
+
+  async function handleAuthResetSubmit(event) {
+    event.preventDefault();
+    const client = getClient();
+    if (!client || typeof client.resetPassword !== 'function') {
+      setAuthFeedback('Chưa tải được chức năng đặt lại mật khẩu trong neon-client.js.');
+      return;
+    }
+    if (!pendingResetToken) {
+      openResetPasswordView({ errorCode: 'INVALID_TOKEN' });
+      return;
+    }
+    const newPassword = document.getElementById('auth-reset-password')?.value || '';
+    const confirmPassword = document.getElementById('auth-reset-confirm')?.value || '';
+    if (newPassword.length < 8) {
+      setAuthFeedback('Mật khẩu mới cần tối thiểu 8 ký tự.', 'error');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setAuthFeedback('Mật khẩu xác nhận không khớp. Vui lòng nhập lại.', 'error');
+      return;
+    }
+    setAuthFeedback('');
+    setButtonLoading('auth-reset-submit', true, 'Đang cập nhật...');
+
+    try {
+      await client.resetPassword({ newPassword, token: pendingResetToken });
+      pendingResetToken = '';
+      stripResetParamsFromUrl();
+      const pwInput = document.getElementById('auth-reset-password');
+      const confirmInput = document.getElementById('auth-reset-confirm');
+      if (pwInput) pwInput.value = '';
+      if (confirmInput) confirmInput.value = '';
+      setAuthTab('login');
+      setAuthFeedback('Đặt lại mật khẩu thành công! Bây giờ bạn có thể đăng nhập bằng mật khẩu mới.', 'success');
+      if (typeof showToast === 'function') showToast('Đặt lại mật khẩu thành công!', 'success');
+    } catch (err) {
+      const msg = mapResetAuthError(err, 'reset');
+      const code = String((err && err.code) || '').toUpperCase();
+      if (code === 'INVALID_TOKEN' || /invalid.*token|expired.*token|token.*expired|token.*invalid|invalid token/i.test(`${code} ${(err && err.message) || ''}`)) {
+        pendingResetToken = '';
+        stripResetParamsFromUrl();
+        document.getElementById('auth-reset-fields')?.classList.add('hidden');
+        document.getElementById('auth-reset-request-new-btn')?.classList.remove('hidden');
+        const descEl = document.getElementById('auth-reset-desc');
+        if (descEl) descEl.textContent = 'Không thể xác thực liên kết đặt lại mật khẩu này.';
+      }
+      setAuthFeedback(msg, 'error');
+    } finally {
+      setButtonLoading('auth-reset-submit', false);
     }
   }
 
@@ -743,7 +976,16 @@
       console.warn('Chưa có phiên Neon:', e);
       syncAuthGateState(Boolean(client.getUser()));
     } finally {
-      if (new URLSearchParams(window.location.search).get('openAuth') === '1') {
+      const params = new URLSearchParams(window.location.search);
+      const resetToken = params.get('token');
+      const authError = params.get('error');
+      if (resetToken) {
+        stripResetParamsFromUrl();
+        openResetPasswordView({ token: resetToken });
+      } else if (authError && /invalid|expired|token/i.test(authError)) {
+        stripResetParamsFromUrl();
+        openResetPasswordView({ errorCode: authError });
+      } else if (params.get('openAuth') === '1') {
         openAuthModal('login');
       }
       updateView();
@@ -775,6 +1017,11 @@
   window.handleAuthSignupSubmit = handleAuthSignupSubmit;
   window.handleAuthOtpSubmit = handleAuthOtpSubmit;
   window.handleResendOtp = handleResendOtp;
+  window.openForgotPasswordView = openForgotPasswordView;
+  window.openResetPasswordView = openResetPasswordView;
+  window.cancelResetPasswordView = cancelResetPasswordView;
+  window.handleAuthForgotSubmit = handleAuthForgotSubmit;
+  window.handleAuthResetSubmit = handleAuthResetSubmit;
   window.handleSignOut = handleSignOut;
   window.scheduleCloudSync = scheduleCloudSync;
   window.flushCloudSync = flushCloudSync;

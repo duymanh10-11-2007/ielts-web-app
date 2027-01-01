@@ -87,7 +87,10 @@
     if (headerJwt) setToken(headerJwt);
     const data = await parseJsonSafe(res);
     if (!res.ok) {
-      throw new Error(extractError(data, `Auth lỗi (${res.status})`));
+      const err = new Error(extractError(data, `Auth lỗi (${res.status})`));
+      err.status = res.status;
+      err.code = (data && typeof data === 'object' && data.code) ? String(data.code) : '';
+      throw err;
     }
     return { res, data };
   }
@@ -178,6 +181,28 @@
     await getJwt(true);
     await ensureProfile(currentUser?.name);
     return { user: currentUser, profile: currentProfile };
+  }
+
+  async function requestPasswordReset({ email, redirectTo }) {
+    const cleanEmail = String(email || '').toLowerCase().trim();
+    const payload = { email: cleanEmail };
+    if (redirectTo) payload.redirectTo = String(redirectTo).trim();
+    const { data } = await authFetch('/request-password-reset', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    return data;
+  }
+
+  async function resetPassword({ newPassword, token }) {
+    const { data } = await authFetch('/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({
+        newPassword: String(newPassword || ''),
+        token: String(token || '').trim()
+      })
+    });
+    return data;
   }
 
   async function signOut() {
@@ -479,6 +504,8 @@
     verifyEmailOtp,
     resendOtp,
     signIn,
+    requestPasswordReset,
+    resetPassword,
     signOut,
     refreshSession,
     // Trả JWT ngắn hạn do Neon Auth cấp để gọi các backend riêng.

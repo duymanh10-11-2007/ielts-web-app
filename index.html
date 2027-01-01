@@ -2555,6 +2555,12 @@
             <button type="button" onclick="togglePasswordVisibility('auth-login-password', this)"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Hiện</button>
           </div>
+          <div class="flex justify-end mt-1.5">
+            <button id="auth-forgot-link" type="button" onclick="openForgotPasswordView()"
+              class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline focus:outline-none">
+              Quên mật khẩu?
+            </button>
+          </div>
         </div>
         <button id="auth-login-submit" type="submit"
           class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
@@ -2617,6 +2623,72 @@
         <button id="auth-resend-otp-btn" type="button" onclick="handleResendOtp()"
           class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 py-2 text-xs font-semibold transition-colors">
           Gửi lại mã OTP
+        </button>
+      </form>
+
+      <!-- Form Quên mật khẩu (gửi link đặt lại qua email) -->
+      <form id="auth-panel-forgot" onsubmit="handleAuthForgotSubmit(event)" class="hidden space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Nhập email bạn đã dùng để đăng ký. Hệ thống sẽ gửi liên kết đặt lại mật khẩu có hiệu lực trong <b>1 giờ</b>
+          (nhớ kiểm tra cả mục Thư rác / Spam).
+        </p>
+        <div>
+          <label for="auth-forgot-email"
+            class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email tài khoản</label>
+          <input id="auth-forgot-email" type="email" required autocomplete="email" placeholder="you@gmail.com"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <button id="auth-forgot-submit" type="submit"
+          class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
+          Gửi liên kết đặt lại mật khẩu
+        </button>
+        <button type="button" onclick="setAuthTab('login')"
+          class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+          ← Quay lại đăng nhập
+        </button>
+      </form>
+
+      <!-- Form Đặt lại mật khẩu mới (mở từ link xác nhận trong email) -->
+      <form id="auth-panel-reset" onsubmit="handleAuthResetSubmit(event)" class="hidden space-y-3">
+        <p id="auth-reset-desc" class="text-xs text-slate-500 dark:text-slate-400">
+          Nhập mật khẩu mới cho tài khoản của bạn (tối thiểu 8 ký tự).
+        </p>
+        <div id="auth-reset-fields" class="space-y-3">
+          <div>
+            <label for="auth-reset-password"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mật khẩu mới (tối thiểu 8 ký
+              tự)</label>
+            <div class="relative">
+              <input id="auth-reset-password" type="password" required minlength="8" autocomplete="new-password"
+                placeholder="Nhập mật khẩu mới..."
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" onclick="togglePasswordVisibility('auth-reset-password', this)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Hiện</button>
+            </div>
+          </div>
+          <div>
+            <label for="auth-reset-confirm"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Xác nhận mật khẩu mới</label>
+            <div class="relative">
+              <input id="auth-reset-confirm" type="password" required minlength="8" autocomplete="new-password"
+                placeholder="Nhập lại mật khẩu mới..."
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" onclick="togglePasswordVisibility('auth-reset-confirm', this)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Hiện</button>
+            </div>
+          </div>
+          <button id="auth-reset-submit" type="submit"
+            class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
+            Cập nhật mật khẩu mới
+          </button>
+        </div>
+        <button id="auth-reset-request-new-btn" type="button" onclick="openForgotPasswordView()"
+          class="hidden w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
+          Yêu cầu liên kết đặt lại mới
+        </button>
+        <button type="button" onclick="cancelResetPasswordView()"
+          class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+          ← Quay lại đăng nhập
         </button>
       </form>
 
