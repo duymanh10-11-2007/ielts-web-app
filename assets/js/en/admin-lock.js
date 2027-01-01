@@ -79,12 +79,228 @@
     }
   }
 
+  const EYE_ICON_SVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const EYE_OFF_ICON_SVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.584 10.587A2 2 0 0 0 13.414 13.417M9.88 5.09A9.97 9.97 0 0 1 12 5c4.478 0 8.268 2.943 9.542 7a9.98 9.98 0 0 1-4.132 5.411M6.228 6.228A9.98 9.98 0 0 0 2.458 12c1.274 4.057 5.064 7 9.542 7 1.32 0 2.586-.256 3.748-.722"/></svg>`;
+
   function togglePasswordVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    if (btn) btn.textContent = show ? 'Ẩn' : 'Hiện';
+    if (!btn) return;
+    const label = show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    if (btn.querySelector('svg')) {
+      btn.innerHTML = show ? EYE_OFF_ICON_SVG : EYE_ICON_SVG;
+    } else {
+      btn.textContent = show ? 'Ẩn' : 'Hiện';
+    }
+  }
+
+  // -------------------- PASSWORD STRENGTH VALIDATION --------------------
+  const PASSWORD_RULES = [
+    {
+      key: 'minLength',
+      label: 'Tối thiểu 8 ký tự (khuyến khích ≥ 12 để Rất mạnh)',
+      shortLabel: 'tối thiểu 8 ký tự',
+      test: (pw) => pw.length >= 8
+    },
+    {
+      key: 'startsUpper',
+      label: 'Bắt đầu bằng chữ cái in hoa (A–Z)',
+      shortLabel: 'bắt đầu bằng chữ cái in hoa (A–Z)',
+      test: (pw) => /^[A-Z]/.test(pw)
+    },
+    {
+      key: 'hasLower',
+      label: 'Có ít nhất 1 chữ cái viết thường (a–z)',
+      shortLabel: 'có ít nhất 1 chữ cái viết thường (a–z)',
+      test: (pw) => /[a-z]/.test(pw)
+    },
+    {
+      key: 'hasNumber',
+      label: 'Có ít nhất 1 chữ số (0–9)',
+      shortLabel: 'có ít nhất 1 chữ số (0–9)',
+      test: (pw) => /[0-9]/.test(pw)
+    },
+    {
+      key: 'hasSpecial',
+      label: 'Có ít nhất 1 ký tự đặc biệt (! @ # $ % ^ & * ...)',
+      shortLabel: 'có ít nhất 1 ký tự đặc biệt',
+      test: (pw) => /[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]/.test(pw)
+    },
+    {
+      key: 'noSpaceAscii',
+      label: 'Không chứa khoảng trắng & không dấu tiếng Việt (chuẩn ASCII)',
+      shortLabel: 'không chứa khoảng trắng hoặc ký tự tiếng Việt có dấu',
+      test: (pw) => pw.length > 0 && !/\s/.test(pw) && /^[\x21-\x7E]+$/.test(pw)
+    }
+  ];
+
+  function evaluatePasswordStrength(rawPassword) {
+    const pw = String(rawPassword || '');
+    const results = PASSWORD_RULES.map((rule) => ({
+      key: rule.key,
+      label: rule.label,
+      shortLabel: rule.shortLabel,
+      passed: rule.test(pw)
+    }));
+    const passedCount = results.filter((r) => r.passed).length;
+    const allValid = passedCount === PASSWORD_RULES.length;
+    const hasForbidden = pw.length > 0 && (/\s/.test(pw) || !/^[\x21-\x7E]+$/.test(pw));
+
+    let strength = {
+      level: 0,
+      label: '',
+      width: '0%',
+      barClass: 'bg-slate-200 dark:bg-slate-700',
+      textClass: 'text-slate-400 dark:text-slate-500'
+    };
+
+    if (pw.length > 0) {
+      if (allValid && pw.length >= 12) {
+        strength = {
+          level: 4,
+          label: 'Rất mạnh',
+          width: '100%',
+          barClass: 'bg-emerald-600',
+          textClass: 'text-emerald-700 dark:text-emerald-400'
+        };
+      } else if (allValid) {
+        strength = {
+          level: 3,
+          label: 'Mạnh',
+          width: '75%',
+          barClass: 'bg-emerald-500',
+          textClass: 'text-emerald-600 dark:text-emerald-400'
+        };
+      } else if (!hasForbidden && passedCount >= 4) {
+        strength = {
+          level: 2,
+          label: 'Trung bình',
+          width: '50%',
+          barClass: 'bg-amber-500',
+          textClass: 'text-amber-600 dark:text-amber-400'
+        };
+      } else {
+        strength = {
+          level: 1,
+          label: 'Yếu',
+          width: '25%',
+          barClass: 'bg-rose-500',
+          textClass: 'text-rose-600 dark:text-rose-400'
+        };
+      }
+    }
+
+    return { password: pw, results, passedCount, allValid, hasForbidden, strength };
+  }
+
+  function getPasswordValidationError(rawPassword) {
+    const evalRes = evaluatePasswordStrength(rawPassword);
+    if (evalRes.allValid) return '';
+    const unmet = evalRes.results.filter((r) => !r.passed).map((r) => r.shortLabel);
+    return `Mật khẩu chưa đạt yêu cầu: ${unmet.join(', ')}.`;
+  }
+
+  function renderPasswordStrengthWidget(containerId, evalRes) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const isEmpty = evalRes.password.length === 0;
+    const { strength, results } = evalRes;
+
+    const meterLabel = isEmpty ? 'Chưa nhập mật khẩu' : strength.label;
+    const listHtml = results.map((r) => {
+      let icon = '○';
+      let colorClass = 'text-slate-500 dark:text-slate-400';
+      if (r.passed) {
+        icon = '✓';
+        colorClass = 'text-emerald-600 dark:text-emerald-400 font-medium';
+      } else if (!isEmpty) {
+        icon = '✕';
+        colorClass = r.key === 'noSpaceAscii'
+          ? 'text-rose-600 dark:text-rose-400 font-semibold'
+          : 'text-rose-500 dark:text-rose-400';
+      }
+      return `<li class="flex items-start gap-1.5 text-[11px] leading-snug ${colorClass}"><span class="w-3 shrink-0 text-center font-bold" aria-hidden="true">${icon}</span><span>${r.label}</span></li>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/50 p-2.5 space-y-2">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-medium text-slate-500 dark:text-slate-400">Độ mạnh mật khẩu</span>
+            <span class="font-bold ${strength.textClass}">${meterLabel}</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-200 ${strength.barClass}" style="width: ${strength.width};"></div>
+          </div>
+        </div>
+        <ul class="space-y-1">${listHtml}</ul>
+      </div>
+    `;
+  }
+
+  function updateSignupPasswordUI() {
+    const input = document.getElementById('auth-signup-password');
+    const submitBtn = document.getElementById('auth-signup-submit');
+    const evalRes = evaluatePasswordStrength(input ? input.value : '');
+    renderPasswordStrengthWidget('auth-signup-strength', evalRes);
+    if (submitBtn && !submitBtn.classList.contains('cursor-wait')) {
+      submitBtn.disabled = !evalRes.allValid;
+    }
+  }
+
+  function updateResetPasswordUI() {
+    const pwInput = document.getElementById('auth-reset-password');
+    const confirmInput = document.getElementById('auth-reset-confirm');
+    const submitBtn = document.getElementById('auth-reset-submit');
+    const hintEl = document.getElementById('auth-reset-match-hint');
+    const pw = pwInput ? pwInput.value : '';
+    const confirm = confirmInput ? confirmInput.value : '';
+    const evalRes = evaluatePasswordStrength(pw);
+
+    renderPasswordStrengthWidget('auth-reset-strength', evalRes);
+
+    const isMatch = confirm.length > 0 && confirm === pw;
+    if (hintEl) {
+      if (confirm.length === 0) {
+        hintEl.textContent = '';
+        hintEl.className = 'hidden mt-1.5 text-[11px] font-medium';
+      } else if (isMatch) {
+        hintEl.textContent = '✓ Mật khẩu xác nhận khớp';
+        hintEl.className = 'mt-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400';
+      } else {
+        hintEl.textContent = '✕ Mật khẩu xác nhận chưa khớp';
+        hintEl.className = 'mt-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400';
+      }
+    }
+
+    if (submitBtn && !submitBtn.classList.contains('cursor-wait')) {
+      submitBtn.disabled = !(evalRes.allValid && isMatch);
+    }
+  }
+
+  function bindPasswordStrengthInputs() {
+    const signupPw = document.getElementById('auth-signup-password');
+    if (signupPw && !signupPw.dataset.pwBound) {
+      signupPw.addEventListener('input', updateSignupPasswordUI);
+      signupPw.dataset.pwBound = '1';
+    }
+    const resetPw = document.getElementById('auth-reset-password');
+    if (resetPw && !resetPw.dataset.pwBound) {
+      resetPw.addEventListener('input', updateResetPasswordUI);
+      resetPw.dataset.pwBound = '1';
+    }
+    const resetConfirm = document.getElementById('auth-reset-confirm');
+    if (resetConfirm && !resetConfirm.dataset.pwBound) {
+      resetConfirm.addEventListener('input', updateResetPasswordUI);
+      resetConfirm.dataset.pwBound = '1';
+    }
+    updateSignupPasswordUI();
+    updateResetPasswordUI();
   }
 
   // -------------------- HEADER & ADMIN VIEW --------------------
@@ -216,6 +432,7 @@
     });
     document.getElementById('auth-tab-bar')?.classList.remove('hidden');
     setAuthModalTitle('Tài khoản & Đồng bộ');
+    if (tab === 'signup') updateSignupPasswordUI();
   }
 
   function openForgotPasswordView() {
@@ -264,6 +481,7 @@
     if (confirmInput) confirmInput.value = '';
 
     const hasInvalidError = Boolean(errorCode) || !pendingResetToken;
+    updateResetPasswordUI();
     if (hasInvalidError) {
       pendingResetToken = '';
       fieldsEl?.classList.add('hidden');
@@ -276,7 +494,7 @@
     } else {
       fieldsEl?.classList.remove('hidden');
       reqNewBtn?.classList.add('hidden');
-      if (descEl) descEl.textContent = 'Nhập mật khẩu mới cho tài khoản của bạn (tối thiểu 8 ký tự).';
+      if (descEl) descEl.textContent = 'Nhập mật khẩu mới đạt đầy đủ tiêu chuẩn bảo mật bên dưới.';
     }
 
     if (typeof prepareModalOpen === 'function') {
@@ -294,6 +512,7 @@
     const confirmInput = document.getElementById('auth-reset-confirm');
     if (pwInput) pwInput.value = '';
     if (confirmInput) confirmInput.value = '';
+    updateResetPasswordUI();
     setAuthFeedback('');
     setAuthTab('login');
   }
@@ -411,8 +630,10 @@
     const name = (document.getElementById('auth-signup-name')?.value || '').trim();
     const email = (document.getElementById('auth-signup-email')?.value || '').trim().toLowerCase();
     const password = document.getElementById('auth-signup-password')?.value || '';
-    if (password.length < 8) {
-      setAuthFeedback('Mật khẩu cần tối thiểu 8 ký tự.', 'error');
+    const pwError = getPasswordValidationError(password);
+    if (pwError) {
+      updateSignupPasswordUI();
+      setAuthFeedback(pwError, 'error');
       return;
     }
     setAuthFeedback('');
@@ -429,6 +650,7 @@
       setAuthFeedback((err && err.message) || 'Không tạo được tài khoản.', 'error');
     } finally {
       setButtonLoading('auth-signup-submit', false);
+      updateSignupPasswordUI();
     }
   }
 
@@ -571,11 +793,14 @@
     }
     const newPassword = document.getElementById('auth-reset-password')?.value || '';
     const confirmPassword = document.getElementById('auth-reset-confirm')?.value || '';
-    if (newPassword.length < 8) {
-      setAuthFeedback('Mật khẩu mới cần tối thiểu 8 ký tự.', 'error');
+    const pwError = getPasswordValidationError(newPassword);
+    if (pwError) {
+      updateResetPasswordUI();
+      setAuthFeedback(pwError, 'error');
       return;
     }
     if (newPassword !== confirmPassword) {
+      updateResetPasswordUI();
       setAuthFeedback('Mật khẩu xác nhận không khớp. Vui lòng nhập lại.', 'error');
       return;
     }
@@ -607,6 +832,7 @@
       setAuthFeedback(msg, 'error');
     } finally {
       setButtonLoading('auth-reset-submit', false);
+      updateResetPasswordUI();
     }
   }
 
@@ -1004,6 +1230,7 @@
       });
       window.__neonVisibilityBound = true;
     }
+    bindPasswordStrengthInputs();
     updateView();
   }
 

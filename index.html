@@ -2508,7 +2508,7 @@
     class="hidden fixed inset-0 z-[65] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
     onclick="if(event.target.id==='auth-modal') closeAuthModal()">
     <div
-      class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2">
         <h3 id="auth-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Tài khoản &amp; Đồng bộ</h3>
         <button type="button" onclick="closeAuthModal()" aria-label="Đóng"
@@ -2551,9 +2551,15 @@
           <div class="relative">
             <input id="auth-login-password" type="password" required autocomplete="current-password"
               placeholder="Nhập mật khẩu..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <button type="button" onclick="togglePasswordVisibility('auth-login-password', this)"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Hiện</button>
+              aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
           </div>
           <div class="flex justify-end mt-1.5">
             <button id="auth-forgot-link" type="button" onclick="openForgotPasswordView()"
@@ -2584,18 +2590,24 @@
         </div>
         <div>
           <label for="auth-signup-password"
-            class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mật khẩu (tối thiểu 8 ký
-            tự)</label>
+            class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mật khẩu mạnh</label>
           <div class="relative">
             <input id="auth-signup-password" type="password" required minlength="8" autocomplete="new-password"
-              placeholder="Tạo mật khẩu mạnh..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              placeholder="Ví dụ: English@2027"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <button type="button" onclick="togglePasswordVisibility('auth-signup-password', this)"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Hiện</button>
+              aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
           </div>
+          <div id="auth-signup-strength" class="mt-2" aria-live="polite"></div>
         </div>
-        <button id="auth-signup-submit" type="submit"
-          class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
+        <button id="auth-signup-submit" type="submit" disabled
+          class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-emerald-600">
           Tạo tài khoản &amp; nhận mã OTP
         </button>
       </form>
@@ -2651,20 +2663,26 @@
       <!-- Form Đặt lại mật khẩu mới (mở từ link xác nhận trong email) -->
       <form id="auth-panel-reset" onsubmit="handleAuthResetSubmit(event)" class="hidden space-y-3">
         <p id="auth-reset-desc" class="text-xs text-slate-500 dark:text-slate-400">
-          Nhập mật khẩu mới cho tài khoản của bạn (tối thiểu 8 ký tự).
+          Nhập mật khẩu mới đạt đầy đủ tiêu chuẩn bảo mật bên dưới.
         </p>
         <div id="auth-reset-fields" class="space-y-3">
           <div>
             <label for="auth-reset-password"
-              class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mật khẩu mới (tối thiểu 8 ký
-              tự)</label>
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mật khẩu mới</label>
             <div class="relative">
               <input id="auth-reset-password" type="password" required minlength="8" autocomplete="new-password"
-                placeholder="Nhập mật khẩu mới..."
-                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                placeholder="Ví dụ: English@2027"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               <button type="button" onclick="togglePasswordVisibility('auth-reset-password', this)"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Hiện</button>
+                aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
             </div>
+            <div id="auth-reset-strength" class="mt-2" aria-live="polite"></div>
           </div>
           <div>
             <label for="auth-reset-confirm"
@@ -2672,13 +2690,20 @@
             <div class="relative">
               <input id="auth-reset-confirm" type="password" required minlength="8" autocomplete="new-password"
                 placeholder="Nhập lại mật khẩu mới..."
-                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               <button type="button" onclick="togglePasswordVisibility('auth-reset-confirm', this)"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200">Hiện</button>
+                aria-label="Hiện mật khẩu" title="Hiện mật khẩu" aria-pressed="false"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
             </div>
+            <p id="auth-reset-match-hint" class="hidden mt-1.5 text-[11px] font-medium" aria-live="polite"></p>
           </div>
-          <button id="auth-reset-submit" type="submit"
-            class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
+          <button id="auth-reset-submit" type="submit" disabled
+            class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-emerald-700">
             Cập nhật mật khẩu mới
           </button>
         </div>
