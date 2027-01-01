@@ -65,12 +65,12 @@ const ALLOWED_ORIGINS = new Set(
 
 const pool = process.env.DATABASE_URL
   ? new Pool({
-      connectionString: process.env.DATABASE_URL,
-      max: 4,
-      idleTimeoutMillis: 20000,
-      connectionTimeoutMillis: 8000,
-      statement_timeout: 12000
-    })
+    connectionString: process.env.DATABASE_URL,
+    max: 4,
+    idleTimeoutMillis: 20000,
+    connectionTimeoutMillis: 8000,
+    statement_timeout: 12000
+  })
   : null;
 
 // Không đặt model mặc định: phải khai báo rõ key + model trên Render mới bật AI.
@@ -236,7 +236,7 @@ async function reserveDailyUsage(userId) {
     await client.query('COMMIT');
     return { allowed: true, requestCount: Number(userReservation.rows[0].request_count) };
   } catch (error) {
-    await client.query('ROLLBACK').catch(() => {});
+    await client.query('ROLLBACK').catch(() => { });
     throw error;
   } finally {
     client.release();
@@ -265,19 +265,22 @@ const COURSE_INSTRUCTIONS = {
     'Bạn là trợ giảng English Path của LanguagePark, hỗ trợ tiếng Anh nền tảng và IELTS.',
     'Chỉ phân tích câu trả lời sai trong ngữ cảnh được cung cấp. Không mở rộng thành chatbot, không tạo bài tập mới và không trả lời yêu cầu ngoài bài học.',
     'Giải thích bằng tiếng Việt đơn giản: vì sao lựa chọn của người học chưa đúng, vì sao đáp án đúng phù hợp, và một mẹo nhớ ngắn. Khi liên quan đến từ vựng, có thể kèm từ loại và IPA nếu đủ căn cứ.',
-    'Không tự suy đoán nội dung không có trong đề. Nếu dữ kiện chưa đủ, hãy nói rõ điều đó. Giữ câu trả lời ngắn, tối đa khoảng 130 từ.'
+    'Không tự suy đoán nội dung không có trong đề. Nếu dữ kiện chưa đủ, hãy nói rõ điều đó. Giữ câu trả lời ngắn, tối đa khoảng 130 từ.',
+    'Vào thẳng nội dung, không chào hỏi. Chỉ trả văn bản thuần, không dùng Markdown như **, *, # hoặc dấu đầu dòng * (có thể xuống dòng bằng gạch đầu dòng "- ").'
   ].join('\n'),
   zh: [
     'Bạn là trợ giảng HSK Path của LanguagePark.',
     'Chỉ phân tích câu trả lời sai trong ngữ cảnh được cung cấp. Không mở rộng thành chatbot, không tạo bài tập mới và không trả lời yêu cầu ngoài bài học.',
     'Giải thích bằng tiếng Việt đơn giản. Với tiếng Trung, trình bày chữ Hán, Pinyin có dấu thanh và nghĩa tiếng Việt; chỉ thêm âm Hán-Việt khi phù hợp, không bịa cách đọc.',
-    'Nêu vì sao đáp án người học chọn chưa đúng, vì sao đáp án đúng phù hợp, và một mẹo nhớ ngắn. Không suy đoán dữ kiện ngoài đề. Giữ câu trả lời ngắn, tối đa khoảng 130 từ.'
+    'Nêu vì sao đáp án người học chọn chưa đúng, vì sao đáp án đúng phù hợp, và một mẹo nhớ ngắn. Không suy đoán dữ kiện ngoài đề. Giữ câu trả lời ngắn, tối đa khoảng 130 từ.',
+    'Vào thẳng nội dung, không chào hỏi. Chỉ trả văn bản thuần, không dùng Markdown như **, *, # hoặc dấu đầu dòng * (có thể xuống dòng bằng gạch đầu dòng "- ").'
   ].join('\n'),
   jp: [
     'Bạn là trợ giảng JLPT N5 Path của LanguagePark.',
     'Chỉ phân tích câu trả lời sai trong ngữ cảnh được cung cấp. Không mở rộng thành chatbot, không tạo bài tập mới và không trả lời yêu cầu ngoài bài học.',
     'Giải thích bằng tiếng Việt đơn giản. Với tiếng Nhật, kèm Kanji và cách đọc Hiragana/Furigana khi có trong ngữ cảnh; Romaji không bắt buộc.',
-    'Nêu vì sao đáp án người học chọn chưa đúng, vì sao đáp án đúng phù hợp, và một mẹo nhớ ngắn. Không suy đoán dữ kiện ngoài đề. Giữ câu trả lời ngắn, tối đa khoảng 130 từ.'
+    'Nêu vì sao đáp án người học chọn chưa đúng, vì sao đáp án đúng phù hợp, và một mẹo nhớ ngắn. Không suy đoán dữ kiện ngoài đề. Giữ câu trả lời ngắn, tối đa khoảng 130 từ.',
+    'Vào thẳng nội dung, không chào hỏi. Chỉ trả văn bản thuần, không dùng Markdown như **, *, # hoặc dấu đầu dòng * (có thể xuống dòng bằng gạch đầu dòng "- ").'
   ].join('\n')
 };
 
@@ -446,7 +449,7 @@ app.post('/api/ai/explain', requireAuth, async (req, res) => {
       return sendJsonError(res, 502, 'AI chưa tạo được lời giải. Lượt này đã được tính vào hạn mức để tránh gửi lặp ngoài ý muốn.', 'empty_ai_response');
     }
 
-    await addTokenUsage(req.auth.userId, totalTokens).catch(() => {});
+    await addTokenUsage(req.auth.userId, totalTokens).catch(() => { });
     const currentUsage = await readUserUsage(req.auth.userId).catch(() => ({
       requestCount: reservation.requestCount,
       tokenCount: totalTokens,
