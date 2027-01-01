@@ -11,11 +11,27 @@ app.disable('x-powered-by');
 
 const PORT = Number(process.env.PORT || 10000);
 const APP_TIMEZONE = process.env.APP_TIMEZONE || 'Asia/Ho_Chi_Minh';
+
+// Mặc định chạy Gemini; sau này muốn đổi sang OpenAI chỉ cần đặt AI_PROVIDER=openai trên Render.
+const AI_PROVIDER = String(process.env.AI_PROVIDER || 'gemini').trim().toLowerCase();
+const IS_VALID_PROVIDER = AI_PROVIDER === 'gemini' || AI_PROVIDER === 'openai';
+
+const GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
+const GEMINI_MODEL = String(process.env.GEMINI_MODEL || '').trim();
+const GEMINI_THINKING_LEVEL = String(process.env.GEMINI_THINKING_LEVEL || '').trim().toUpperCase();
+const ALLOWED_THINKING_LEVELS = new Set(['MINIMAL', 'LOW', 'MEDIUM', 'HIGH', 'XHIGH']);
+
+const OPENAI_API_KEY = String(process.env.OPENAI_API_KEY || '').trim();
 const OPENAI_MODEL = String(process.env.OPENAI_MODEL || '').trim();
-const DAILY_LIMIT = readInt(process.env.AI_DAILY_LIMIT, 5, 1, 20);
-const GLOBAL_DAILY_LIMIT = readInt(process.env.AI_GLOBAL_DAILY_LIMIT, 10, 1, 50);
+
+const ACTIVE_MODEL = AI_PROVIDER === 'gemini' ? GEMINI_MODEL : (AI_PROVIDER === 'openai' ? OPENAI_MODEL : '');
+
+// Nới trần clamp để biến môi trường trên Render có hiệu lực thật.
+const DAILY_LIMIT = readInt(process.env.AI_DAILY_LIMIT, 10, 1, 50);
+const GLOBAL_DAILY_LIMIT = readInt(process.env.AI_GLOBAL_DAILY_LIMIT, 50, 1, 300);
 const MAX_CONTEXT_CHARS = readInt(process.env.AI_MAX_CONTEXT_CHARS, 3600, 500, 6000);
-const MAX_OUTPUT_TOKENS = readInt(process.env.AI_MAX_OUTPUT_TOKENS, 250, 100, 300);
+const MAX_OUTPUT_TOKENS = readInt(process.env.AI_MAX_OUTPUT_TOKENS, 800, 150, 1500);
+
 const MAX_INPUT_FIELD_CHARS = Object.freeze({
   question: 700,
   selectedAnswer: 350,
@@ -57,11 +73,13 @@ const pool = process.env.DATABASE_URL
     })
   : null;
 
-// Không có model mặc định: phải cấu hình OPENAI_MODEL rõ ràng trước khi API được bật.
-// maxRetries=0 để SDK không tự gửi lại request có thể phát sinh thêm chi phí.
-const openai = process.env.OPENAI_API_KEY && OPENAI_MODEL
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 45000, maxRetries: 0 })
+// Không đặt model mặc định: phải khai báo rõ key + model trên Render mới bật AI.
+const geminiConfigured = Boolean(AI_PROVIDER === 'gemini' && GEMINI_API_KEY && GEMINI_MODEL);
+const openai = AI_PROVIDER === 'openai' && OPENAI_API_KEY && OPENAI_MODEL
+  ? new OpenAI({ apiKey: OPENAI_API_KEY, timeout: 45000, maxRetries: 0 })
   : null;
+const openaiConfigured = Boolean(openai);
+const aiConfigured = IS_VALID_PROVIDER && (AI_PROVIDER === 'gemini' ? geminiConfigured : openaiConfigured);
 
 function readInt(value, fallback, min, max) {
   const parsed = Number(value);
@@ -275,6 +293,74 @@ function makeLearningInput(context) {
   ].filter(Boolean).join('\n\n');
 }
 
+// Không tự retry để tránh lặp request tốn lượt/quota.
+async function generateWithGemini(instructions, input) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45000);
+  try {
+    const generationConfig = { maxOutputTokens: MAX_OUTPUT_TOKENS };
+    if (ALLOWED_THINKING_LEVELS.has(GEMINI_THINKING_LEVEL)) {
+      generationConfig.thinkingConfig = { thinkingLevel: GEMINI_THINKING_LEVEL };
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: instructions }] },
+        contents: [{ role: 'user', parts: [{ text: input }] }],
+        generationConfig
+      }),
+      signal: controller.signal
+    });
+
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const err = new Error('Gemini API request failed');
+      err.status = response.status;
+      err.providerCode = data?.error?.status || 'http_error';
+      throw err;
+    }
+
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const answer = parts
+      .filter((part) => part && typeof part.text === 'string' && part.thought !== true)
+      .map((part) => part.text)
+      .join('')
+      .trim();
+
+    const usage = data?.usageMetadata || {};
+    const totalTokens = Number(
+      usage.totalTokenCount ||
+      (Number(usage.promptTokenCount || 0) +
+        Number(usage.candidatesTokenCount || 0) +
+        Number(usage.thoughtsTokenCount || 0))
+    );
+    const finishReason = data?.candidates?.[0]?.finishReason || '';
+    return { answer, totalTokens, finishReason };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function generateWithOpenAI(instructions, input) {
+  const response = await openai.responses.create({
+    model: OPENAI_MODEL,
+    instructions,
+    input,
+    max_output_tokens: MAX_OUTPUT_TOKENS,
+    store: false
+  });
+  const answer = String(response.output_text || '').trim();
+  const usage = response.usage || {};
+  const totalTokens = Number(usage.total_tokens || (Number(usage.input_tokens || 0) + Number(usage.output_tokens || 0)));
+  return { answer, totalTokens, finishReason: '' };
+}
+
 // Render liveness luôn 200 để Render không khởi động lại service khi API chưa được bật.
 app.get('/healthz', (_req, res) => res.status(200).json({ ok: true, service: 'languagepark-ai-tutor' }));
 
@@ -292,13 +378,16 @@ app.get('/health', async (_req, res) => {
     }
   }
   const authConfigured = Boolean(jwks && AUTH_ORIGIN);
-  const openaiConfigured = Boolean(openai && OPENAI_MODEL);
-  const ready = Boolean(database && authConfigured && openaiConfigured);
+  const ready = Boolean(database && authConfigured && aiConfigured);
   return res.status(ready ? 200 : 503).json({
     ok: ready,
     service: 'languagepark-ai-tutor',
     database,
     neonAuthConfigured: authConfigured,
+    aiProvider: AI_PROVIDER,
+    aiModel: ACTIVE_MODEL || null,
+    aiConfigured,
+    geminiConfigured,
     openaiConfigured,
     contextualOnly: true,
     dailyUserLimit: DAILY_LIMIT,
@@ -312,7 +401,7 @@ app.get('/api/ai/usage', requireAuth, async (req, res) => {
   try {
     return res.json(await readUserUsage(req.auth.userId));
   } catch {
-    return sendJsonError(res, 503, 'Chưa đọc được hạn mức AI. Hệ thống chưa gọi OpenAI.', 'usage_read_failed');
+    return sendJsonError(res, 503, 'Chưa đọc được hạn mức AI. Hệ thống chưa gọi AI.', 'usage_read_failed');
   }
 });
 
@@ -322,15 +411,15 @@ app.post('/api/ai/explain', requireAuth, async (req, res) => {
     return sendJsonError(res, 400, validated.error, validated.code || 'invalid_request');
   }
   if (!pool) return sendJsonError(res, 503, 'Máy chủ chưa kết nối Neon Database. AI chưa được gọi.', 'database_not_configured');
-  if (!openai) {
-    return sendJsonError(res, 503, 'OpenAI API chưa được bật. Chưa phát sinh yêu cầu tính phí.', 'openai_not_configured');
+  if (!aiConfigured) {
+    return sendJsonError(res, 503, 'Dịch vụ AI chưa được bật đầy đủ (thiếu API key hoặc model). Chưa trừ lượt của bạn.', 'ai_not_configured');
   }
 
   let reservation;
   try {
     reservation = await reserveDailyUsage(req.auth.userId);
   } catch {
-    return sendJsonError(res, 503, 'Không kiểm tra được hạn mức. Hệ thống đã dừng trước khi gọi OpenAI.', 'quota_check_failed');
+    return sendJsonError(res, 503, 'Không kiểm tra được hạn mức. Hệ thống đã dừng trước khi gọi AI.', 'quota_check_failed');
   }
 
   if (!reservation.allowed) {
@@ -345,22 +434,18 @@ app.post('/api/ai/explain', requireAuth, async (req, res) => {
     });
   }
 
-  // Không tự động thử lại khi OpenAI lỗi. Lượt đã đặt chỗ vẫn được tính để tránh lặp request có thể tính phí.
   try {
-    const response = await openai.responses.create({
-      model: OPENAI_MODEL,
-      instructions: COURSE_INSTRUCTIONS[validated.context.course],
-      input: makeLearningInput(validated.context),
-      max_output_tokens: MAX_OUTPUT_TOKENS,
-      store: false
-    });
-    const answer = String(response.output_text || '').trim();
+    const instructions = COURSE_INSTRUCTIONS[validated.context.course];
+    const input = makeLearningInput(validated.context);
+    const { answer, totalTokens, finishReason } = AI_PROVIDER === 'gemini'
+      ? await generateWithGemini(instructions, input)
+      : await generateWithOpenAI(instructions, input);
+
     if (!answer) {
+      if (finishReason) console.warn('AI returned empty answer, finishReason:', finishReason);
       return sendJsonError(res, 502, 'AI chưa tạo được lời giải. Lượt này đã được tính vào hạn mức để tránh gửi lặp ngoài ý muốn.', 'empty_ai_response');
     }
 
-    const usage = response.usage || {};
-    const totalTokens = Number(usage.total_tokens || (Number(usage.input_tokens || 0) + Number(usage.output_tokens || 0)));
     await addTokenUsage(req.auth.userId, totalTokens).catch(() => {});
     const currentUsage = await readUserUsage(req.auth.userId).catch(() => ({
       requestCount: reservation.requestCount,
@@ -376,7 +461,13 @@ app.post('/api/ai/explain', requireAuth, async (req, res) => {
     });
   } catch (error) {
     // Không log nội dung bài học, JWT hay API key.
-    console.error('AI explanation request failed:', error?.status || error?.name || 'unknown_error');
+    console.error('AI explanation request failed:', AI_PROVIDER, error?.status || error?.name || 'unknown_error', error?.providerCode || '');
+    if (error?.status === 429) {
+      return sendJsonError(res, 429, 'AI miễn phí đang chạm giới hạn tốc độ hoặc lượt gọi tạm thời. Bạn đợi một lát rồi thử lại nhé.', 'provider_rate_limited');
+    }
+    if (error?.name === 'AbortError') {
+      return sendJsonError(res, 504, 'AI phản hồi quá lâu. Vui lòng thử lại sau.', 'ai_provider_timeout');
+    }
     return sendJsonError(res, 502, 'AI đang gặp sự cố. Lượt yêu cầu này đã được tính vào hạn mức; vui lòng kiểm tra trước khi thử lại.', 'ai_provider_failed');
   }
 });
@@ -389,7 +480,7 @@ app.use((error, _req, res, _next) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`LanguagePark contextual AI service listening on port ${PORT}`);
+  console.log(`LanguagePark contextual AI service listening on port ${PORT} (provider=${AI_PROVIDER})`);
 });
 
 function shutdown() {
